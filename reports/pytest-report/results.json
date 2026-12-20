@@ -1,0 +1,227 @@
+[
+  {
+    "test_id": "TC-03",
+    "name": "Retrieve Single Post & Validate Schema",
+    "short_name": "Get Post #1",
+    "api_name": "JSONPlaceholder",
+    "base_url": "https://jsonplaceholder.typicode.com",
+    "method": "GET",
+    "endpoint": "https://jsonplaceholder.typicode.com/posts/1",
+    "expected_status": "200 OK",
+    "actual_status": "200 OK",
+    "duration_ms": 1292.2,
+    "description": "Sends GET /posts/1 and validates HTTP 200 OK, JSON content type, exact id=1 and userId=1, and non-empty string values for title and body.",
+    "why_important": "Ensures single-resource retrieval returns the exact requested record with a consistent JSON contract expected by client applications.",
+    "assertions": [
+      {
+        "label": "HTTP status code is 200",
+        "passed": true
+      },
+      {
+        "label": "Content-Type header includes application/json",
+        "passed": true
+      },
+      {
+        "label": "Returned post 'id' equals 1",
+        "passed": true
+      },
+      {
+        "label": "Returned post 'userId' equals 1",
+        "passed": true
+      },
+      {
+        "label": "Post 'title' and 'body' are non-empty strings",
+        "passed": true
+      }
+    ],
+    "request_payload": null,
+    "response_preview": {
+      "userId": 1,
+      "id": 1,
+      "title": "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
+      "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-04",
+    "name": "Create New Post & Validate 201 Response",
+    "short_name": "Create New Post",
+    "api_name": "JSONPlaceholder",
+    "base_url": "https://jsonplaceholder.typicode.com",
+    "method": "POST",
+    "endpoint": "https://jsonplaceholder.typicode.com/posts",
+    "expected_status": "201 Created",
+    "actual_status": "201 Created",
+    "duration_ms": 1216.8,
+    "description": "Sends a JSON payload to POST /posts and validates HTTP 201 Created, echoed title/body/userId fields, and a newly assigned numeric id (101).",
+    "why_important": "Confirms the API correctly processes JSON POST payloads, returns the REST-compliant 201 Created status code, and echoes the created resource with an assigned identifier.",
+    "assertions": [
+      {
+        "label": "HTTP status code is 201 Created",
+        "passed": true
+      },
+      {
+        "label": "Echoed 'title' matches submitted payload",
+        "passed": true
+      },
+      {
+        "label": "Echoed 'body' matches submitted payload",
+        "passed": true
+      },
+      {
+        "label": "Echoed 'userId' matches submitted payload",
+        "passed": true
+      },
+      {
+        "label": "Response includes generated numeric 'id' (> 100)",
+        "passed": true
+      }
+    ],
+    "request_payload": {
+      "title": "API Automation Verification Post",
+      "body": "Validating POST /posts contract using automated API tests.",
+      "userId": 1
+    },
+    "response_preview": {
+      "title": "API Automation Verification Post",
+      "body": "Validating POST /posts contract using automated API tests.",
+      "userId": 1,
+      "id": 101
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-01",
+    "name": "Retrieve All Booking IDs",
+    "short_name": "Get Booking IDs",
+    "api_name": "Restful-Booker",
+    "base_url": "https://restful-booker.herokuapp.com",
+    "method": "GET",
+    "endpoint": "https://restful-booker.herokuapp.com/booking",
+    "expected_status": "200 OK",
+    "actual_status": "200 OK",
+    "duration_ms": 1171.4,
+    "description": "Sends a GET request to /booking and validates HTTP 200 status, JSON content type, non-empty array response, and valid positive integer bookingid fields.",
+    "why_important": "Confirms the Restful-Booker service is reachable and its core listing endpoint returns a structurally valid list of booking identifiers.",
+    "assertions": [
+      {
+        "label": "HTTP status code is 200",
+        "passed": true
+      },
+      {
+        "label": "Content-Type header includes application/json",
+        "passed": true
+      },
+      {
+        "label": "Response body is a non-empty list",
+        "passed": true
+      },
+      {
+        "label": "Every item contains a positive integer 'bookingid'",
+        "passed": true
+      }
+    ],
+    "request_payload": null,
+    "response_preview": {
+      "total_booking_ids_returned": 2944,
+      "sample_first_5_items": [
+        {
+          "bookingid": 1
+        },
+        {
+          "bookingid": 2
+        },
+        {
+          "bookingid": 3
+        },
+        {
+          "bookingid": 4
+        },
+        {
+          "bookingid": 5
+        }
+      ]
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-02",
+    "name": "Create New Booking & Verify Persistence",
+    "short_name": "Create & Verify Booking",
+    "api_name": "Restful-Booker",
+    "base_url": "https://restful-booker.herokuapp.com",
+    "method": "POST",
+    "endpoint": "https://restful-booker.herokuapp.com/booking -> GET /booking/:id",
+    "expected_status": "200 OK (POST & GET)",
+    "actual_status": "POST: 200 OK | GET: 200 OK",
+    "duration_ms": 1547.6,
+    "description": "Creates a new booking with POST /booking, validates the generated bookingid and echoed payload, then calls GET /booking/{bookingid} to confirm the booking was persisted accurately.",
+    "why_important": "Verifies end-to-end write and read data integrity (CRUD persistence) across both creation and retrieval endpoints.",
+    "assertions": [
+      {
+        "label": "POST /booking returns HTTP 200",
+        "passed": true
+      },
+      {
+        "label": "Response returns a valid positive integer 'bookingid'",
+        "passed": true
+      },
+      {
+        "label": "POST response echoes exact booking fields",
+        "passed": true
+      },
+      {
+        "label": "GET /booking/4297 returns HTTP 200",
+        "passed": true
+      },
+      {
+        "label": "Persisted booking data matches submitted payload",
+        "passed": true
+      }
+    ],
+    "request_payload": {
+      "firstname": "Alex",
+      "lastname": "QA-Tester",
+      "totalprice": 245,
+      "depositpaid": true,
+      "bookingdates": {
+        "checkin": "2026-12-20",
+        "checkout": "2026-12-25"
+      },
+      "additionalneeds": "Breakfast"
+    },
+    "response_preview": {
+      "post_response": {
+        "bookingid": 4297,
+        "booking": {
+          "firstname": "Alex",
+          "lastname": "QA-Tester",
+          "totalprice": 245,
+          "depositpaid": true,
+          "bookingdates": {
+            "checkin": "2026-12-20",
+            "checkout": "2026-12-25"
+          },
+          "additionalneeds": "Breakfast"
+        }
+      },
+      "get_verification_response": {
+        "firstname": "Alex",
+        "lastname": "QA-Tester",
+        "totalprice": 245,
+        "depositpaid": true,
+        "bookingdates": {
+          "checkin": "2026-12-20",
+          "checkout": "2026-12-25"
+        },
+        "additionalneeds": "Breakfast"
+      }
+    },
+    "status": "passed",
+    "error_message": ""
+  }
+]

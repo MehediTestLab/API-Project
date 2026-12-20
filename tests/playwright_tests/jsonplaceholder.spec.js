@@ -1,0 +1,121 @@
+// @ts-check
+const { test, expect } = require('@playwright/test');
+
+const BASE_URL = 'https://jsonplaceholder.typicode.com';
+
+function recordMeta(testInfo, meta) {
+  testInfo.annotations.push({
+    type: 'api-meta',
+    description: JSON.stringify(meta),
+  });
+}
+
+test.describe('JSONPlaceholder API Tests (Playwright)', () => {
+  test('TC-03: Retrieve Single Post & Validate Schema (GET /posts/1)', async ({ request }, testInfo) => {
+    const endpoint = `${BASE_URL}/posts/1`;
+    const meta = {
+      test_id: 'TC-03',
+      name: 'Retrieve Single Post & Validate Schema',
+      short_name: 'Get Post #1',
+      api_name: 'JSONPlaceholder',
+      base_url: BASE_URL,
+      method: 'GET',
+      endpoint,
+      expected_status: '200 OK',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        'Sends GET /posts/1 and validates HTTP 200 OK, JSON content type, exact id=1 and userId=1, and non-empty string values for title and body.',
+      why_important:
+        'Ensures single-resource retrieval returns the exact requested record with a consistent JSON contract expected by client applications.',
+      assertions: [],
+      request_payload: null,
+      response_preview: null,
+    };
+
+    try {
+      const start = performance.now();
+      const response = await request.get(endpoint);
+      meta.duration_ms = Number((performance.now() - start).toFixed(1));
+      meta.actual_status = `${response.status()} ${response.statusText()}`;
+
+      const contentType = (response.headers()['content-type'] || '').toLowerCase();
+      const data = await response.json();
+      meta.response_preview = data;
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      check('HTTP status code is 200', response.status() === 200);
+      check('Content-Type header includes application/json', contentType.includes('application/json'));
+      check("Returned post 'id' equals 1", data.id === 1);
+      check("Returned post 'userId' equals 1", data.userId === 1);
+      check(
+        "Post 'title' and 'body' are non-empty strings",
+        typeof data.title === 'string' &&
+          data.title.trim().length > 0 &&
+          typeof data.body === 'string' &&
+          data.body.trim().length > 0
+      );
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
+
+  test('TC-04: Create New Post & Validate 201 Response (POST /posts)', async ({ request }, testInfo) => {
+    const endpoint = `${BASE_URL}/posts`;
+    const payload = {
+      title: 'API Automation Verification Post (Playwright)',
+      body: 'Validating POST /posts contract using Playwright APIRequestContext.',
+      userId: 1,
+    };
+
+    const meta = {
+      test_id: 'TC-04',
+      name: 'Create New Post & Validate 201 Response',
+      short_name: 'Create New Post',
+      api_name: 'JSONPlaceholder',
+      base_url: BASE_URL,
+      method: 'POST',
+      endpoint,
+      expected_status: '201 Created',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        'Sends a JSON payload to POST /posts and validates HTTP 201 Created, echoed title/body/userId fields, and a newly assigned numeric id (101).',
+      why_important:
+        'Confirms the API correctly processes JSON POST payloads, returns the REST-compliant 201 Created status code, and echoes the created resource with an assigned identifier.',
+      assertions: [],
+      request_payload: payload,
+      response_preview: null,
+    };
+
+    try {
+      const start = performance.now();
+      const response = await request.post(endpoint, {
+        data: payload,
+        headers: { 'Content-type': 'application/json; charset=UTF-8' },
+      });
+      meta.duration_ms = Number((performance.now() - start).toFixed(1));
+      meta.actual_status = `${response.status()} ${response.statusText()}`;
+
+      const data = await response.json();
+      meta.response_preview = data;
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      check('HTTP status code is 201 Created', response.status() === 201);
+      check("Echoed 'title' matches submitted payload", data.title === payload.title);
+      check("Echoed 'body' matches submitted payload", data.body === payload.body);
+      check("Echoed 'userId' matches submitted payload", data.userId === payload.userId);
+      check("Response includes generated numeric 'id' (> 100)", Number.isInteger(data.id) && data.id > 100);
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
+});

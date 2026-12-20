@@ -1,0 +1,138 @@
+# REST API Testing Project (Pytest & Playwright + Crawl4AI)
+
+An automated REST API testing suite covering two public practice APIs — **Restful-Booker** and **JSONPlaceholder** — using **Crawl4AI** for API documentation discovery and supporting **two independent testing frameworks** (**Python Pytest + Requests** and **Node.js Playwright Test Runner**) with offline-ready **Graphical HTML Reports**.
+
+> **Working Preference Note:** Both `pytest` (`tests/pytest_tests/`) and `Playwright` (`tests/playwright_tests/`) are maintained in this workspace so future test cases can be added to whichever framework you prefer (or both). All tests are executed manually on demand — no automated cron or scheduled background tasks are configured.
+
+---
+
+## Target APIs
+
+1. **Restful-Booker:** [https://restful-booker.herokuapp.com/](https://restful-booker.herokuapp.com/)
+   - API Docs: [https://restful-booker.herokuapp.com/apidoc/index.html](https://restful-booker.herokuapp.com/apidoc/index.html)
+2. **JSONPlaceholder:** [https://jsonplaceholder.typicode.com/](https://jsonplaceholder.typicode.com/)
+
+---
+
+## Tools & Technologies (100% Free & Open-Source)
+
+| Tool | Purpose |
+| :--- | :--- |
+| **Crawl4AI** (`crawl4ai`) | Crawls live API documentation (including JavaScript-rendered apidoc pages) into clean Markdown for endpoint analysis (`scripts/crawl_api_docs.py`). |
+| **Pytest + Requests** (Python) | Option A test runner — executes REST API tests with clean Python assertions and auto-generates a graphical HTML dashboard via `conftest.py` + `Jinja2`. |
+| **Playwright Test Runner** (`@playwright/test`, Node.js) | Option B test runner — executes the same REST API tests via Playwright's `APIRequestContext` (`request` fixture), producing both Playwright's built-in interactive HTML report and a custom graphical chart dashboard. |
+| **Graphical HTML Reporters** | Offline-ready HTML dashboards featuring Pass/Fail Donut Charts, Response Time Bar Charts, Per-API breakdown cards, interactive filters, and expandable Request/Response/Assertion details. |
+
+---
+
+## Project Structure
+
+```text
+API Test/
+├── scripts/
+│   └── crawl_api_docs.py                  # Crawl4AI script to crawl API documentation locally
+├── tests/
+│   ├── pytest_tests/                      # Python Pytest + Requests test suite
+│   │   ├── conftest.py                    # Telemetry capture & HTML report hook
+│   │   ├── report_generator.py            # Offline Graphical HTML Dashboard builder
+│   │   ├── test_restful_booker.py         # TC-01 & TC-02
+│   │   └── test_jsonplaceholder.py          # TC-03 & TC-04
+│   └── playwright_tests/                  # Node.js Playwright API test suite
+│       ├── graphical-reporter.js          # Custom Playwright Graphical HTML Reporter
+│       ├── restful-booker.spec.js         # TC-01 & TC-02
+│       └── jsonplaceholder.spec.js        # TC-03 & TC-04
+├── reports/
+│   ├── pytest-report/
+│   │   ├── api_test_report.html           # Pytest Graphical HTML Report (open directly in browser)
+│   │   └── results.json                   # Structured JSON test output
+│   ├── playwright-report/
+│   │   └── index.html                     # Official Playwright Interactive HTML Report
+│   └── playwright-graphical-report/
+│       ├── api_test_report.html           # Playwright Graphical HTML Report (with charts)
+│       └── results.json                   # Structured JSON test output
+├── playwright.config.js                   # Playwright configuration
+├── package.json                           # Node.js scripts & devDependencies
+├── pytest.ini                             # Pytest configuration
+├── requirements.txt                       # Python dependencies
+├── .gitignore
+└── README.md
+```
+
+---
+
+## Test Cases (4 Total — 2 per Website)
+
+| ID | Website | Method & Endpoint | What It Checks | Why It Matters |
+| :--- | :--- | :--- | :--- | :--- |
+| **TC-01** | Restful-Booker | `GET /booking` | HTTP `200 OK`, `application/json` header, non-empty array, every element has a positive integer `bookingid`. | Confirms service availability and core listing contract. |
+| **TC-02** | Restful-Booker | `POST /booking` → `GET /booking/:id` | Creates a new booking (`200 OK`), verifies returned `bookingid` & payload, then fetches `/booking/{id}` to verify persistence. | Validates end-to-end CRUD write + read data integrity. |
+| **TC-03** | JSONPlaceholder | `GET /posts/1` | HTTP `200 OK`, JSON header, `id == 1`, `userId == 1`, non-empty `title` and `body` strings. | Verifies single-resource schema and contract stability. |
+| **TC-04** | JSONPlaceholder | `POST /posts` | HTTP `201 Created`, echoes submitted `title`, `body`, `userId`, and assigns a new numeric `id` (`> 100`). | Confirms REST-compliant resource creation status and payload handling. |
+
+---
+
+## Installation Instructions
+
+### Prerequisites
+- **Python 3.11+**
+- **Node.js 18+** (tested on Node.js v26)
+- **Git**
+
+### 1. Python Setup (Crawl4AI + Pytest)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\crawl4ai-setup.exe
+```
+
+### 2. Node.js Setup (Playwright Test Runner)
+```powershell
+npm install
+```
+*(No browser binary download is required for Playwright API testing.)*
+
+---
+
+## How to Run Tests Manually
+
+### Run Pytest Suite (Python)
+```powershell
+.\.venv\Scripts\pytest.exe
+```
+*(or `npm run test:pytest`)*
+
+### Run Playwright Suite (Node.js)
+```powershell
+npx playwright test
+```
+*(or `npm run test:playwright`)*
+
+### Re-crawl API Documentation with Crawl4AI (Optional)
+```powershell
+.\.venv\Scripts\python.exe scripts\crawl_api_docs.py
+```
+
+---
+
+## How to View the Graphical HTML Reports Locally
+
+Double-click any of the generated HTML report files to open them directly in Chrome, Edge, or Firefox (no local web server required for the graphical dashboards):
+
+1. **Pytest Graphical HTML Report (with Charts):**
+   `reports/pytest-report/api_test_report.html`
+2. **Playwright Graphical HTML Report (with Charts):**
+   `reports/playwright-graphical-report/api_test_report.html`
+3. **Playwright Official Interactive HTML Report:**
+   `reports/playwright-report/index.html` (or run `npx playwright show-report reports/playwright-report`)
+
+---
+
+## Attribution & Credits
+
+This project tests publicly available practice APIs and uses free, open-source tooling:
+
+- **Restful-Booker** — Created by Mark Winteringham ([mwinteringham/restful-booker](https://github.com/mwinteringham/restful-booker), GPL-3.0). Used strictly as a public API testing playground.
+- **JSONPlaceholder** — Created and maintained by typicode ([typicode/jsonplaceholder](https://github.com/typicode/jsonplaceholder), MIT). Used as a free fake REST API for testing.
+- **Crawl4AI** — Open-source web crawler ([unclecode/crawl4ai](https://github.com/unclecode/crawl4ai), Apache-2.0).
+- **Pytest** (MIT), **Requests** (Apache-2.0), **Jinja2** (BSD-3-Clause), and **Playwright** ([microsoft/playwright](https://github.com/microsoft/playwright), Apache-2.0).
+

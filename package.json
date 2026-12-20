@@ -1,0 +1,18 @@
+{
+  "name": "api-test",
+  "version": "1.0.0",
+  "description": "Dual-framework (Pytest & Playwright) API Testing project for Restful-Booker and JSONPlaceholder with Crawl4AI doc discovery and Graphical HTML Reports.",
+  "scripts": {
+    "test:playwright": "playwright test",
+    "test:pytest": ".venv\\Scripts\\pytest.exe",
+    "report:playwright": "playwright show-report reports/playwright-report",
+    "crawl:docs": ".venv\\Scripts\\python.exe scripts\\crawl_api_docs.py"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

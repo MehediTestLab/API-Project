@@ -1,0 +1,39 @@
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Node.js dependencies & Playwright transient artifacts
+node_modules/
+test-results/
+playwright/.cache/
+blob-report/
+npm-debug.log*
+
+# Secrets, credentials, and environment files (NEVER commit)
+.env
+.env.*
+*.pem
+*.key
+*secret*
+*credentials*
+*token*.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+
+# Local API documentation notes & Crawl4AI scraped snapshots (regenerate locally via scripts/crawl_api_docs.py)
+docs/
+
+# Note: The reports/ folder is intentionally NOT ignored so HTML test reports
+# are included in the repository as requested.
