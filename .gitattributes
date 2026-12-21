@@ -1,0 +1,2 @@
+# Exclude generated HTML/JSON test reports from GitHub repository language statistics
+reports/** linguist-generated=true
