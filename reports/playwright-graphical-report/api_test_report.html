@@ -6,137 +6,147 @@
   <title>API Testing Graphical Report — Playwright</title>
   <style>
     :root {
-      --bg:#f8fafc; --surface:#ffffff; --surface-soft:#f1f5f9; --border:#e2e8f0;
-      --text:#0f172a; --text-secondary:#334155; --muted:#64748b;
-      --emerald:#10b981; --emerald-dark:#047857; --emerald-bg:#ecfdf5; --emerald-border:#a7f3d0;
-      --rose:#f43f5e; --rose-dark:#be123c; --rose-bg:#fff1f2; --rose-border:#fecdd3;
-      --blue:#3b82f6; --blue-dark:#1d4ed8; --blue-bg:#eff6ff; --blue-border:#bfdbfe;
-      --indigo:#6366f1; --indigo-dark:#4338ca; --indigo-bg:#eef2ff; --indigo-border:#c7d2fe;
-      --teal:#14b8a6; --teal-dark:#0f766e; --teal-bg:#f0fdfa; --teal-border:#99f6e4;
-      --amber-dark:#b45309; --amber-bg:#fffbeb; --amber-border:#fde68a;
-      --violet-dark:#6d28d9; --violet-bg:#f5f3ff;
+      --bg:#0f172a; --surface:#1e293b; --surface-soft:#162033; --surface-deep:#0b1220; --code-bg:#090f1d;
+      --border:#334155; --border-soft:#263449; --text:#f1f5f9; --text-secondary:#cbd5e1; --muted:#94a3b8;
+      --blue:#38bdf8; --blue-bg:rgba(56,189,248,0.12); --blue-border:rgba(56,189,248,0.30);
+      --emerald:#10b981; --emerald-bright:#34d399; --emerald-bg:rgba(16,185,129,0.14); --emerald-border:rgba(16,185,129,0.32);
+      --rose:#f43f5e; --rose-bright:#fb7185; --rose-bg:rgba(244,63,94,0.14); --rose-border:rgba(244,63,94,0.34);
+      --indigo:#818cf8; --indigo-bg:rgba(129,140,248,0.14); --indigo-border:rgba(129,140,248,0.34);
+      --teal:#2dd4bf; --teal-bg:rgba(45,212,191,0.12); --teal-border:rgba(45,212,191,0.30);
+      --amber:#f59e0b; --amber-bright:#fbbf24; --amber-bg:rgba(245,158,11,0.14); --amber-border:rgba(245,158,11,0.34);
+      --violet:#a78bfa; --violet-bg:rgba(167,139,250,0.14); --violet-border:rgba(167,139,250,0.34);
     }
     * { box-sizing:border-box; margin:0; padding:0; }
     body { font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; padding:28px 20px 64px; min-height:100vh; -webkit-font-smoothing:antialiased; }
     .num { font-variant-numeric:tabular-nums; }
     .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.81rem; }
     .container { max-width:1200px; margin:0 auto; display:flex; flex-direction:column; gap:22px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:0 1px 3px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.025); }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:0 4px 20px rgba(2,6,23,.38),0 1px 2px rgba(2,6,23,.25); }
     .header-card { overflow:hidden; }
-    .header-banner { background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 52%,#0f172a 100%); color:#fff; padding:26px 30px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:16px; }
-    .header-pill { display:inline-flex; align-items:center; gap:7px; padding:4px 12px; border-radius:999px; font-size:.75rem; font-weight:600; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); color:#6ee7b7; margin-bottom:10px; }
-    .header-pill.warn { color:#fda4af; }
-    .header-banner h1 { font-size:1.7rem; font-weight:800; letter-spacing:-.025em; line-height:1.25; }
+    .header-banner { background:linear-gradient(135deg,#0b1120 0%,#1e1b4b 52%,#0f172a 100%); color:#fff; padding:26px 30px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:16px; }
+    .header-pill { display:inline-flex; align-items:center; gap:7px; padding:5px 13px; border-radius:999px; font-size:.75rem; font-weight:700; background:rgba(16,185,129,.14); border:1px solid rgba(52,211,153,.34); color:#6ee7b7; margin-bottom:10px; }
+    .header-pill.warn { background:rgba(244,63,94,.16); border-color:rgba(251,113,133,.38); color:#fda4af; }
+    .header-banner h1 { font-size:1.72rem; font-weight:800; letter-spacing:-.025em; line-height:1.25; color:#f8fafc; }
     .header-sub { margin-top:8px; display:flex; flex-wrap:wrap; gap:16px; font-size:.85rem; color:#cbd5e1; }
-    .header-sub strong { color:#fff; font-weight:600; }
-    .print-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:12px; background:#fff; color:#0f172a; border:none; font-size:.84rem; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.16); }
-    .print-btn:hover { background:#eff6ff; }
-    .meta-strip { background:#f8fafc; border-top:1px solid var(--border); padding:11px 30px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; font-size:.78rem; color:var(--text-secondary); }
-    .meta-strip-left { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
-    .status-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:5px; }
+    .header-sub strong { color:#fff; font-weight:700; }
+    .print-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:12px; background:rgba(255,255,255,.10); color:#f8fafc; border:1px solid rgba(255,255,255,.22); font-size:.84rem; font-weight:700; cursor:pointer; backdrop-filter:blur(6px); transition:background .15s ease,transform .12s ease,border-color .15s ease; }
+    .print-btn:hover { background:rgba(56,189,248,.22); border-color:rgba(56,189,248,.55); transform:translateY(-1px); }
+    .meta-strip { background:var(--surface-soft); border-top:1px solid var(--border); padding:11px 30px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; font-size:.78rem; color:var(--text-secondary); }
+    .meta-strip strong { color:var(--text); }
+    .meta-strip-left { display:flex; flex-wrap:wrap; align-items:center; gap:18px; }
+    .status-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; }
     .kpi-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:15px; }
     @media (max-width:1024px) { .kpi-grid { grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); } }
     .kpi-card { padding:18px 20px; border-top:4px solid var(--blue); display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
-    .kpi-card.emerald { border-top-color:var(--emerald); } .kpi-card.rose { border-top-color:var(--rose); } .kpi-card.indigo { border-top-color:var(--indigo); } .kpi-card.teal { border-top-color:var(--teal); }
+    .kpi-card.emerald { border-top-color:var(--emerald); }
+    .kpi-card.rose { border-top-color:var(--rose); }
+    .kpi-card.indigo { border-top-color:var(--indigo); }
+    .kpi-card.teal { border-top-color:var(--teal); }
     .kpi-top { display:flex; justify-content:space-between; align-items:center; }
     .kpi-label { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
-    .kpi-icon { width:34px; height:34px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; background:var(--blue-bg); color:var(--blue-dark); }
-    .kpi-card.emerald .kpi-icon { background:var(--emerald-bg); color:var(--emerald-dark); }
-    .kpi-card.rose .kpi-icon { background:var(--rose-bg); color:var(--rose-dark); }
-    .kpi-card.indigo .kpi-icon { background:var(--indigo-bg); color:var(--indigo-dark); }
-    .kpi-card.teal .kpi-icon { background:var(--teal-bg); color:var(--teal-dark); }
-    .kpi-value { font-size:1.95rem; font-weight:800; letter-spacing:-.02em; color:var(--text); line-height:1.1; }
-    .kpi-card.emerald .kpi-value { color:var(--emerald-dark); } .kpi-card.rose .kpi-value { color:var(--rose-dark); }
+    .kpi-icon { width:34px; height:34px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-border); font-size:.95rem; }
+    .kpi-card.emerald .kpi-icon { background:var(--emerald-bg); color:var(--emerald-bright); border-color:var(--emerald-border); }
+    .kpi-card.rose .kpi-icon { background:var(--rose-bg); color:var(--rose-bright); border-color:var(--rose-border); }
+    .kpi-card.indigo .kpi-icon { background:var(--indigo-bg); color:var(--indigo); border-color:var(--indigo-border); }
+    .kpi-card.teal .kpi-icon { background:var(--teal-bg); color:var(--teal); border-color:var(--teal-border); }
+    .kpi-value { font-size:1.95rem; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--text); }
+    .kpi-card.emerald .kpi-value { color:var(--emerald-bright); }
+    .kpi-card.rose .kpi-value { color:var(--rose-bright); }
     .kpi-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
-    .mini-pill { padding:2px 9px; border-radius:999px; font-size:.7rem; font-weight:700; background:var(--blue-bg); color:var(--blue-dark); }
-    .kpi-card.emerald .mini-pill { background:var(--emerald-bg); color:var(--emerald-dark); }
-    .kpi-card.rose .mini-pill { background:var(--rose-bg); color:var(--rose-dark); }
-    .kpi-card.indigo .mini-pill { background:var(--indigo-bg); color:var(--indigo-dark); }
-    .kpi-card.teal .mini-pill { background:var(--teal-bg); color:var(--teal-dark); }
+    .mini-pill { padding:2px 9px; border-radius:999px; font-size:.7rem; font-weight:700; background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-border); }
+    .kpi-card.emerald .mini-pill { background:var(--emerald-bg); color:var(--emerald-bright); border-color:var(--emerald-border); }
+    .kpi-card.rose .mini-pill { background:var(--rose-bg); color:var(--rose-bright); border-color:var(--rose-border); }
+    .kpi-card.indigo .mini-pill { background:var(--indigo-bg); color:var(--indigo); border-color:var(--indigo-border); }
+    .kpi-card.teal .mini-pill { background:var(--teal-bg); color:var(--teal); border-color:var(--teal-border); }
     .kpi-hint { font-size:.72rem; color:var(--muted); }
     .charts-grid { display:grid; grid-template-columns:340px 1fr; gap:18px; }
     @media (max-width:880px) { .charts-grid { grid-template-columns:1fr; } }
     .panel { padding:22px 24px; }
     .panel-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:16px; }
-    .panel h2 { font-size:1.02rem; font-weight:700; }
+    .panel h2 { font-size:1.02rem; font-weight:700; color:var(--text); }
     .panel-sub { font-size:.78rem; color:var(--muted); margin-top:2px; }
-    .tag-pill { padding:4px 10px; border-radius:999px; font-size:.72rem; font-weight:700; background:var(--indigo-bg); color:var(--indigo-dark); white-space:nowrap; }
+    .tag-pill { padding:4px 10px; border-radius:999px; font-size:.72rem; font-weight:700; background:var(--indigo-bg); color:var(--indigo); border:1px solid var(--indigo-border); white-space:nowrap; }
     .donut-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; padding-top:4px; }
     .legend { display:flex; gap:16px; font-size:.82rem; font-weight:600; color:var(--text-secondary); }
     .legend-item { display:inline-flex; align-items:center; gap:7px; }
     .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
-    .bar-list { display:flex; flex-direction:column; gap:15px; padding-top:4px; }
-    .bar-row { display:grid; grid-template-columns:215px 1fr 82px; align-items:center; gap:12px; font-size:.84rem; }
+    .bar-list { display:flex; flex-direction:column; gap:13px; padding-top:4px; }
+    .bar-row { display:grid; grid-template-columns:245px 1fr 82px; align-items:center; gap:12px; font-size:.84rem; }
     @media (max-width:620px) { .bar-row { grid-template-columns:1fr; gap:5px; } }
-    .bar-label { display:flex; align-items:center; gap:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
-    .bar-tc { font-size:.7rem; font-weight:700; padding:2px 7px; border-radius:6px; background:var(--surface-soft); color:var(--indigo-dark); border:1px solid var(--border); }
-    .bar-track { background:#f1f5f9; border-radius:999px; height:15px; overflow:hidden; border:1px solid #e2e8f0; }
+    .bar-label { display:flex; align-items:center; gap:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; color:var(--text); }
+    .bar-tc { font-size:.7rem; font-weight:800; padding:2px 7px; border-radius:6px; background:var(--surface-deep); color:var(--indigo); border:1px solid var(--border); flex-shrink:0; }
+    .bar-track { background:var(--surface-deep); border-radius:999px; height:14px; overflow:hidden; border:1px solid var(--border-soft); }
     .bar-fill { height:100%; border-radius:999px; }
-    .bar-fill.pass-0 { background:linear-gradient(90deg,#3b82f6,#6366f1); }
-    .bar-fill.pass-1 { background:linear-gradient(90deg,#14b8a6,#10b981); }
-    .bar-fill.pass-2 { background:linear-gradient(90deg,#6366f1,#8b5cf6); }
-    .bar-fill.pass-3 { background:linear-gradient(90deg,#0ea5e9,#14b8a6); }
+    .bar-fill.pass-0 { background:linear-gradient(90deg,#38bdf8,#818cf8); }
+    .bar-fill.pass-1 { background:linear-gradient(90deg,#2dd4bf,#10b981); }
+    .bar-fill.pass-2 { background:linear-gradient(90deg,#818cf8,#a78bfa); }
+    .bar-fill.pass-3 { background:linear-gradient(90deg,#0ea5e9,#2dd4bf); }
     .bar-fill.fail { background:linear-gradient(90deg,#f59e0b,#f43f5e); }
     .bar-val { text-align:right; color:var(--text-secondary); font-weight:700; font-size:.82rem; }
     .api-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
     .api-card { padding:20px 22px; border-left:4px solid var(--indigo); }
     .api-card.alt { border-left-color:var(--teal); }
     .api-card-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; }
-    .api-name { font-weight:800; font-size:1.02rem; }
+    .api-name { font-weight:800; font-size:1.02rem; color:var(--text); }
     .api-url { font-size:.78rem; color:var(--muted); word-break:break-all; margin-bottom:12px; }
-    .progress-track { height:9px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:10px; }
-    .progress-fill { height:100%; background:linear-gradient(90deg,#10b981,#14b8a6); border-radius:999px; }
+    .progress-track { height:9px; background:var(--surface-deep); border-radius:999px; overflow:hidden; margin-bottom:10px; border:1px solid var(--border-soft); }
+    .progress-fill { height:100%; background:linear-gradient(90deg,#10b981,#2dd4bf); border-radius:999px; }
     .api-stats { display:flex; justify-content:space-between; font-size:.8rem; color:var(--text-secondary); font-weight:600; }
     .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
-    .toolbar h2 { font-size:1.15rem; font-weight:800; }
+    .toolbar h2 { font-size:1.15rem; font-weight:800; color:var(--text); }
     .filter-group { display:flex; flex-wrap:wrap; gap:8px; }
-    .filter-btn { background:#fff; color:var(--text-secondary); border:1px solid var(--border); padding:7px 14px; border-radius:999px; font-size:.8rem; font-weight:600; cursor:pointer; }
-    .filter-btn.active { background:var(--indigo); color:#fff; border-color:var(--indigo); }
-    .test-list { display:flex; flex-direction:column; gap:16px; }
+    .filter-btn { background:var(--surface); color:var(--text-secondary); border:1px solid var(--border); padding:7px 14px; border-radius:999px; font-size:.8rem; font-weight:600; cursor:pointer; transition:all .15s ease; }
+    .filter-btn:hover { border-color:var(--indigo); color:var(--text); background:var(--indigo-bg); }
+    .filter-btn.active { background:#6366f1; color:#fff; border-color:#818cf8; }
+    .test-list { display:flex; flex-direction:column; gap:14px; }
     .test-card { border-left:5px solid var(--emerald); overflow:hidden; }
     .test-card.failed { border-left-color:var(--rose); }
-    .test-summary { padding:16px 22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; background:#fff; }
-    .test-summary:hover { background:#f8fafc; }
+    .test-summary { padding:16px 22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; user-select:none; background:var(--surface); transition:background .15s ease; }
+    .test-summary:hover { background:#243247; }
     .test-left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-    .tc-id { font-family:ui-monospace,Consolas,monospace; font-size:.76rem; font-weight:800; padding:3px 9px; border-radius:7px; background:var(--indigo-bg); color:var(--indigo-dark); border:1px solid var(--indigo-border); }
-    .method-pill { font-family:ui-monospace,Consolas,monospace; font-size:.73rem; font-weight:800; padding:3px 9px; border-radius:7px; }
-    .method-GET { background:var(--blue-bg); color:var(--blue-dark); border:1px solid var(--blue-border); }
-    .method-POST { background:var(--violet-bg); color:var(--violet-dark); border:1px solid #ddd6fe; }
-    .method-PUT { background:var(--amber-bg); color:var(--amber-dark); border:1px solid var(--amber-border); }
-    .method-DELETE { background:var(--rose-bg); color:var(--rose-dark); border:1px solid var(--rose-border); }
-    .api-tag { font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--teal-bg); color:var(--teal-dark); border:1px solid var(--teal-border); }
-    .test-title { font-weight:700; font-size:.98rem; }
+    .tc-id { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.76rem; font-weight:800; padding:3px 9px; border-radius:7px; background:var(--indigo-bg); color:var(--indigo); border:1px solid var(--indigo-border); }
+    .method-pill { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.72rem; font-weight:800; padding:3px 9px; border-radius:7px; }
+    .method-GET { background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-border); }
+    .method-POST { background:var(--violet-bg); color:var(--violet); border:1px solid var(--violet-border); }
+    .method-PUT { background:var(--amber-bg); color:var(--amber-bright); border:1px solid var(--amber-border); }
+    .method-DELETE { background:var(--rose-bg); color:var(--rose-bright); border:1px solid var(--rose-border); }
+    .cat-pill { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.72rem; font-weight:800; padding:3px 9px; border-radius:7px; background:var(--amber-bg); color:var(--amber-bright); border:1px solid var(--amber-border); }
+    .api-tag { font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--teal-bg); color:var(--teal); border:1px solid var(--teal-border); }
+    .test-title { font-weight:700; font-size:.98rem; color:var(--text); }
     .test-right { display:flex; align-items:center; gap:10px; }
-    .status-pill { padding:4px 12px; border-radius:999px; font-size:.74rem; font-weight:800; }
-    .status-pill.passed { background:var(--emerald-bg); color:var(--emerald-dark); border:1px solid var(--emerald-border); }
-    .status-pill.failed { background:var(--rose-bg); color:var(--rose-dark); border:1px solid var(--rose-border); }
-    .dur-pill { font-size:.78rem; font-weight:700; color:var(--text-secondary); background:var(--surface-soft); padding:4px 10px; border-radius:999px; }
+    .status-pill { padding:4px 12px; border-radius:999px; font-size:.74rem; font-weight:800; letter-spacing:.04em; }
+    .status-pill.passed { background:var(--emerald-bg); color:var(--emerald-bright); border:1px solid var(--emerald-border); }
+    .status-pill.failed { background:var(--rose-bg); color:var(--rose-bright); border:1px solid var(--rose-border); }
+    .dur-pill { font-size:.78rem; font-weight:700; color:var(--text-secondary); background:var(--surface-soft); border:1px solid var(--border-soft); padding:4px 10px; border-radius:999px; }
     .chevron { color:var(--muted); font-size:.82rem; transition:transform .2s; }
     .test-card.open .chevron { transform:rotate(180deg); }
-    .test-details { display:none; padding:18px 22px 22px; border-top:1px solid var(--border); background:#fbfdff; }
+    .test-details { display:none; padding:18px 22px 22px; border-top:1px solid var(--border); background:var(--surface-soft); }
     .test-card.open .test-details { display:block; }
     .detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:14px; }
-    .info-box { background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 14px; }
+    .info-box { background:var(--surface-deep); border:1px solid var(--border-soft); border-radius:12px; padding:11px 14px; }
     .info-box .lbl { font-size:.7rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
-    .info-box .val { font-size:.86rem; font-weight:600; word-break:break-word; }
+    .info-box .val { font-size:.86rem; font-weight:600; color:var(--text); word-break:break-word; }
     .callout-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; margin-bottom:14px; }
     .callout { border-radius:12px; padding:12px 15px; font-size:.84rem; line-height:1.5; }
-    .callout.blue { background:var(--blue-bg); border:1px solid var(--blue-border); color:#1e3a8a; }
-    .callout.teal { background:var(--teal-bg); border:1px solid var(--teal-border); color:#134e4a; }
+    .callout.blue { background:var(--blue-bg); border:1px solid var(--blue-border); color:#e0f2fe; }
+    .callout.blue .callout-title { color:var(--blue); }
+    .callout.teal { background:var(--teal-bg); border:1px solid var(--teal-border); color:#ccfbf1; }
+    .callout.teal .callout-title { color:var(--teal); }
     .callout-title { font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
     .assertions-title { font-size:.74rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:8px; }
     .assertions { list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:8px; margin-bottom:16px; }
-    .assertions li { font-size:.82rem; font-weight:500; padding:8px 12px; border-radius:10px; background:#fff; border:1px solid var(--border); display:flex; align-items:center; gap:8px; color:var(--text-secondary); }
-    .assertions li.ok { background:#f7fefb; border-color:#bbf7d0; }
-    .assertions li.bad { background:var(--rose-bg); border-color:var(--rose-border); color:var(--rose-dark); }
+    .assertions li { font-size:.82rem; font-weight:500; padding:8px 12px; border-radius:10px; background:var(--surface-deep); border:1px solid var(--border-soft); display:flex; align-items:center; gap:8px; color:var(--text-secondary); }
+    .assertions li.ok { background:rgba(16,185,129,.08); border-color:var(--emerald-border); color:#d1fae5; }
+    .assertions li.bad { background:var(--rose-bg); border-color:var(--rose-border); color:#fecdd3; }
     .code-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; }
     .code-lbl { font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:6px; }
-    pre { background:#0f172a; border:1px solid #1e293b; border-radius:12px; padding:13px 15px; overflow-x:auto; font-size:.77rem; color:#e2e8f0; max-height:270px; overflow-y:auto; line-height:1.5; }
-    .error-box { background:var(--rose-bg); border:1px solid var(--rose-border); color:var(--rose-dark); border-radius:12px; padding:13px 15px; margin-top:14px; font-family:ui-monospace,Consolas,monospace; font-size:.8rem; white-space:pre-wrap; }
-    .footer { padding:16px 22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; font-size:.78rem; color:var(--muted); background:#f8fafc; }
+    pre { background:var(--code-bg); border:1px solid var(--border-soft); border-radius:12px; padding:13px 15px; overflow-x:auto; font-size:.77rem; color:#e2e8f0; max-height:270px; overflow-y:auto; line-height:1.5; }
+    .error-box { background:var(--rose-bg); border:1px solid var(--rose-border); color:#fecdd3; border-radius:12px; padding:13px 15px; margin-top:14px; font-family:ui-monospace,Consolas,monospace; font-size:.8rem; white-space:pre-wrap; }
+    .footer { padding:16px 22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; font-size:.78rem; color:var(--muted); background:var(--surface-soft); }
+    .footer strong { color:var(--text-secondary); }
     @media print {
       @page { size:A4 portrait; margin:10mm; }
-      body { background:#fff !important; padding:0 !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+      body { background:#0f172a !important; color:#f1f5f9 !important; padding:0 !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
       .no-print { display:none !important; }
       .card { box-shadow:none !important; break-inside:avoid; page-break-inside:avoid; }
       .test-details { display:block !important; }
@@ -157,7 +167,7 @@
           <h1>API Testing Graphical Report — Playwright</h1>
           <div class="header-sub">
             <span>Target APIs: <strong>Restful-Booker</strong> &amp; <strong>JSONPlaceholder</strong></span>
-            <span>Total Suite Time: <strong class="num">561.1 ms</strong></span>
+            <span>Total Suite Time: <strong class="num">1095.2 ms</strong></span>
             <span>Pass Rate: <strong class="num">100%</strong></span>
           </div>
         </div>
@@ -166,10 +176,10 @@
       <div class="meta-strip">
         <div class="meta-strip-left">
           <span><span class="status-dot" style="background:#10b981;"></span><strong>Execution Status:</strong> 6 of 6 Passed</span>
+          <span><strong>Privacy Hygiene:</strong> Sanitized Public Sandbox Evidence Only</span>
           <span><strong>Execution Mode:</strong> Manual On-Demand Run</span>
-          <span><strong>Format:</strong> 100% Offline Self-Contained SVG Report</span>
         </div>
-        <span class="num">Generated: 2026-12-21 19:55:42</span>
+        <span class="num">Generated: 2026-12-21 20:04:59</span>
       </div>
     </header>
 
@@ -177,23 +187,23 @@
       <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">Total Tests</span><span class="kpi-icon">&#9776;</span></div><div class="kpi-value num">6</div><div class="kpi-foot"><span class="mini-pill">2 REST APIs</span><span class="kpi-hint">3 per website</span></div></div>
       <div class="card kpi-card emerald"><div class="kpi-top"><span class="kpi-label">Passed</span><span class="kpi-icon">&#10004;</span></div><div class="kpi-value num">6</div><div class="kpi-foot"><span class="mini-pill">Verified</span><span class="kpi-hint">All checks green</span></div></div>
       <div class="card kpi-card rose"><div class="kpi-top"><span class="kpi-label">Failed</span><span class="kpi-icon">&#10008;</span></div><div class="kpi-value num">0</div><div class="kpi-foot"><span class="mini-pill">Zero Defects</span><span class="kpi-hint">Error count</span></div></div>
-      <div class="card kpi-card indigo"><div class="kpi-top"><span class="kpi-label">Pass Rate</span><span class="kpi-icon">&#9733;</span></div><div class="kpi-value num">100%</div><div class="kpi-foot"><span class="mini-pill">6/6 Suite</span><span class="kpi-hint">Reliability</span></div></div>
-      <div class="card kpi-card teal"><div class="kpi-top"><span class="kpi-label">Avg Latency</span><span class="kpi-icon">&#9201;</span></div><div class="kpi-value num">93.5<span style="font-size:.95rem;font-weight:700;color:#64748b;"> ms</span></div><div class="kpi-foot"><span class="mini-pill">Total 561.1 ms</span></div></div>
+      <div class="card kpi-card indigo"><div class="kpi-top"><span class="kpi-label">Pass Rate</span><span class="kpi-icon">&#9733;</span></div><div class="kpi-value num">100%</div><div class="kpi-foot"><span class="mini-pill">6/6 Suite</span><span class="kpi-hint">2 Negative TCs</span></div></div>
+      <div class="card kpi-card teal"><div class="kpi-top"><span class="kpi-label">Avg Latency</span><span class="kpi-icon">&#9201;</span></div><div class="kpi-value num">182.5<span style="font-size:.95rem;font-weight:700;color:#94a3b8;"> ms</span></div><div class="kpi-foot"><span class="mini-pill">Total 1095.2 ms</span></div></div>
     </section>
 
     <section class="charts-grid">
       <div class="card panel">
         <div class="panel-head">
-          <div><h2>Pass / Fail Distribution</h2><div class="panel-sub">Overall assertion health across all test cases</div></div>
+          <div><h2>Pass / Fail Distribution</h2><div class="panel-sub">Overall API verification health across all test cases</div></div>
           <span class="tag-pill">100%</span>
         </div>
         <div class="donut-wrap">
           <svg width="196" height="196" viewBox="0 0 196 196">
-            <circle cx="98" cy="98" r="72" fill="none" stroke="#ffe4e6" stroke-width="22" />
+            <circle cx="98" cy="98" r="72" fill="none" stroke="#0b1220" stroke-width="22" />
             
-            <circle cx="98" cy="98" r="72" fill="none" stroke="#10b981" stroke-width="22" stroke-dasharray="452.39 452.39" transform="rotate(-90 98 98)" />
-            <text x="98" y="94" text-anchor="middle" fill="#0f172a" font-size="28" font-weight="800">100%</text>
-            <text x="98" y="116" text-anchor="middle" fill="#64748b" font-size="12" font-weight="700">6/6 PASSED</text>
+            <circle cx="98" cy="98" r="72" fill="none" stroke="#10b981" stroke-width="22" stroke-dasharray="452.39 452.39" transform="rotate(-90 98 98)" stroke-linecap="butt" />
+            <text x="98" y="94" text-anchor="middle" fill="#f1f5f9" font-size="28" font-weight="800">100%</text>
+            <text x="98" y="116" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">6/6 PASSED</text>
           </svg>
           <div class="legend">
             <span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed (6)</span>
@@ -201,6 +211,7 @@
           </div>
         </div>
       </div>
+
       <div class="card panel">
         <div class="panel-head">
           <div><h2>API Response Time by Test Case</h2><div class="panel-sub">End-to-end HTTP request latency measured per test case</div></div>
@@ -212,16 +223,16 @@
               <span class="bar-tc">TC-01</span>
               <span>Get Booking IDs</span>
             </div>
-            <div class="bar-track"><div class="bar-fill pass-0" style="width:87.4%;"></div></div>
-            <div class="bar-val num">113.3 ms</div>
+            <div class="bar-track"><div class="bar-fill pass-0" style="width:31.6%;"></div></div>
+            <div class="bar-val num">111.5 ms</div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="TC-02: Create New Booking &amp; Verify Persistence">
               <span class="bar-tc">TC-02</span>
               <span>Create &amp; Verify Booking</span>
             </div>
-            <div class="bar-track"><div class="bar-fill pass-1" style="width:59%;"></div></div>
-            <div class="bar-val num">76.5 ms</div>
+            <div class="bar-track"><div class="bar-fill pass-1" style="width:21.5%;"></div></div>
+            <div class="bar-val num">75.9 ms</div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="TC-03: Retrieve Single Post &amp; Validate Schema">
@@ -229,31 +240,31 @@
               <span>Get Post #1</span>
             </div>
             <div class="bar-track"><div class="bar-fill pass-2" style="width:100%;"></div></div>
-            <div class="bar-val num">129.7 ms</div>
+            <div class="bar-val num">352.7 ms</div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="TC-04: Create New Post &amp; Validate 201 Response">
               <span class="bar-tc">TC-04</span>
               <span>Create New Post</span>
             </div>
-            <div class="bar-track"><div class="bar-fill pass-3" style="width:88%;"></div></div>
-            <div class="bar-val num">114.1 ms</div>
+            <div class="bar-track"><div class="bar-fill pass-3" style="width:58.3%;"></div></div>
+            <div class="bar-val num">205.5 ms</div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="TC-05: Reject Unauthorized Booking Deletion (Negative)">
               <span class="bar-tc">TC-05</span>
               <span>Unauthorized Delete</span>
             </div>
-            <div class="bar-track"><div class="bar-fill pass-0" style="width:46.8%;"></div></div>
-            <div class="bar-val num">60.7 ms</div>
+            <div class="bar-track"><div class="bar-fill pass-0" style="width:16.7%;"></div></div>
+            <div class="bar-val num">59 ms</div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="TC-06: Handle Non-Existent Post ID (Negative)">
               <span class="bar-tc">TC-06</span>
               <span>Non-Existent Post 404</span>
             </div>
-            <div class="bar-track"><div class="bar-fill pass-1" style="width:51.5%;"></div></div>
-            <div class="bar-val num">66.8 ms</div>
+            <div class="bar-track"><div class="bar-fill pass-1" style="width:82.4%;"></div></div>
+            <div class="bar-val num">290.6 ms</div>
           </div></div>
       </div>
     </section>
@@ -266,7 +277,7 @@
         </div>
         <div class="api-url mono">https://restful-booker.herokuapp.com</div>
         <div class="progress-track"><div class="progress-fill" style="width:100%;"></div></div>
-        <div class="api-stats num"><span>Pass rate: 100%</span><span>Avg response: 83.5 ms</span></div>
+        <div class="api-stats num"><span>Pass rate: 100%</span><span>Avg response: 82.1 ms</span></div>
       </div>
       <div class="card api-card alt">
         <div class="api-card-head">
@@ -275,30 +286,32 @@
         </div>
         <div class="api-url mono">https://jsonplaceholder.typicode.com</div>
         <div class="progress-track"><div class="progress-fill" style="width:100%;"></div></div>
-        <div class="api-stats num"><span>Pass rate: 100%</span><span>Avg response: 103.5 ms</span></div>
+        <div class="api-stats num"><span>Pass rate: 100%</span><span>Avg response: 282.9 ms</span></div>
       </div></section>
 
     <section class="toolbar">
-      <h2>Detailed Test Case Verification</h2>
+      <h2>Detailed API Test Case Verification</h2>
       <div class="filter-group no-print">
         <button class="filter-btn active" onclick="filterTests('all', this)">All (6)</button>
         <button class="filter-btn" onclick="filterTests('passed', this)">Passed (6)</button>
         <button class="filter-btn" onclick="filterTests('failed', this)">Failed (0)</button>
-        <button class="filter-btn" onclick="filterTests('api:Restful-Booker', this)">Restful-Booker</button><button class="filter-btn" onclick="filterTests('api:JSONPlaceholder', this)">JSONPlaceholder</button>
+        <button class="filter-btn" onclick="filterTests('cat:NEGATIVE', this)">Negative (2)</button>
+        <button class="filter-btn" onclick="filterTests('api:Restful-Booker', this)">Restful-Booker (3)</button><button class="filter-btn" onclick="filterTests('api:JSONPlaceholder', this)">JSONPlaceholder (3)</button>
       </div>
     </section>
 
     <section class="test-list">
-      <article class="card test-card passed open" data-status="passed" data-api="Restful-Booker">
+      <article class="card test-card passed open" data-status="passed" data-api="Restful-Booker" data-category="POSITIVE">
         <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
           <div class="test-left">
             <span class="tc-id">TC-01</span>
             <span class="method-pill method-GET">GET</span>
+            
             <span class="api-tag">Restful-Booker</span>
             <span class="test-title">Retrieve All Booking IDs</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">113.3 ms</span>
+            <span class="dur-pill num">111.5 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -307,17 +320,17 @@
           <div class="detail-grid">
             <div class="info-box"><div class="lbl">Target API</div><div class="val">Restful-Booker</div></div>
             <div class="info-box"><div class="lbl">Endpoint URL</div><div class="val mono">https://restful-booker.herokuapp.com/booking</div></div>
-            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">200 OK &rarr; <span style="color:#047857;">200 OK</span></div></div>
-            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">113.3 ms</div></div>
+            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">200 OK &rarr; <span style="color:#34d399;">200 OK</span></div></div>
+            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">111.5 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Sends a GET request to /booking and validates HTTP 200 status, JSON content type, non-empty array response, and valid positive integer bookingid fields.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Confirms the Restful-Booker service is reachable and its core listing endpoint returns a structurally valid list of booking identifiers.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (4)</div>
-           <ul class="assertions"><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>HTTP status code is 200</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Content-Type header includes application/json</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Response body is a non-empty array</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Every item contains a positive integer &#39;bookingid&#39;</span></li></ul>
+           <ul class="assertions"><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>HTTP status code is 200</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Content-Type header includes application/json</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Response body is a non-empty array</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Every item contains a positive integer &#39;bookingid&#39;</span></li></ul>
           <div class="code-grid"><div><div class="code-lbl">Actual Response Preview (JSON)</div><pre>{
-  &quot;total_booking_ids_returned&quot;: 1726,
+  &quot;total_booking_ids_returned&quot;: 1263,
   &quot;sample_first_5_items&quot;: [
     {
       &quot;bookingid&quot;: 1
@@ -339,16 +352,17 @@
           
         </div>
       </article>
-      <article class="card test-card passed open" data-status="passed" data-api="Restful-Booker">
+      <article class="card test-card passed open" data-status="passed" data-api="Restful-Booker" data-category="POSITIVE">
         <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
           <div class="test-left">
             <span class="tc-id">TC-02</span>
             <span class="method-pill method-POST">POST</span>
+            
             <span class="api-tag">Restful-Booker</span>
             <span class="test-title">Create New Booking &amp; Verify Persistence</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">76.5 ms</span>
+            <span class="dur-pill num">75.9 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -357,15 +371,15 @@
           <div class="detail-grid">
             <div class="info-box"><div class="lbl">Target API</div><div class="val">Restful-Booker</div></div>
             <div class="info-box"><div class="lbl">Endpoint URL</div><div class="val mono">https://restful-booker.herokuapp.com/booking -&gt; GET /booking/:id</div></div>
-            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">200 OK (POST &amp; GET) &rarr; <span style="color:#047857;">POST: 200 OK | GET: 200 OK</span></div></div>
-            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">76.5 ms</div></div>
+            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">200 OK (POST &amp; GET) &rarr; <span style="color:#34d399;">POST: 200 OK | GET: 200 OK</span></div></div>
+            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">75.9 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Creates a new booking with POST /booking, validates the generated bookingid and echoed payload, then calls GET /booking/{bookingid} to confirm the booking was persisted accurately.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Verifies end-to-end write and read data integrity (CRUD persistence) across both creation and retrieval endpoints.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (5)</div>
-           <ul class="assertions"><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>POST /booking returns HTTP 200</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Response returns a valid positive integer &#39;bookingid&#39;</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>POST response echoes exact booking fields</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>GET /booking/2505 returns HTTP 200</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Persisted booking data matches submitted payload</span></li></ul>
+           <ul class="assertions"><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>POST /booking returns HTTP 200</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Response returns a valid positive integer &#39;bookingid&#39;</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>POST response echoes exact booking fields</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>GET /booking/1825 returns HTTP 200</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Persisted booking data matches submitted payload</span></li></ul>
           <div class="code-grid"><div><div class="code-lbl">Request Payload (JSON)</div><pre>{
   &quot;firstname&quot;: &quot;Alex&quot;,
   &quot;lastname&quot;: &quot;QA-Playwright&quot;,
@@ -378,7 +392,7 @@
   &quot;additionalneeds&quot;: &quot;Breakfast&quot;
 }</pre></div><div><div class="code-lbl">Actual Response Preview (JSON)</div><pre>{
   &quot;post_response&quot;: {
-    &quot;bookingid&quot;: 2505,
+    &quot;bookingid&quot;: 1825,
     &quot;booking&quot;: {
       &quot;firstname&quot;: &quot;Alex&quot;,
       &quot;lastname&quot;: &quot;QA-Playwright&quot;,
@@ -406,16 +420,17 @@
           
         </div>
       </article>
-      <article class="card test-card passed open" data-status="passed" data-api="JSONPlaceholder">
+      <article class="card test-card passed" data-status="passed" data-api="JSONPlaceholder" data-category="POSITIVE">
         <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
           <div class="test-left">
             <span class="tc-id">TC-03</span>
             <span class="method-pill method-GET">GET</span>
+            
             <span class="api-tag">JSONPlaceholder</span>
             <span class="test-title">Retrieve Single Post &amp; Validate Schema</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">129.7 ms</span>
+            <span class="dur-pill num">352.7 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -424,15 +439,15 @@
           <div class="detail-grid">
             <div class="info-box"><div class="lbl">Target API</div><div class="val">JSONPlaceholder</div></div>
             <div class="info-box"><div class="lbl">Endpoint URL</div><div class="val mono">https://jsonplaceholder.typicode.com/posts/1</div></div>
-            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">200 OK &rarr; <span style="color:#047857;">200 OK</span></div></div>
-            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">129.7 ms</div></div>
+            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">200 OK &rarr; <span style="color:#34d399;">200 OK</span></div></div>
+            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">352.7 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Sends GET /posts/1 and validates HTTP 200 OK, JSON content type, exact id=1 and userId=1, and non-empty string values for title and body.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Ensures single-resource retrieval returns the exact requested record with a consistent JSON contract expected by client applications.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (5)</div>
-           <ul class="assertions"><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>HTTP status code is 200</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Content-Type header includes application/json</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Returned post &#39;id&#39; equals 1</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Returned post &#39;userId&#39; equals 1</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Post &#39;title&#39; and &#39;body&#39; are non-empty strings</span></li></ul>
+           <ul class="assertions"><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>HTTP status code is 200</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Content-Type header includes application/json</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Returned post &#39;id&#39; equals 1</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Returned post &#39;userId&#39; equals 1</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Post &#39;title&#39; and &#39;body&#39; are non-empty strings</span></li></ul>
           <div class="code-grid"><div><div class="code-lbl">Actual Response Preview (JSON)</div><pre>{
   &quot;userId&quot;: 1,
   &quot;id&quot;: 1,
@@ -442,16 +457,17 @@
           
         </div>
       </article>
-      <article class="card test-card passed open" data-status="passed" data-api="JSONPlaceholder">
+      <article class="card test-card passed" data-status="passed" data-api="JSONPlaceholder" data-category="POSITIVE">
         <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
           <div class="test-left">
             <span class="tc-id">TC-04</span>
             <span class="method-pill method-POST">POST</span>
+            
             <span class="api-tag">JSONPlaceholder</span>
             <span class="test-title">Create New Post &amp; Validate 201 Response</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">114.1 ms</span>
+            <span class="dur-pill num">205.5 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -460,15 +476,15 @@
           <div class="detail-grid">
             <div class="info-box"><div class="lbl">Target API</div><div class="val">JSONPlaceholder</div></div>
             <div class="info-box"><div class="lbl">Endpoint URL</div><div class="val mono">https://jsonplaceholder.typicode.com/posts</div></div>
-            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">201 Created &rarr; <span style="color:#047857;">201 Created</span></div></div>
-            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">114.1 ms</div></div>
+            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">201 Created &rarr; <span style="color:#34d399;">201 Created</span></div></div>
+            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">205.5 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Sends a JSON payload to POST /posts and validates HTTP 201 Created, echoed title/body/userId fields, and a newly assigned numeric id (101).</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Confirms the API correctly processes JSON POST payloads, returns the REST-compliant 201 Created status code, and echoes the created resource with an assigned identifier.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (5)</div>
-           <ul class="assertions"><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>HTTP status code is 201 Created</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Echoed &#39;title&#39; matches submitted payload</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Echoed &#39;body&#39; matches submitted payload</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Echoed &#39;userId&#39; matches submitted payload</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Response includes generated numeric &#39;id&#39; (&gt; 100)</span></li></ul>
+           <ul class="assertions"><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>HTTP status code is 201 Created</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Echoed &#39;title&#39; matches submitted payload</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Echoed &#39;body&#39; matches submitted payload</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Echoed &#39;userId&#39; matches submitted payload</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Response includes generated numeric &#39;id&#39; (&gt; 100)</span></li></ul>
           <div class="code-grid"><div><div class="code-lbl">Request Payload (JSON)</div><pre>{
   &quot;title&quot;: &quot;API Automation Verification Post (Playwright)&quot;,
   &quot;body&quot;: &quot;Validating POST /posts contract using Playwright APIRequestContext.&quot;,
@@ -482,16 +498,17 @@
           
         </div>
       </article>
-      <article class="card test-card passed open" data-status="passed" data-api="Restful-Booker">
+      <article class="card test-card passed" data-status="passed" data-api="Restful-Booker" data-category="NEGATIVE">
         <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
           <div class="test-left">
             <span class="tc-id">TC-05</span>
             <span class="method-pill method-DELETE">DELETE</span>
+            <span class="cat-pill">NEGATIVE</span>
             <span class="api-tag">Restful-Booker</span>
             <span class="test-title">Reject Unauthorized Booking Deletion (Negative)</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">60.7 ms</span>
+            <span class="dur-pill num">59 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -500,15 +517,15 @@
           <div class="detail-grid">
             <div class="info-box"><div class="lbl">Target API</div><div class="val">Restful-Booker</div></div>
             <div class="info-box"><div class="lbl">Endpoint URL</div><div class="val mono">https://restful-booker.herokuapp.com/booking/1</div></div>
-            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">403 Forbidden &rarr; <span style="color:#047857;">403 Forbidden</span></div></div>
-            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">60.7 ms</div></div>
+            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">403 Forbidden &rarr; <span style="color:#34d399;">403 Forbidden</span></div></div>
+            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">59 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Sends DELETE /booking/1 without an authentication Cookie token or Basic Authorization header and verifies the API blocks the destructive request with HTTP 403 Forbidden.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Confirms access-control enforcement on destructive endpoints so unauthenticated callers cannot delete existing customer bookings.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (3)</div>
-           <ul class="assertions"><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>HTTP status code is 403 Forbidden</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Response body explicitly indicates &#39;Forbidden&#39;</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Destructive request does not return a 2xx success status</span></li></ul>
+           <ul class="assertions"><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>HTTP status code is 403 Forbidden</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Response body explicitly indicates &#39;Forbidden&#39;</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Destructive request does not return a 2xx success status</span></li></ul>
           <div class="code-grid"><div><div class="code-lbl">Actual Response Preview (JSON)</div><pre>{
   &quot;status_code&quot;: 403,
   &quot;reason&quot;: &quot;Forbidden&quot;,
@@ -517,16 +534,17 @@
           
         </div>
       </article>
-      <article class="card test-card passed open" data-status="passed" data-api="JSONPlaceholder">
+      <article class="card test-card passed" data-status="passed" data-api="JSONPlaceholder" data-category="NEGATIVE">
         <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
           <div class="test-left">
             <span class="tc-id">TC-06</span>
             <span class="method-pill method-GET">GET</span>
+            <span class="cat-pill">NEGATIVE</span>
             <span class="api-tag">JSONPlaceholder</span>
             <span class="test-title">Handle Non-Existent Post ID (Negative)</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">66.8 ms</span>
+            <span class="dur-pill num">290.6 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -535,23 +553,23 @@
           <div class="detail-grid">
             <div class="info-box"><div class="lbl">Target API</div><div class="val">JSONPlaceholder</div></div>
             <div class="info-box"><div class="lbl">Endpoint URL</div><div class="val mono">https://jsonplaceholder.typicode.com/posts/99999</div></div>
-            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">404 Not Found &rarr; <span style="color:#047857;">404 Not Found</span></div></div>
-            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">66.8 ms</div></div>
+            <div class="info-box"><div class="lbl">HTTP Status (Expected &rarr; Actual)</div><div class="val mono">404 Not Found &rarr; <span style="color:#34d399;">404 Not Found</span></div></div>
+            <div class="info-box"><div class="lbl">Response Latency</div><div class="val mono num">290.6 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Requests a non-existent resource via GET /posts/99999 and validates HTTP 404 Not Found, JSON content type, and an empty JSON object ({}) response payload.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Verifies proper REST error handling for missing resources so clients receive a clean 404 signal instead of misleading 200 responses or unhandled 500 server errors.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (3)</div>
-           <ul class="assertions"><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>HTTP status code is 404 Not Found</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Content-Type header includes application/json</span></li><li class="ok"><span style="color:#059669;font-weight:800;">&#10004;</span><span>Response body is an empty JSON object ({})</span></li></ul>
+           <ul class="assertions"><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>HTTP status code is 404 Not Found</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Content-Type header includes application/json</span></li><li class="ok"><span style="color:#34d399;font-weight:800;">&#10004;</span><span>Response body is an empty JSON object ({})</span></li></ul>
           <div class="code-grid"><div><div class="code-lbl">Actual Response Preview (JSON)</div><pre>{}</pre></div></div>
           
         </div>
       </article></section>
 
     <footer class="card footer">
-      <span>Generated locally with <strong>Playwright Test Runner (Node.js)</strong> &bull; Official interactive report in reports/playwright-report/index.html</span>
-      <span class="num">Executive Light Dashboard &bull; Print / PDF Ready</span>
+      <span>Generated locally with <strong>Playwright Test Runner (Node.js)</strong> &bull; Free &amp; Open-Source REST API Testing Suite (Restful-Booker &amp; JSONPlaceholder)</span>
+      <span class="num">Executive Dark Dashboard &bull; Print / PDF Ready</span>
     </footer>
   </div>
   <script>
@@ -561,9 +579,11 @@
       document.querySelectorAll('.test-card').forEach(card => {
         const st = card.getAttribute('data-status');
         const api = card.getAttribute('data-api');
+        const cat = card.getAttribute('data-category');
         let show = true;
         if (filter === 'passed' || filter === 'failed') show = (st === filter);
         else if (filter.startsWith('api:')) show = (api === filter.slice(4));
+        else if (filter.startsWith('cat:')) show = (cat === filter.slice(4));
         card.style.display = show ? 'block' : 'none';
       });
     }

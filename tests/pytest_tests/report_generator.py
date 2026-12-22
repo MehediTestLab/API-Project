@@ -1,8 +1,9 @@
-"""Self-contained Executive Light Colorful Graphical HTML Report Generator for API Test Results.
+"""Self-contained Executive Dark (#0f172a) Graphical HTML Report Generator for API Test Results.
 
-Generates a professional, offline-ready, print/PDF-friendly HTML dashboard with
-semantic color coding, SVG Donut & Bar Charts, Per-API breakdown cards,
-interactive filters, and expandable request/response/error details.
+Generates a professional, offline-ready, print/PDF-friendly Executive Dark HTML dashboard
+matching the QA Testing workspace standard: 5 semantic KPI cards, SVG Donut & gradient
+Latency Bar Charts, Per-API health cards, interactive filters (including Negative TCs),
+and expandable request/response/assertion verification cards.
 """
 
 from __future__ import annotations
@@ -23,40 +24,47 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <title>{{ title }}</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-soft: #f1f5f9;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --text-secondary: #334155;
-      --muted: #64748b;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #162033;
+      --surface-deep: #0b1220;
+      --code-bg: #090f1d;
+      --border: #334155;
+      --border-soft: #263449;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.12);
+      --blue-border: rgba(56, 189, 248, 0.30);
+
       --emerald: #10b981;
-      --emerald-dark: #047857;
-      --emerald-bg: #ecfdf5;
-      --emerald-border: #a7f3d0;
+      --emerald-bright: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.32);
+
       --rose: #f43f5e;
-      --rose-dark: #be123c;
-      --rose-bg: #fff1f2;
-      --rose-border: #fecdd3;
-      --blue: #3b82f6;
-      --blue-dark: #1d4ed8;
-      --blue-bg: #eff6ff;
-      --blue-border: #bfdbfe;
-      --indigo: #6366f1;
-      --indigo-dark: #4338ca;
-      --indigo-bg: #eef2ff;
-      --indigo-border: #c7d2fe;
-      --teal: #14b8a6;
-      --teal-dark: #0f766e;
-      --teal-bg: #f0fdfa;
-      --teal-border: #99f6e4;
+      --rose-bright: #fb7185;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.34);
+
+      --indigo: #818cf8;
+      --indigo-bg: rgba(129, 140, 248, 0.14);
+      --indigo-border: rgba(129, 140, 248, 0.34);
+
+      --teal: #2dd4bf;
+      --teal-bg: rgba(45, 212, 191, 0.12);
+      --teal-border: rgba(45, 212, 191, 0.30);
+
       --amber: #f59e0b;
-      --amber-dark: #b45309;
-      --amber-bg: #fffbeb;
-      --amber-border: #fde68a;
-      --violet: #8b5cf6;
-      --violet-dark: #6d28d9;
-      --violet-bg: #f5f3ff;
+      --amber-bright: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.34);
+
+      --violet: #a78bfa;
+      --violet-bg: rgba(167, 139, 250, 0.14);
+      --violet-border: rgba(167, 139, 250, 0.34);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -77,13 +85,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.025);
+      box-shadow: 0 4px 20px rgba(2, 6, 23, 0.38), 0 1px 2px rgba(2, 6, 23, 0.25);
     }
 
     /* Executive Header */
     .header-card { overflow: hidden; }
     .header-banner {
-      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #0f172a 100%);
+      background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 52%, #0f172a 100%);
       color: #ffffff;
       padding: 26px 30px;
       display: flex;
@@ -96,17 +104,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 4px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
       font-size: 0.75rem;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.34);
       color: #6ee7b7;
       margin-bottom: 10px;
     }
-    .header-pill.warn { color: #fda4af; }
-    .header-banner h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.25; }
+    .header-pill.warn {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(251, 113, 133, 0.38);
+      color: #fda4af;
+    }
+    .header-banner h1 { font-size: 1.72rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.25; color: #f8fafc; }
     .header-sub {
       margin-top: 8px;
       display: flex;
@@ -115,25 +127,25 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       font-size: 0.85rem;
       color: #cbd5e1;
     }
-    .header-sub strong { color: #ffffff; font-weight: 600; }
+    .header-sub strong { color: #ffffff; font-weight: 700; }
     .print-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 10px 16px;
       border-radius: 12px;
-      background: #ffffff;
-      color: #0f172a;
-      border: none;
+      background: rgba(255, 255, 255, 0.10);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
-      transition: background 0.15s ease, transform 0.12s ease;
+      backdrop-filter: blur(6px);
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
     }
-    .print-btn:hover { background: #eff6ff; transform: translateY(-1px); }
+    .print-btn:hover { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.55); transform: translateY(-1px); }
     .meta-strip {
-      background: #f8fafc;
+      background: var(--surface-soft);
       border-top: 1px solid var(--border);
       padding: 11px 30px;
       display: flex;
@@ -144,8 +156,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       font-size: 0.78rem;
       color: var(--text-secondary);
     }
-    .meta-strip-left { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+    .meta-strip strong { color: var(--text); }
+    .meta-strip-left { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
 
     /* 5 KPI Cards */
     .kpi-grid {
@@ -171,24 +184,25 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .kpi-icon {
       width: 34px; height: 34px; border-radius: 10px;
       display: inline-flex; align-items: center; justify-content: center;
-      background: var(--blue-bg); color: var(--blue-dark);
+      background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border);
+      font-size: 0.95rem;
     }
-    .kpi-card.emerald .kpi-icon { background: var(--emerald-bg); color: var(--emerald-dark); }
-    .kpi-card.rose .kpi-icon { background: var(--rose-bg); color: var(--rose-dark); }
-    .kpi-card.indigo .kpi-icon { background: var(--indigo-bg); color: var(--indigo-dark); }
-    .kpi-card.teal .kpi-icon { background: var(--teal-bg); color: var(--teal-dark); }
+    .kpi-card.emerald .kpi-icon { background: var(--emerald-bg); color: var(--emerald-bright); border-color: var(--emerald-border); }
+    .kpi-card.rose .kpi-icon { background: var(--rose-bg); color: var(--rose-bright); border-color: var(--rose-border); }
+    .kpi-card.indigo .kpi-icon { background: var(--indigo-bg); color: var(--indigo); border-color: var(--indigo-border); }
+    .kpi-card.teal .kpi-icon { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-border); }
     .kpi-value { font-size: 1.95rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text); line-height: 1.1; }
-    .kpi-card.emerald .kpi-value { color: var(--emerald-dark); }
-    .kpi-card.rose .kpi-value { color: var(--rose-dark); }
+    .kpi-card.emerald .kpi-value { color: var(--emerald-bright); }
+    .kpi-card.rose .kpi-value { color: var(--rose-bright); }
     .kpi-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .mini-pill {
       padding: 2px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
-      background: var(--blue-bg); color: var(--blue-dark);
+      background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border);
     }
-    .kpi-card.emerald .mini-pill { background: var(--emerald-bg); color: var(--emerald-dark); }
-    .kpi-card.rose .mini-pill { background: var(--rose-bg); color: var(--rose-dark); }
-    .kpi-card.indigo .mini-pill { background: var(--indigo-bg); color: var(--indigo-dark); }
-    .kpi-card.teal .mini-pill { background: var(--teal-bg); color: var(--teal-dark); }
+    .kpi-card.emerald .mini-pill { background: var(--emerald-bg); color: var(--emerald-bright); border-color: var(--emerald-border); }
+    .kpi-card.rose .mini-pill { background: var(--rose-bg); color: var(--rose-bright); border-color: var(--rose-border); }
+    .kpi-card.indigo .mini-pill { background: var(--indigo-bg); color: var(--indigo); border-color: var(--indigo-border); }
+    .kpi-card.teal .mini-pill { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-border); }
     .kpi-hint { font-size: 0.72rem; color: var(--muted); }
 
     /* Charts Grid */
@@ -204,16 +218,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .panel-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
     .tag-pill {
       padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
-      background: var(--indigo-bg); color: var(--indigo-dark); white-space: nowrap;
+      background: var(--indigo-bg); color: var(--indigo); border: 1px solid var(--indigo-border);
+      white-space: nowrap;
     }
     .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 4px; }
     .legend { display: flex; gap: 16px; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
     .legend-item { display: inline-flex; align-items: center; gap: 7px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
-    /* Colorful Bar Chart */
-    .bar-list { display: flex; flex-direction: column; gap: 15px; padding-top: 4px; }
-    .bar-row { display: grid; grid-template-columns: 215px 1fr 82px; align-items: center; gap: 12px; font-size: 0.84rem; }
+    /* Gradient Latency Bar Chart */
+    .bar-list { display: flex; flex-direction: column; gap: 13px; padding-top: 4px; }
+    .bar-row { display: grid; grid-template-columns: 245px 1fr 82px; align-items: center; gap: 12px; font-size: 0.84rem; }
     @media (max-width: 620px) { .bar-row { grid-template-columns: 1fr; gap: 5px; } }
     .bar-label {
       display: flex; align-items: center; gap: 8px;
@@ -221,22 +236,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: var(--text); font-weight: 600;
     }
     .bar-tc {
-      font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 6px;
-      background: var(--surface-soft); color: var(--indigo-dark); border: 1px solid var(--border);
+      font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+      background: var(--surface-deep); color: var(--indigo); border: 1px solid var(--border);
+      flex-shrink: 0;
     }
     .bar-track {
-      background: #f1f5f9; border-radius: 999px; height: 15px; overflow: hidden;
-      border: 1px solid #e2e8f0;
+      background: var(--surface-deep); border-radius: 999px; height: 14px; overflow: hidden;
+      border: 1px solid var(--border-soft);
     }
     .bar-fill { height: 100%; border-radius: 999px; }
-    .bar-fill.pass-0 { background: linear-gradient(90deg, #3b82f6, #6366f1); }
-    .bar-fill.pass-1 { background: linear-gradient(90deg, #14b8a6, #10b981); }
-    .bar-fill.pass-2 { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
-    .bar-fill.pass-3 { background: linear-gradient(90deg, #0ea5e9, #14b8a6); }
+    .bar-fill.pass-0 { background: linear-gradient(90deg, #38bdf8, #818cf8); }
+    .bar-fill.pass-1 { background: linear-gradient(90deg, #2dd4bf, #10b981); }
+    .bar-fill.pass-2 { background: linear-gradient(90deg, #818cf8, #a78bfa); }
+    .bar-fill.pass-3 { background: linear-gradient(90deg, #0ea5e9, #2dd4bf); }
     .bar-fill.fail { background: linear-gradient(90deg, #f59e0b, #f43f5e); }
     .bar-val { text-align: right; color: var(--text-secondary); font-weight: 700; font-size: 0.82rem; }
 
-    /* Per-API Cards */
+    /* Per-API Health Cards */
     .api-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -250,8 +266,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .api-card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
     .api-name { font-weight: 800; font-size: 1.02rem; color: var(--text); }
     .api-url { font-size: 0.78rem; color: var(--muted); word-break: break-all; margin-bottom: 12px; }
-    .progress-track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #14b8a6); border-radius: 999px; }
+    .progress-track { height: 9px; background: var(--surface-deep); border-radius: 999px; overflow: hidden; margin-bottom: 10px; border: 1px solid var(--border-soft); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #2dd4bf); border-radius: 999px; }
     .api-stats { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600; }
 
     /* Toolbar & Filters */
@@ -262,15 +278,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .toolbar h2 { font-size: 1.15rem; font-weight: 800; color: var(--text); }
     .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .filter-btn {
-      background: #ffffff; color: var(--text-secondary); border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-secondary); border: 1px solid var(--border);
       padding: 7px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
       cursor: pointer; transition: all 0.15s ease;
     }
-    .filter-btn:hover { border-color: var(--indigo); color: var(--indigo-dark); background: var(--indigo-bg); }
-    .filter-btn.active { background: var(--indigo); color: #ffffff; border-color: var(--indigo); }
+    .filter-btn:hover { border-color: var(--indigo); color: var(--text); background: var(--indigo-bg); }
+    .filter-btn.active { background: #6366f1; color: #ffffff; border-color: #818cf8; }
 
     /* Test Case Cards */
-    .test-list { display: flex; flex-direction: column; gap: 16px; }
+    .test-list { display: flex; flex-direction: column; gap: 14px; }
     .test-card {
       border-left: 5px solid var(--emerald);
       overflow: hidden;
@@ -279,37 +295,44 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .test-summary {
       padding: 16px 22px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; cursor: pointer; user-select: none; background: #ffffff;
+      gap: 12px; cursor: pointer; user-select: none; background: var(--surface);
+      transition: background 0.15s ease;
     }
-    .test-summary:hover { background: #f8fafc; }
+    .test-summary:hover { background: #243247; }
     .test-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .tc-id {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.76rem; font-weight: 800; padding: 3px 9px; border-radius: 7px;
-      background: var(--indigo-bg); color: var(--indigo-dark); border: 1px solid var(--indigo-border);
+      background: var(--indigo-bg); color: var(--indigo); border: 1px solid var(--indigo-border);
     }
     .method-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.73rem; font-weight: 800; padding: 3px 9px; border-radius: 7px;
+      font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 7px;
     }
-    .method-GET { background: var(--blue-bg); color: var(--blue-dark); border: 1px solid var(--blue-border); }
-    .method-POST { background: var(--violet-bg); color: var(--violet-dark); border: 1px solid #ddd6fe; }
-    .method-PUT { background: var(--amber-bg); color: var(--amber-dark); border: 1px solid var(--amber-border); }
-    .method-DELETE { background: var(--rose-bg); color: var(--rose-dark); border: 1px solid var(--rose-border); }
+    .method-GET { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+    .method-POST { background: var(--violet-bg); color: var(--violet); border: 1px solid var(--violet-border); }
+    .method-PUT { background: var(--amber-bg); color: var(--amber-bright); border: 1px solid var(--amber-border); }
+    .method-DELETE { background: var(--rose-bg); color: var(--rose-bright); border: 1px solid var(--rose-border); }
+    .cat-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 7px;
+      background: var(--amber-bg); color: var(--amber-bright); border: 1px solid var(--amber-border);
+    }
     .api-tag {
       font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-      background: var(--teal-bg); color: var(--teal-dark); border: 1px solid var(--teal-border);
+      background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-border);
     }
     .test-title { font-weight: 700; font-size: 0.98rem; color: var(--text); }
     .test-right { display: flex; align-items: center; gap: 10px; }
     .status-pill {
       padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.04em;
     }
-    .status-pill.passed { background: var(--emerald-bg); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
-    .status-pill.failed { background: var(--rose-bg); color: var(--rose-dark); border: 1px solid var(--rose-border); }
+    .status-pill.passed { background: var(--emerald-bg); color: var(--emerald-bright); border: 1px solid var(--emerald-border); }
+    .status-pill.failed { background: var(--rose-bg); color: var(--rose-bright); border: 1px solid var(--rose-border); }
     .dur-pill {
       font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);
-      background: var(--surface-soft); padding: 4px 10px; border-radius: 999px;
+      background: var(--surface-soft); border: 1px solid var(--border-soft);
+      padding: 4px 10px; border-radius: 999px;
     }
     .chevron { color: var(--muted); font-size: 0.82rem; transition: transform 0.2s; }
     .test-card.open .chevron { transform: rotate(180deg); }
@@ -318,7 +341,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       display: none;
       padding: 18px 22px 22px;
       border-top: 1px solid var(--border);
-      background: #fbfdff;
+      background: var(--surface-soft);
     }
     .test-card.open .test-details { display: block; }
     .detail-grid {
@@ -326,7 +349,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       gap: 12px; margin-bottom: 14px;
     }
     .info-box {
-      background: #ffffff; border: 1px solid var(--border);
+      background: var(--surface-deep); border: 1px solid var(--border-soft);
       border-radius: 12px; padding: 11px 14px;
     }
     .info-box .lbl { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
@@ -339,30 +362,32 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .callout {
       border-radius: 12px; padding: 12px 15px; font-size: 0.84rem; line-height: 1.5;
     }
-    .callout.blue { background: var(--blue-bg); border: 1px solid var(--blue-border); color: #1e3a8a; }
-    .callout.teal { background: var(--teal-bg); border: 1px solid var(--teal-border); color: #134e4a; }
+    .callout.blue { background: var(--blue-bg); border: 1px solid var(--blue-border); color: #e0f2fe; }
+    .callout.blue .callout-title { color: var(--blue); }
+    .callout.teal { background: var(--teal-bg); border: 1px solid var(--teal-border); color: #ccfbf1; }
+    .callout.teal .callout-title { color: var(--teal); }
     .callout-title { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
 
     .assertions-title { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
     .assertions { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; margin-bottom: 16px; }
     .assertions li {
       font-size: 0.82rem; font-weight: 500; padding: 8px 12px; border-radius: 10px;
-      background: #ffffff; border: 1px solid var(--border);
+      background: var(--surface-deep); border: 1px solid var(--border-soft);
       display: flex; align-items: center; gap: 8px; color: var(--text-secondary);
     }
-    .assertions li.ok { background: #f7fefb; border-color: #bbf7d0; }
-    .assertions li.bad { background: var(--rose-bg); border-color: var(--rose-border); color: var(--rose-dark); }
+    .assertions li.ok { background: rgba(16, 185, 129, 0.08); border-color: var(--emerald-border); color: #d1fae5; }
+    .assertions li.bad { background: var(--rose-bg); border-color: var(--rose-border); color: #fecdd3; }
 
     .code-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
     .code-lbl { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
     pre {
-      background: #0f172a; border: 1px solid #1e293b; border-radius: 12px;
+      background: var(--code-bg); border: 1px solid var(--border-soft); border-radius: 12px;
       padding: 13px 15px; overflow-x: auto; font-size: 0.77rem; color: #e2e8f0;
       max-height: 270px; overflow-y: auto; line-height: 1.5;
     }
     .error-box {
       background: var(--rose-bg); border: 1px solid var(--rose-border);
-      color: var(--rose-dark); border-radius: 12px; padding: 13px 15px; margin-top: 14px;
+      color: #fecdd3; border-radius: 12px; padding: 13px 15px; margin-top: 14px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem;
       white-space: pre-wrap;
     }
@@ -370,13 +395,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .footer {
       padding: 16px 22px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      font-size: 0.78rem; color: var(--muted); background: #f8fafc;
+      font-size: 0.78rem; color: var(--muted); background: var(--surface-soft);
     }
+    .footer strong { color: var(--text-secondary); }
 
-    /* Print / Save as PDF */
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
-      body { background: #ffffff !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body {
+        background: #0f172a !important;
+        color: #f1f5f9 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       .no-print { display: none !important; }
       .card { box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
       .test-details { display: block !important; }
@@ -412,8 +443,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <span class="status-dot" style="background:{% if failed == 0 %}#10b981{% else %}#f43f5e{% endif %};"></span>
             <strong>Execution Status:</strong> {{ passed }} of {{ total }} Passed
           </span>
+          <span><strong>Privacy Hygiene:</strong> Sanitized Public Sandbox Evidence Only</span>
           <span><strong>Execution Mode:</strong> Manual On-Demand Run</span>
-          <span><strong>Format:</strong> 100% Offline Self-Contained SVG Report</span>
         </div>
         <span class="num">Generated: {{ generated_at }}</span>
       </div>
@@ -465,7 +496,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="kpi-value num">{{ pass_rate }}%</div>
         <div class="kpi-foot">
           <span class="mini-pill">{{ passed }}/{{ total }} Suite</span>
-          <span class="kpi-hint">Reliability</span>
+          <span class="kpi-hint">{% if negative_count > 0 %}{{ negative_count }} Negative TCs{% else %}Reliability{% endif %}</span>
         </div>
       </div>
 
@@ -474,7 +505,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <span class="kpi-label">Avg Latency</span>
           <span class="kpi-icon" aria-hidden="true">&#9201;</span>
         </div>
-        <div class="kpi-value num">{{ avg_duration_ms }}<span style="font-size:0.95rem;font-weight:700;color:#64748b;"> ms</span></div>
+        <div class="kpi-value num">{{ avg_duration_ms }}<span style="font-size:0.95rem;font-weight:700;color:#94a3b8;"> ms</span></div>
         <div class="kpi-foot">
           <span class="mini-pill">Total {{ total_duration_ms }} ms</span>
         </div>
@@ -487,13 +518,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="panel-head">
           <div>
             <h2>Pass / Fail Distribution</h2>
-            <div class="panel-sub">Overall assertion health across all test cases</div>
+            <div class="panel-sub">Overall API verification health across all test cases</div>
           </div>
           <span class="tag-pill">{{ pass_rate }}%</span>
         </div>
         <div class="donut-wrap">
           <svg width="196" height="196" viewBox="0 0 196 196" aria-label="Pass/Fail Donut Chart">
-            <circle cx="98" cy="98" r="72" fill="none" stroke="#ffe4e6" stroke-width="22" />
+            <circle cx="98" cy="98" r="72" fill="none" stroke="#0b1220" stroke-width="22" />
             {% if failed > 0 %}
             <circle cx="98" cy="98" r="72" fill="none" stroke="#f43f5e" stroke-width="22" />
             {% endif %}
@@ -501,8 +532,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               stroke-dasharray="{{ pass_arc }} {{ circumference }}"
               transform="rotate(-90 98 98)"
               stroke-linecap="butt" />
-            <text x="98" y="94" text-anchor="middle" fill="#0f172a" font-size="28" font-weight="800">{{ pass_rate }}%</text>
-            <text x="98" y="116" text-anchor="middle" fill="#64748b" font-size="12" font-weight="700">{{ passed }}/{{ total }} PASSED</text>
+            <text x="98" y="94" text-anchor="middle" fill="#f1f5f9" font-size="28" font-weight="800">{{ pass_rate }}%</text>
+            <text x="98" y="116" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">{{ passed }}/{{ total }} PASSED</text>
           </svg>
           <div class="legend">
             <span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed ({{ passed }})</span>
@@ -560,13 +591,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <!-- Filter Toolbar -->
     <section class="toolbar">
-      <h2>Detailed Test Case Verification</h2>
+      <h2>Detailed API Test Case Verification</h2>
       <div class="filter-group no-print">
         <button class="filter-btn active" onclick="filterTests('all', this)">All ({{ total }})</button>
         <button class="filter-btn" onclick="filterTests('passed', this)">Passed ({{ passed }})</button>
         <button class="filter-btn" onclick="filterTests('failed', this)">Failed ({{ failed }})</button>
+        {% if negative_count > 0 %}
+        <button class="filter-btn" onclick="filterTests('cat:NEGATIVE', this)">Negative ({{ negative_count }})</button>
+        {% endif %}
         {% for api in apis %}
-        <button class="filter-btn" onclick="filterTests('api:{{ api.name }}', this)">{{ api.name }}</button>
+        <button class="filter-btn" onclick="filterTests('api:{{ api.name }}', this)">{{ api.name }} ({{ api.total }})</button>
         {% endfor %}
       </div>
     </section>
@@ -574,11 +608,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <!-- Expandable Test Case Cards -->
     <section class="test-list" id="test-list">
       {% for tc in results %}
-      <article class="card test-card {{ tc.status }} open" data-status="{{ tc.status }}" data-api="{{ tc.api_name }}">
+      <article class="card test-card {{ tc.status }}{% if loop.index0 < 2 or tc.status == 'failed' %} open{% endif %}" data-status="{{ tc.status }}" data-api="{{ tc.api_name }}" data-category="{{ tc.category }}">
         <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
           <div class="test-left">
             <span class="tc-id">{{ tc.test_id }}</span>
             <span class="method-pill method-{{ tc.method }}">{{ tc.method }}</span>
+            {% if tc.category == 'NEGATIVE' %}
+            <span class="cat-pill">NEGATIVE</span>
+            {% endif %}
             <span class="api-tag">{{ tc.api_name }}</span>
             <span class="test-title">{{ tc.name }}</span>
           </div>
@@ -601,7 +638,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             </div>
             <div class="info-box">
               <div class="lbl">HTTP Status (Expected &rarr; Actual)</div>
-              <div class="val mono">{{ tc.expected_status }} &rarr; <span style="color:{% if tc.status == 'passed' %}#047857{% else %}#be123c{% endif %};">{{ tc.actual_status }}</span></div>
+              <div class="val mono">{{ tc.expected_status }} &rarr; <span style="color:{% if tc.status == 'passed' %}#34d399{% else %}#fb7185{% endif %};">{{ tc.actual_status }}</span></div>
             </div>
             <div class="info-box">
               <div class="lbl">Response Latency</div>
@@ -625,7 +662,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <ul class="assertions">
             {% for a in tc.assertions %}
             <li class="{% if a.passed %}ok{% else %}bad{% endif %}">
-              <span style="color: {% if a.passed %}#059669{% else %}#e11d48{% endif %}; font-weight:800;">
+              <span style="color: {% if a.passed %}#34d399{% else %}#fb7185{% endif %}; font-weight:800;">
                 {% if a.passed %}&#10004;{% else %}&#10008;{% endif %}
               </span>
               <span>{{ a.label }}</span>
@@ -658,8 +695,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </section>
 
     <footer class="card footer">
-      <span>Generated locally with <strong>{{ framework }}</strong> &bull; Free &amp; Open-Source API Testing Suite</span>
-      <span class="num">Executive Light Dashboard &bull; Print / PDF Ready</span>
+      <span>Generated locally with <strong>{{ framework }}</strong> &bull; Free &amp; Open-Source REST API Testing Suite (Restful-Booker &amp; JSONPlaceholder)</span>
+      <span class="num">Executive Dark Dashboard &bull; Print / PDF Ready</span>
     </footer>
   </div>
 
@@ -670,9 +707,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.querySelectorAll('.test-card').forEach(card => {
         const st = card.getAttribute('data-status');
         const api = card.getAttribute('data-api');
+        const cat = card.getAttribute('data-category');
         let show = true;
         if (filter === 'passed' || filter === 'failed') show = (st === filter);
         else if (filter.startsWith('api:')) show = (api === filter.slice(4));
+        else if (filter.startsWith('cat:')) show = (cat === filter.slice(4));
         card.style.display = show ? 'block' : 'none';
       });
     }
@@ -694,6 +733,16 @@ def _pretty_json(obj: Any) -> str:
 def _natural_key(item: dict[str, Any]) -> list[Any]:
     text = str(item.get("test_id") or item.get("name") or "")
     return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", text)]
+
+
+def _detect_category(item: dict[str, Any]) -> str:
+    if item.get("category"):
+        return str(item["category"]).upper()
+    name_l = str(item.get("name", "")).lower()
+    exp_l = str(item.get("expected_status", "")).lower()
+    if "negative" in name_l or exp_l.startswith(("4", "5")):
+        return "NEGATIVE"
+    return "POSITIVE"
 
 
 def generate_html_report(
@@ -721,10 +770,13 @@ def generate_html_report(
         dur = round(float(item.get("duration_ms", 0)), 1)
         item["duration_ms"] = dur
         item["bar_pct"] = max(8, round((dur / max_dur) * 100, 1))
+        item["category"] = _detect_category(item)
         item["request_payload_json"] = _pretty_json(item.get("request_payload"))
         item["response_preview_json"] = _pretty_json(item.get("response_preview"))
         enriched.append(item)
         api_groups.setdefault(item["api_name"], []).append(item)
+
+    negative_count = sum(1 for x in enriched if x["category"] == "NEGATIVE")
 
     apis_summary = []
     for api_name, items in api_groups.items():
@@ -751,6 +803,7 @@ def generate_html_report(
         total=total,
         passed=passed,
         failed=failed,
+        negative_count=negative_count,
         pass_rate=pass_rate,
         total_duration_ms=total_duration_ms,
         avg_duration_ms=avg_duration_ms,
