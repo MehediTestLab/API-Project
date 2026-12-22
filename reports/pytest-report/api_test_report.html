@@ -6,608 +6,641 @@
   <title>API Testing Graphical Report — Pytest</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273449;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --pass: #22c55e;
-      --pass-bg: rgba(34, 197, 94, 0.14);
-      --fail: #ef4444;
-      --fail-bg: rgba(239, 68, 68, 0.15);
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --warn: #f59e0b;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --rose: #f43f5e;
+      --rose-dark: #be123c;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+      --blue: #3b82f6;
+      --blue-dark: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+      --indigo: #6366f1;
+      --indigo-dark: #4338ca;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --teal: #14b8a6;
+      --teal-dark: #0f766e;
+      --teal-bg: #f0fdfa;
+      --teal-border: #99f6e4;
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --violet: #8b5cf6;
+      --violet-dark: #6d28d9;
+      --violet-bg: #f5f3ff;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      padding: 28px 20px 60px;
+      padding: 28px 20px 64px;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1180px; margin: 0 auto; }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.81rem; }
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
 
-    /* Header */
-    .header {
-      background: linear-gradient(135deg, #1e293b 0%, #172554 100%);
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.025);
+    }
+
+    /* Executive Header */
+    .header-card { overflow: hidden; }
+    .header-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #0f172a 100%);
+      color: #ffffff;
       padding: 26px 30px;
-      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #6ee7b7;
+      margin-bottom: 10px;
+    }
+    .header-pill.warn { color: #fda4af; }
+    .header-banner h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.25; }
+    .header-sub {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    .header-sub strong { color: #ffffff; font-weight: 600; }
+    .print-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .print-btn:hover { background: #eff6ff; transform: translateY(-1px); }
+    .meta-strip {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 11px 30px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
     }
-    .header h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
-    .header .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
-    .meta-badges { display: flex; flex-wrap: wrap; gap: 10px; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
-      background: rgba(56, 189, 248, 0.14); color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    .badge.neutral { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.25); }
+    .meta-strip-left { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
 
-    /* KPI Grid */
+    /* 5 KPI Cards */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 15px;
     }
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } }
     .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px 22px;
-      position: relative;
-      overflow: hidden;
+      padding: 18px 20px;
+      border-top: 4px solid var(--blue);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .kpi-card::before {
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: var(--accent);
+    .kpi-card.emerald { border-top-color: var(--emerald); }
+    .kpi-card.rose { border-top-color: var(--rose); }
+    .kpi-card.indigo { border-top-color: var(--indigo); }
+    .kpi-card.teal { border-top-color: var(--teal); }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; }
+    .kpi-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--blue-bg); color: var(--blue-dark);
     }
-    .kpi-card.pass::before { background: var(--pass); }
-    .kpi-card.fail::before { background: var(--fail); }
-    .kpi-card.rate::before { background: var(--accent-2); }
-    .kpi-label { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
-    .kpi-value { font-size: 2.1rem; font-weight: 800; margin-top: 6px; }
-    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-    .kpi-card.pass .kpi-value { color: var(--pass); }
-    .kpi-card.fail .kpi-value { color: var(--fail); }
+    .kpi-card.emerald .kpi-icon { background: var(--emerald-bg); color: var(--emerald-dark); }
+    .kpi-card.rose .kpi-icon { background: var(--rose-bg); color: var(--rose-dark); }
+    .kpi-card.indigo .kpi-icon { background: var(--indigo-bg); color: var(--indigo-dark); }
+    .kpi-card.teal .kpi-icon { background: var(--teal-bg); color: var(--teal-dark); }
+    .kpi-value { font-size: 1.95rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text); line-height: 1.1; }
+    .kpi-card.emerald .kpi-value { color: var(--emerald-dark); }
+    .kpi-card.rose .kpi-value { color: var(--rose-dark); }
+    .kpi-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .mini-pill {
+      padding: 2px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+      background: var(--blue-bg); color: var(--blue-dark);
+    }
+    .kpi-card.emerald .mini-pill { background: var(--emerald-bg); color: var(--emerald-dark); }
+    .kpi-card.rose .mini-pill { background: var(--rose-bg); color: var(--rose-dark); }
+    .kpi-card.indigo .mini-pill { background: var(--indigo-bg); color: var(--indigo-dark); }
+    .kpi-card.teal .mini-pill { background: var(--teal-bg); color: var(--teal-dark); }
+    .kpi-hint { font-size: 0.72rem; color: var(--muted); }
 
     /* Charts Grid */
     .charts-grid {
       display: grid;
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: 340px 1fr;
       gap: 18px;
-      margin-bottom: 24px;
     }
-    @media (max-width: 860px) { .charts-grid { grid-template-columns: 1fr; } }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
+    @media (max-width: 880px) { .charts-grid { grid-template-columns: 1fr; } }
+    .panel { padding: 22px 24px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+    .panel h2 { font-size: 1.02rem; font-weight: 700; color: var(--text); }
+    .panel-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .tag-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: var(--indigo-bg); color: var(--indigo-dark); white-space: nowrap;
     }
-    .panel h2 {
-      font-size: 1rem; font-weight: 700; margin-bottom: 16px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-    .legend { display: flex; gap: 18px; font-size: 0.85rem; }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; color: #cbd5e1; }
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 4px; }
+    .legend { display: flex; gap: 16px; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
-    /* Bar chart */
-    .bar-list { display: flex; flex-direction: column; gap: 14px; }
-    .bar-row { display: grid; grid-template-columns: 205px 1fr 78px; align-items: center; gap: 12px; font-size: 0.86rem; }
-    @media (max-width: 600px) { .bar-row { grid-template-columns: 1fr; gap: 4px; } }
-    .bar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e2e8f0; font-weight: 500; }
-    .bar-track { background: #0f172a; border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
-    .bar-fill.pass { background: linear-gradient(90deg, #38bdf8, #22c55e); }
-    .bar-fill.fail { background: linear-gradient(90deg, #f97316, #ef4444); }
-    .bar-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+    /* Colorful Bar Chart */
+    .bar-list { display: flex; flex-direction: column; gap: 15px; padding-top: 4px; }
+    .bar-row { display: grid; grid-template-columns: 215px 1fr 82px; align-items: center; gap: 12px; font-size: 0.84rem; }
+    @media (max-width: 620px) { .bar-row { grid-template-columns: 1fr; gap: 5px; } }
+    .bar-label {
+      display: flex; align-items: center; gap: 8px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: var(--text); font-weight: 600;
+    }
+    .bar-tc {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: var(--surface-soft); color: var(--indigo-dark); border: 1px solid var(--border);
+    }
+    .bar-track {
+      background: #f1f5f9; border-radius: 999px; height: 15px; overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-fill.pass-0 { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+    .bar-fill.pass-1 { background: linear-gradient(90deg, #14b8a6, #10b981); }
+    .bar-fill.pass-2 { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+    .bar-fill.pass-3 { background: linear-gradient(90deg, #0ea5e9, #14b8a6); }
+    .bar-fill.fail { background: linear-gradient(90deg, #f59e0b, #f43f5e); }
+    .bar-val { text-align: right; color: var(--text-secondary); font-weight: 700; font-size: 0.82rem; }
 
-    /* Per-API Breakdown */
+    /* Per-API Cards */
     .api-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 16px;
-      margin-bottom: 24px;
     }
     .api-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
+      padding: 20px 22px;
+      border-left: 4px solid var(--indigo);
     }
-    .api-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .api-name { font-weight: 700; font-size: 1rem; }
-    .api-url { font-size: 0.78rem; color: var(--muted); word-break: break-all; margin-bottom: 10px; }
-    .progress-track { height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin: 10px 0 8px; }
-    .progress-fill { height: 100%; background: var(--pass); border-radius: 999px; }
-    .api-stats { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); }
+    .api-card.alt { border-left-color: var(--teal); }
+    .api-card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .api-name { font-weight: 800; font-size: 1.02rem; color: var(--text); }
+    .api-url { font-size: 0.78rem; color: var(--muted); word-break: break-all; margin-bottom: 12px; }
+    .progress-track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #14b8a6); border-radius: 999px; }
+    .api-stats { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); font-weight: 600; }
 
-    /* Filters */
+    /* Toolbar & Filters */
     .toolbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 14px;
+      gap: 12px;
     }
-    .toolbar h2 { font-size: 1.15rem; font-weight: 700; }
+    .toolbar h2 { font-size: 1.15rem; font-weight: 800; color: var(--text); }
     .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .filter-btn {
-      background: var(--surface); color: #cbd5e1; border: 1px solid var(--border);
-      padding: 6px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      background: #ffffff; color: var(--text-secondary); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
       cursor: pointer; transition: all 0.15s ease;
     }
-    .filter-btn:hover { border-color: var(--accent); color: #fff; }
-    .filter-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .filter-btn:hover { border-color: var(--indigo); color: var(--indigo-dark); background: var(--indigo-bg); }
+    .filter-btn.active { background: var(--indigo); color: #ffffff; border-color: var(--indigo); }
 
     /* Test Case Cards */
-    .test-list { display: flex; flex-direction: column; gap: 14px; }
+    .test-list { display: flex; flex-direction: column; gap: 16px; }
     .test-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--pass);
-      border-radius: 12px;
+      border-left: 5px solid var(--emerald);
       overflow: hidden;
     }
-    .test-card.failed { border-left-color: var(--fail); }
+    .test-card.failed { border-left-color: var(--rose); }
     .test-summary {
-      padding: 16px 20px;
+      padding: 16px 22px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; cursor: pointer; user-select: none;
+      gap: 12px; cursor: pointer; user-select: none; background: #ffffff;
     }
-    .test-summary:hover { background: rgba(255, 255, 255, 0.02); }
+    .test-summary:hover { background: #f8fafc; }
     .test-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .tc-id {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
-      background: #0f172a; color: var(--accent); border: 1px solid var(--border);
+      font-size: 0.76rem; font-weight: 800; padding: 3px 9px; border-radius: 7px;
+      background: var(--indigo-bg); color: var(--indigo-dark); border: 1px solid var(--indigo-border);
     }
     .method-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.74rem; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      font-size: 0.73rem; font-weight: 800; padding: 3px 9px; border-radius: 7px;
     }
-    .method-GET { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
-    .method-POST { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
-    .method-PUT { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-    .method-DELETE { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-    .test-title { font-weight: 650; font-size: 0.98rem; }
+    .method-GET { background: var(--blue-bg); color: var(--blue-dark); border: 1px solid var(--blue-border); }
+    .method-POST { background: var(--violet-bg); color: var(--violet-dark); border: 1px solid #ddd6fe; }
+    .method-PUT { background: var(--amber-bg); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+    .method-DELETE { background: var(--rose-bg); color: var(--rose-dark); border: 1px solid var(--rose-border); }
+    .api-tag {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--teal-bg); color: var(--teal-dark); border: 1px solid var(--teal-border);
+    }
+    .test-title { font-weight: 700; font-size: 0.98rem; color: var(--text); }
     .test-right { display: flex; align-items: center; gap: 10px; }
     .status-pill {
-      padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em;
+      padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.04em;
     }
-    .status-pill.passed { background: var(--pass-bg); color: var(--pass); border: 1px solid rgba(34, 197, 94, 0.35); }
-    .status-pill.failed { background: var(--fail-bg); color: var(--fail); border: 1px solid rgba(239, 68, 68, 0.4); }
-    .dur-pill { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .chevron { color: var(--muted); font-size: 0.85rem; transition: transform 0.2s; }
+    .status-pill.passed { background: var(--emerald-bg); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+    .status-pill.failed { background: var(--rose-bg); color: var(--rose-dark); border: 1px solid var(--rose-border); }
+    .dur-pill {
+      font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);
+      background: var(--surface-soft); padding: 4px 10px; border-radius: 999px;
+    }
+    .chevron { color: var(--muted); font-size: 0.82rem; transition: transform 0.2s; }
     .test-card.open .chevron { transform: rotate(180deg); }
 
     .test-details {
       display: none;
-      padding: 0 20px 20px;
+      padding: 18px 22px 22px;
       border-top: 1px solid var(--border);
-      background: #172033;
+      background: #fbfdff;
     }
     .test-card.open .test-details { display: block; }
     .detail-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px; margin: 16px 0;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-bottom: 14px;
     }
     .info-box {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px 14px;
+      background: #ffffff; border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 14px;
     }
-    .info-box .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
-    .info-box .val { font-size: 0.88rem; word-break: break-word; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; }
-    .why-box {
-      background: rgba(56, 189, 248, 0.07); border: 1px solid rgba(56, 189, 248, 0.22);
-      border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.88rem;
+    .info-box .lbl { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .info-box .val { font-size: 0.86rem; color: var(--text); font-weight: 600; word-break: break-word; }
+
+    .callout-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px; margin-bottom: 14px;
     }
-    .assertions { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .callout {
+      border-radius: 12px; padding: 12px 15px; font-size: 0.84rem; line-height: 1.5;
+    }
+    .callout.blue { background: var(--blue-bg); border: 1px solid var(--blue-border); color: #1e3a8a; }
+    .callout.teal { background: var(--teal-bg); border: 1px solid var(--teal-border); color: #134e4a; }
+    .callout-title { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+
+    .assertions-title { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
+    .assertions { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; margin-bottom: 16px; }
     .assertions li {
-      font-size: 0.85rem; padding: 7px 10px; border-radius: 8px;
-      background: var(--surface); border: 1px solid var(--border);
-      display: flex; align-items: center; gap: 8px;
+      font-size: 0.82rem; font-weight: 500; padding: 8px 12px; border-radius: 10px;
+      background: #ffffff; border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px; color: var(--text-secondary);
     }
+    .assertions li.ok { background: #f7fefb; border-color: #bbf7d0; }
+    .assertions li.bad { background: var(--rose-bg); border-color: var(--rose-border); color: var(--rose-dark); }
+
     .code-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .code-lbl { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
     pre {
-      background: #0b1220; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; overflow-x: auto; font-size: 0.78rem; color: #e2e8f0;
-      max-height: 280px; overflow-y: auto;
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 13px 15px; overflow-x: auto; font-size: 0.77rem; color: #e2e8f0;
+      max-height: 270px; overflow-y: auto; line-height: 1.5;
     }
     .error-box {
-      background: var(--fail-bg); border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca; border-radius: 10px; padding: 12px 14px; margin-top: 14px;
+      background: var(--rose-bg); border: 1px solid var(--rose-border);
+      color: var(--rose-dark); border-radius: 12px; padding: 13px 15px; margin-top: 14px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem;
       white-space: pre-wrap;
     }
+
     .footer {
-      text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 34px;
+      padding: 16px 22px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 0.78rem; color: var(--muted); background: #f8fafc;
+    }
+
+    /* Print / Save as PDF */
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #ffffff !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .no-print { display: none !important; }
+      .card { box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
+      .test-details { display: block !important; }
+      .kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 8px !important; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <div>
-        <h1>API Testing Graphical Report — Pytest</h1>
-        <div class="subtitle">Automated REST API Verification &bull; Restful-Booker &amp; JSONPlaceholder</div>
+    <!-- Executive Header -->
+    <header class="card header-card">
+      <div class="header-banner">
+        <div>
+          <div class="header-pill ">
+            <span>&#10004; All API Checks Passing</span>
+            <span>&middot;</span>
+            <span>Pytest + Requests (Python)</span>
+          </div>
+          <h1>API Testing Graphical Report — Pytest</h1>
+          <div class="header-sub">
+            <span>Target APIs: <strong>Restful-Booker</strong> &amp; <strong>JSONPlaceholder</strong></span>
+            <span>Total Suite Time: <strong class="num">8207.4 ms</strong></span>
+            <span>Pass Rate: <strong class="num">100.0%</strong></span>
+          </div>
+        </div>
+        <button type="button" class="print-btn no-print" onclick="window.print()">
+          <span>&#128424; Print / Save as PDF</span>
+        </button>
       </div>
-      <div class="meta-badges">
-        <span class="badge">Pytest + Requests (Python)</span>
-        <span class="badge neutral">Run: 2026-12-19 19:49:17</span>
-        <span class="badge neutral">Duration: 5228.0 ms</span>
+      <div class="meta-strip">
+        <div class="meta-strip-left">
+          <span>
+            <span class="status-dot" style="background:#10b981;"></span>
+            <strong>Execution Status:</strong> 6 of 6 Passed
+          </span>
+          <span><strong>Execution Mode:</strong> Manual On-Demand Run</span>
+          <span><strong>Format:</strong> 100% Offline Self-Contained SVG Report</span>
+        </div>
+        <span class="num">Generated: 2026-12-21 19:55:37</span>
       </div>
-    </div>
+    </header>
 
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Total Test Cases</div>
-        <div class="kpi-value">4</div>
-        <div class="kpi-sub">Across 2 REST APIs</div>
+    <!-- Top 5 Color-Accented KPI Cards -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Tests</span>
+          <span class="kpi-icon" aria-hidden="true">&#9776;</span>
+        </div>
+        <div class="kpi-value num">6</div>
+        <div class="kpi-foot">
+          <span class="mini-pill">2 REST APIs</span>
+          <span class="kpi-hint">3 per website</span>
+        </div>
       </div>
-      <div class="kpi-card pass">
-        <div class="kpi-label">Passed</div>
-        <div class="kpi-value">4</div>
-        <div class="kpi-sub">All assertions satisfied</div>
-      </div>
-      <div class="kpi-card fail">
-        <div class="kpi-label">Failed</div>
-        <div class="kpi-value">0</div>
-        <div class="kpi-sub">Zero defects detected</div>
-      </div>
-      <div class="kpi-card rate">
-        <div class="kpi-label">Pass Rate</div>
-        <div class="kpi-value">100.0%</div>
-        <div class="kpi-sub">Avg response: 1307.0 ms</div>
-      </div>
-    </div>
 
-    <div class="charts-grid">
-      <div class="panel">
-        <h2>Pass / Fail Distribution</h2>
+      <div class="card kpi-card emerald">
+        <div class="kpi-top">
+          <span class="kpi-label">Passed</span>
+          <span class="kpi-icon" aria-hidden="true">&#10004;</span>
+        </div>
+        <div class="kpi-value num">6</div>
+        <div class="kpi-foot">
+          <span class="mini-pill">Verified</span>
+          <span class="kpi-hint">All checks green</span>
+        </div>
+      </div>
+
+      <div class="card kpi-card rose">
+        <div class="kpi-top">
+          <span class="kpi-label">Failed</span>
+          <span class="kpi-icon" aria-hidden="true">&#10008;</span>
+        </div>
+        <div class="kpi-value num">0</div>
+        <div class="kpi-foot">
+          <span class="mini-pill">Zero Defects</span>
+          <span class="kpi-hint">Error count</span>
+        </div>
+      </div>
+
+      <div class="card kpi-card indigo">
+        <div class="kpi-top">
+          <span class="kpi-label">Pass Rate</span>
+          <span class="kpi-icon" aria-hidden="true">&#9733;</span>
+        </div>
+        <div class="kpi-value num">100.0%</div>
+        <div class="kpi-foot">
+          <span class="mini-pill">6/6 Suite</span>
+          <span class="kpi-hint">Reliability</span>
+        </div>
+      </div>
+
+      <div class="card kpi-card teal">
+        <div class="kpi-top">
+          <span class="kpi-label">Avg Latency</span>
+          <span class="kpi-icon" aria-hidden="true">&#9201;</span>
+        </div>
+        <div class="kpi-value num">1367.9<span style="font-size:0.95rem;font-weight:700;color:#64748b;"> ms</span></div>
+        <div class="kpi-foot">
+          <span class="mini-pill">Total 8207.4 ms</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Charts Section -->
+    <section class="charts-grid">
+      <div class="card panel">
+        <div class="panel-head">
+          <div>
+            <h2>Pass / Fail Distribution</h2>
+            <div class="panel-sub">Overall assertion health across all test cases</div>
+          </div>
+          <span class="tag-pill">100.0%</span>
+        </div>
         <div class="donut-wrap">
-          <svg width="190" height="190" viewBox="0 0 190 190" aria-label="Pass/Fail Donut Chart">
-            <circle cx="95" cy="95" r="70" fill="none" stroke="#ef4444" stroke-width="22" />
-            <circle cx="95" cy="95" r="70" fill="none" stroke="#22c55e" stroke-width="22"
-              stroke-dasharray="439.82 439.82"
-              transform="rotate(-90 95 95)"
+          <svg width="196" height="196" viewBox="0 0 196 196" aria-label="Pass/Fail Donut Chart">
+            <circle cx="98" cy="98" r="72" fill="none" stroke="#ffe4e6" stroke-width="22" />
+            
+            <circle cx="98" cy="98" r="72" fill="none" stroke="#10b981" stroke-width="22"
+              stroke-dasharray="452.39 452.39"
+              transform="rotate(-90 98 98)"
               stroke-linecap="butt" />
-            <text x="95" y="92" text-anchor="middle" fill="#f1f5f9" font-size="28" font-weight="800">100.0%</text>
-            <text x="95" y="114" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="600">4/4 PASSED</text>
+            <text x="98" y="94" text-anchor="middle" fill="#0f172a" font-size="28" font-weight="800">100.0%</text>
+            <text x="98" y="116" text-anchor="middle" fill="#64748b" font-size="12" font-weight="700">6/6 PASSED</text>
           </svg>
           <div class="legend">
-            <span class="legend-item"><span class="dot" style="background:#22c55e;"></span>Passed (4)</span>
-            <span class="legend-item"><span class="dot" style="background:#ef4444;"></span>Failed (0)</span>
+            <span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed (6)</span>
+            <span class="legend-item"><span class="dot" style="background:#f43f5e;"></span>Failed (0)</span>
           </div>
         </div>
       </div>
 
-      <div class="panel">
-        <h2>Response Time by Test Case <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Lower is faster</span></h2>
+      <div class="card panel">
+        <div class="panel-head">
+          <div>
+            <h2>API Response Time by Test Case</h2>
+            <div class="panel-sub">End-to-end HTTP request latency measured per test case</div>
+          </div>
+          <span class="tag-pill">Lower is faster</span>
+        </div>
         <div class="bar-list">
           
           <div class="bar-row">
-            <div class="bar-label" title="TC-03: Retrieve Single Post & Validate Schema">TC-03 &bull; Get Post #1</div>
-            <div class="bar-track">
-              <div class="bar-fill passed" style="width: 83.5%;"></div>
+            <div class="bar-label" title="TC-01: Retrieve All Booking IDs">
+              <span class="bar-tc">TC-01</span>
+              <span>Get Booking IDs</span>
             </div>
-            <div class="bar-val">1292.2 ms</div>
+            <div class="bar-track">
+              <div class="bar-fill pass-0" style="width: 28.7%;"></div>
+            </div>
+            <div class="bar-val num">615.5 ms</div>
           </div>
           
           <div class="bar-row">
-            <div class="bar-label" title="TC-04: Create New Post & Validate 201 Response">TC-04 &bull; Create New Post</div>
-            <div class="bar-track">
-              <div class="bar-fill passed" style="width: 78.6%;"></div>
+            <div class="bar-label" title="TC-02: Create New Booking & Verify Persistence">
+              <span class="bar-tc">TC-02</span>
+              <span>Create & Verify Booking</span>
             </div>
-            <div class="bar-val">1216.8 ms</div>
+            <div class="bar-track">
+              <div class="bar-fill pass-1" style="width: 100.0%;"></div>
+            </div>
+            <div class="bar-val num">2146.6 ms</div>
           </div>
           
           <div class="bar-row">
-            <div class="bar-label" title="TC-01: Retrieve All Booking IDs">TC-01 &bull; Get Booking IDs</div>
-            <div class="bar-track">
-              <div class="bar-fill passed" style="width: 75.7%;"></div>
+            <div class="bar-label" title="TC-03: Retrieve Single Post & Validate Schema">
+              <span class="bar-tc">TC-03</span>
+              <span>Get Post #1</span>
             </div>
-            <div class="bar-val">1171.4 ms</div>
+            <div class="bar-track">
+              <div class="bar-fill pass-2" style="width: 81.7%;"></div>
+            </div>
+            <div class="bar-val num">1754.7 ms</div>
           </div>
           
           <div class="bar-row">
-            <div class="bar-label" title="TC-02: Create New Booking & Verify Persistence">TC-02 &bull; Create & Verify Booking</div>
-            <div class="bar-track">
-              <div class="bar-fill passed" style="width: 100.0%;"></div>
+            <div class="bar-label" title="TC-04: Create New Post & Validate 201 Response">
+              <span class="bar-tc">TC-04</span>
+              <span>Create New Post</span>
             </div>
-            <div class="bar-val">1547.6 ms</div>
+            <div class="bar-track">
+              <div class="bar-fill pass-3" style="width: 44.4%;"></div>
+            </div>
+            <div class="bar-val num">952.6 ms</div>
+          </div>
+          
+          <div class="bar-row">
+            <div class="bar-label" title="TC-05: Reject Unauthorized Booking Deletion (Negative)">
+              <span class="bar-tc">TC-05</span>
+              <span>Unauthorized Delete</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill pass-0" style="width: 74.3%;"></div>
+            </div>
+            <div class="bar-val num">1595.1 ms</div>
+          </div>
+          
+          <div class="bar-row">
+            <div class="bar-label" title="TC-06: Handle Non-Existent Post ID (Negative)">
+              <span class="bar-tc">TC-06</span>
+              <span>Non-Existent Post 404</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill pass-1" style="width: 53.2%;"></div>
+            </div>
+            <div class="bar-val num">1142.9 ms</div>
           </div>
           
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="api-grid">
+    <!-- Per-API Breakdown Cards -->
+    <section class="api-grid">
       
-      <div class="api-card">
-        <div class="api-card-head">
-          <span class="api-name">JSONPlaceholder</span>
-          <span class="status-pill passed">
-            2/2 Passed
-          </span>
-        </div>
-        <div class="api-url mono">https://jsonplaceholder.typicode.com</div>
-        <div class="progress-track">
-          <div class="progress-fill" style="width: 100.0%;"></div>
-        </div>
-        <div class="api-stats">
-          <span>Pass rate: 100.0%</span>
-          <span>Avg time: 1254.5 ms</span>
-        </div>
-      </div>
-      
-      <div class="api-card">
+      <div class="card api-card ">
         <div class="api-card-head">
           <span class="api-name">Restful-Booker</span>
           <span class="status-pill passed">
-            2/2 Passed
+            3/3 Passed
           </span>
         </div>
         <div class="api-url mono">https://restful-booker.herokuapp.com</div>
         <div class="progress-track">
           <div class="progress-fill" style="width: 100.0%;"></div>
         </div>
-        <div class="api-stats">
+        <div class="api-stats num">
           <span>Pass rate: 100.0%</span>
-          <span>Avg time: 1359.5 ms</span>
+          <span>Avg response: 1452.4 ms</span>
         </div>
       </div>
       
-    </div>
+      <div class="card api-card alt">
+        <div class="api-card-head">
+          <span class="api-name">JSONPlaceholder</span>
+          <span class="status-pill passed">
+            3/3 Passed
+          </span>
+        </div>
+        <div class="api-url mono">https://jsonplaceholder.typicode.com</div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: 100.0%;"></div>
+        </div>
+        <div class="api-stats num">
+          <span>Pass rate: 100.0%</span>
+          <span>Avg response: 1283.4 ms</span>
+        </div>
+      </div>
+      
+    </section>
 
-    <div class="toolbar">
-      <h2>Detailed Test Case Results</h2>
-      <div class="filter-group">
-        <button class="filter-btn active" onclick="filterTests('all', this)">All (4)</button>
-        <button class="filter-btn" onclick="filterTests('passed', this)">Passed (4)</button>
+    <!-- Filter Toolbar -->
+    <section class="toolbar">
+      <h2>Detailed Test Case Verification</h2>
+      <div class="filter-group no-print">
+        <button class="filter-btn active" onclick="filterTests('all', this)">All (6)</button>
+        <button class="filter-btn" onclick="filterTests('passed', this)">Passed (6)</button>
         <button class="filter-btn" onclick="filterTests('failed', this)">Failed (0)</button>
-        
-        <button class="filter-btn" onclick="filterTests('api:JSONPlaceholder', this)">JSONPlaceholder</button>
         
         <button class="filter-btn" onclick="filterTests('api:Restful-Booker', this)">Restful-Booker</button>
         
+        <button class="filter-btn" onclick="filterTests('api:JSONPlaceholder', this)">JSONPlaceholder</button>
+        
       </div>
-    </div>
+    </section>
 
-    <div class="test-list" id="test-list">
+    <!-- Expandable Test Case Cards -->
+    <section class="test-list" id="test-list">
       
-      <div class="test-card passed open" data-status="passed" data-api="JSONPlaceholder">
-        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
-          <div class="test-left">
-            <span class="tc-id">TC-03</span>
-            <span class="method-pill method-GET">GET</span>
-            <span class="test-title">Retrieve Single Post & Validate Schema</span>
-          </div>
-          <div class="test-right">
-            <span class="dur-pill">1292.2 ms</span>
-            <span class="status-pill passed">PASSED</span>
-            <span class="chevron">&#9660;</span>
-          </div>
-        </div>
-
-        <div class="test-details">
-          <div class="detail-grid">
-            <div class="info-box">
-              <div class="lbl">Target API</div>
-              <div class="val">JSONPlaceholder</div>
-            </div>
-            <div class="info-box">
-              <div class="lbl">Endpoint</div>
-              <div class="val mono">https://jsonplaceholder.typicode.com/posts/1</div>
-            </div>
-            <div class="info-box">
-              <div class="lbl">HTTP Status (Expected &rarr; Actual)</div>
-              <div class="val mono">200 OK &rarr; <strong>200 OK</strong></div>
-            </div>
-            <div class="info-box">
-              <div class="lbl">Response Time</div>
-              <div class="val mono">1292.2 ms</div>
-            </div>
-          </div>
-
-          <div class="why-box">
-            <strong>What it checks:</strong> Sends GET /posts/1 and validates HTTP 200 OK, JSON content type, exact id=1 and userId=1, and non-empty string values for title and body.<br />
-            <strong>Why it matters:</strong> Ensures single-resource retrieval returns the exact requested record with a consistent JSON contract expected by client applications.
-          </div>
-
-          
-          <ul class="assertions">
-            
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
-                &#10004;
-              </span>
-              <span>HTTP status code is 200</span>
-            </li>
-            
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
-                &#10004;
-              </span>
-              <span>Content-Type header includes application/json</span>
-            </li>
-            
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
-                &#10004;
-              </span>
-              <span>Returned post 'id' equals 1</span>
-            </li>
-            
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
-                &#10004;
-              </span>
-              <span>Returned post 'userId' equals 1</span>
-            </li>
-            
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
-                &#10004;
-              </span>
-              <span>Post 'title' and 'body' are non-empty strings</span>
-            </li>
-            
-          </ul>
-          
-
-          <div class="code-grid">
-            
-            
-            <div>
-              <div class="kpi-label" style="margin-bottom:6px;">Actual Response Preview</div>
-              <pre>{
-  "userId": 1,
-  "id": 1,
-  "title": "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
-  "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
-}</pre>
-            </div>
-            
-          </div>
-
-          
-        </div>
-      </div>
-      
-      <div class="test-card passed open" data-status="passed" data-api="JSONPlaceholder">
-        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
-          <div class="test-left">
-            <span class="tc-id">TC-04</span>
-            <span class="method-pill method-POST">POST</span>
-            <span class="test-title">Create New Post & Validate 201 Response</span>
-          </div>
-          <div class="test-right">
-            <span class="dur-pill">1216.8 ms</span>
-            <span class="status-pill passed">PASSED</span>
-            <span class="chevron">&#9660;</span>
-          </div>
-        </div>
-
-        <div class="test-details">
-          <div class="detail-grid">
-            <div class="info-box">
-              <div class="lbl">Target API</div>
-              <div class="val">JSONPlaceholder</div>
-            </div>
-            <div class="info-box">
-              <div class="lbl">Endpoint</div>
-              <div class="val mono">https://jsonplaceholder.typicode.com/posts</div>
-            </div>
-            <div class="info-box">
-              <div class="lbl">HTTP Status (Expected &rarr; Actual)</div>
-              <div class="val mono">201 Created &rarr; <strong>201 Created</strong></div>
-            </div>
-            <div class="info-box">
-              <div class="lbl">Response Time</div>
-              <div class="val mono">1216.8 ms</div>
-            </div>
-          </div>
-
-          <div class="why-box">
-            <strong>What it checks:</strong> Sends a JSON payload to POST /posts and validates HTTP 201 Created, echoed title/body/userId fields, and a newly assigned numeric id (101).<br />
-            <strong>Why it matters:</strong> Confirms the API correctly processes JSON POST payloads, returns the REST-compliant 201 Created status code, and echoes the created resource with an assigned identifier.
-          </div>
-
-          
-          <ul class="assertions">
-            
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
-                &#10004;
-              </span>
-              <span>HTTP status code is 201 Created</span>
-            </li>
-            
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
-                &#10004;
-              </span>
-              <span>Echoed 'title' matches submitted payload</span>
-            </li>
-            
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
-                &#10004;
-              </span>
-              <span>Echoed 'body' matches submitted payload</span>
-            </li>
-            
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
-                &#10004;
-              </span>
-              <span>Echoed 'userId' matches submitted payload</span>
-            </li>
-            
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
-                &#10004;
-              </span>
-              <span>Response includes generated numeric 'id' (> 100)</span>
-            </li>
-            
-          </ul>
-          
-
-          <div class="code-grid">
-            
-            <div>
-              <div class="kpi-label" style="margin-bottom:6px;">Request Payload</div>
-              <pre>{
-  "title": "API Automation Verification Post",
-  "body": "Validating POST /posts contract using automated API tests.",
-  "userId": 1
-}</pre>
-            </div>
-            
-            
-            <div>
-              <div class="kpi-label" style="margin-bottom:6px;">Actual Response Preview</div>
-              <pre>{
-  "title": "API Automation Verification Post",
-  "body": "Validating POST /posts contract using automated API tests.",
-  "userId": 1,
-  "id": 101
-}</pre>
-            </div>
-            
-          </div>
-
-          
-        </div>
-      </div>
-      
-      <div class="test-card passed open" data-status="passed" data-api="Restful-Booker">
+      <article class="card test-card passed open" data-status="passed" data-api="Restful-Booker">
         <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
           <div class="test-left">
             <span class="tc-id">TC-01</span>
             <span class="method-pill method-GET">GET</span>
+            <span class="api-tag">Restful-Booker</span>
             <span class="test-title">Retrieve All Booking IDs</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill">1171.4 ms</span>
+            <span class="dur-pill num">615.5 ms</span>
             <span class="status-pill passed">PASSED</span>
-            <span class="chevron">&#9660;</span>
+            <span class="chevron no-print">&#9660;</span>
           </div>
         </div>
 
@@ -618,50 +651,57 @@
               <div class="val">Restful-Booker</div>
             </div>
             <div class="info-box">
-              <div class="lbl">Endpoint</div>
+              <div class="lbl">Endpoint URL</div>
               <div class="val mono">https://restful-booker.herokuapp.com/booking</div>
             </div>
             <div class="info-box">
               <div class="lbl">HTTP Status (Expected &rarr; Actual)</div>
-              <div class="val mono">200 OK &rarr; <strong>200 OK</strong></div>
+              <div class="val mono">200 OK &rarr; <span style="color:#047857;">200 OK</span></div>
             </div>
             <div class="info-box">
-              <div class="lbl">Response Time</div>
-              <div class="val mono">1171.4 ms</div>
+              <div class="lbl">Response Latency</div>
+              <div class="val mono num">615.5 ms</div>
             </div>
           </div>
 
-          <div class="why-box">
-            <strong>What it checks:</strong> Sends a GET request to /booking and validates HTTP 200 status, JSON content type, non-empty array response, and valid positive integer bookingid fields.<br />
-            <strong>Why it matters:</strong> Confirms the Restful-Booker service is reachable and its core listing endpoint returns a structurally valid list of booking identifiers.
+          <div class="callout-grid">
+            <div class="callout blue">
+              <div class="callout-title">What This Test Checks</div>
+              <div>Sends a GET request to /booking and validates HTTP 200 status, JSON content type, non-empty array response, and valid positive integer bookingid fields.</div>
+            </div>
+            <div class="callout teal">
+              <div class="callout-title">Why It Matters</div>
+              <div>Confirms the Restful-Booker service is reachable and its core listing endpoint returns a structurally valid list of booking identifiers.</div>
+            </div>
           </div>
 
           
+          <div class="assertions-title">Verified Assertions (4)</div>
           <ul class="assertions">
             
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
                 &#10004;
               </span>
               <span>HTTP status code is 200</span>
             </li>
             
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
                 &#10004;
               </span>
               <span>Content-Type header includes application/json</span>
             </li>
             
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
                 &#10004;
               </span>
               <span>Response body is a non-empty list</span>
             </li>
             
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
                 &#10004;
               </span>
               <span>Every item contains a positive integer 'bookingid'</span>
@@ -674,9 +714,9 @@
             
             
             <div>
-              <div class="kpi-label" style="margin-bottom:6px;">Actual Response Preview</div>
+              <div class="code-lbl">Actual Response Preview (JSON)</div>
               <pre>{
-  "total_booking_ids_returned": 2944,
+  "total_booking_ids_returned": 1675,
   "sample_first_5_items": [
     {
       "bookingid": 1
@@ -701,19 +741,20 @@
 
           
         </div>
-      </div>
+      </article>
       
-      <div class="test-card passed open" data-status="passed" data-api="Restful-Booker">
+      <article class="card test-card passed open" data-status="passed" data-api="Restful-Booker">
         <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
           <div class="test-left">
             <span class="tc-id">TC-02</span>
             <span class="method-pill method-POST">POST</span>
+            <span class="api-tag">Restful-Booker</span>
             <span class="test-title">Create New Booking & Verify Persistence</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill">1547.6 ms</span>
+            <span class="dur-pill num">2146.6 ms</span>
             <span class="status-pill passed">PASSED</span>
-            <span class="chevron">&#9660;</span>
+            <span class="chevron no-print">&#9660;</span>
           </div>
         </div>
 
@@ -724,57 +765,64 @@
               <div class="val">Restful-Booker</div>
             </div>
             <div class="info-box">
-              <div class="lbl">Endpoint</div>
+              <div class="lbl">Endpoint URL</div>
               <div class="val mono">https://restful-booker.herokuapp.com/booking -> GET /booking/:id</div>
             </div>
             <div class="info-box">
               <div class="lbl">HTTP Status (Expected &rarr; Actual)</div>
-              <div class="val mono">200 OK (POST & GET) &rarr; <strong>POST: 200 OK | GET: 200 OK</strong></div>
+              <div class="val mono">200 OK (POST & GET) &rarr; <span style="color:#047857;">POST: 200 OK | GET: 200 OK</span></div>
             </div>
             <div class="info-box">
-              <div class="lbl">Response Time</div>
-              <div class="val mono">1547.6 ms</div>
+              <div class="lbl">Response Latency</div>
+              <div class="val mono num">2146.6 ms</div>
             </div>
           </div>
 
-          <div class="why-box">
-            <strong>What it checks:</strong> Creates a new booking with POST /booking, validates the generated bookingid and echoed payload, then calls GET /booking/{bookingid} to confirm the booking was persisted accurately.<br />
-            <strong>Why it matters:</strong> Verifies end-to-end write and read data integrity (CRUD persistence) across both creation and retrieval endpoints.
+          <div class="callout-grid">
+            <div class="callout blue">
+              <div class="callout-title">What This Test Checks</div>
+              <div>Creates a new booking with POST /booking, validates the generated bookingid and echoed payload, then calls GET /booking/{bookingid} to confirm the booking was persisted accurately.</div>
+            </div>
+            <div class="callout teal">
+              <div class="callout-title">Why It Matters</div>
+              <div>Verifies end-to-end write and read data integrity (CRUD persistence) across both creation and retrieval endpoints.</div>
+            </div>
           </div>
 
           
+          <div class="assertions-title">Verified Assertions (5)</div>
           <ul class="assertions">
             
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
                 &#10004;
               </span>
               <span>POST /booking returns HTTP 200</span>
             </li>
             
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
                 &#10004;
               </span>
               <span>Response returns a valid positive integer 'bookingid'</span>
             </li>
             
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
                 &#10004;
               </span>
               <span>POST response echoes exact booking fields</span>
             </li>
             
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
                 &#10004;
               </span>
-              <span>GET /booking/4297 returns HTTP 200</span>
+              <span>GET /booking/2439 returns HTTP 200</span>
             </li>
             
-            <li>
-              <span style="color: #22c55e; font-weight:700;">
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
                 &#10004;
               </span>
               <span>Persisted booking data matches submitted payload</span>
@@ -786,7 +834,7 @@
           <div class="code-grid">
             
             <div>
-              <div class="kpi-label" style="margin-bottom:6px;">Request Payload</div>
+              <div class="code-lbl">Request Payload (JSON)</div>
               <pre>{
   "firstname": "Alex",
   "lastname": "QA-Tester",
@@ -802,10 +850,10 @@
             
             
             <div>
-              <div class="kpi-label" style="margin-bottom:6px;">Actual Response Preview</div>
+              <div class="code-lbl">Actual Response Preview (JSON)</div>
               <pre>{
   "post_response": {
-    "bookingid": 4297,
+    "bookingid": 2439,
     "booking": {
       "firstname": "Alex",
       "lastname": "QA-Tester",
@@ -836,13 +884,417 @@
 
           
         </div>
-      </div>
+      </article>
       
-    </div>
+      <article class="card test-card passed open" data-status="passed" data-api="JSONPlaceholder">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">TC-03</span>
+            <span class="method-pill method-GET">GET</span>
+            <span class="api-tag">JSONPlaceholder</span>
+            <span class="test-title">Retrieve Single Post & Validate Schema</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">1754.7 ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
 
-    <div class="footer">
-      Generated locally with Pytest + Requests (Python) &bull; Open-Source Free-Tier API Testing Suite
-    </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box">
+              <div class="lbl">Target API</div>
+              <div class="val">JSONPlaceholder</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Endpoint URL</div>
+              <div class="val mono">https://jsonplaceholder.typicode.com/posts/1</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">HTTP Status (Expected &rarr; Actual)</div>
+              <div class="val mono">200 OK &rarr; <span style="color:#047857;">200 OK</span></div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Response Latency</div>
+              <div class="val mono num">1754.7 ms</div>
+            </div>
+          </div>
+
+          <div class="callout-grid">
+            <div class="callout blue">
+              <div class="callout-title">What This Test Checks</div>
+              <div>Sends GET /posts/1 and validates HTTP 200 OK, JSON content type, exact id=1 and userId=1, and non-empty string values for title and body.</div>
+            </div>
+            <div class="callout teal">
+              <div class="callout-title">Why It Matters</div>
+              <div>Ensures single-resource retrieval returns the exact requested record with a consistent JSON contract expected by client applications.</div>
+            </div>
+          </div>
+
+          
+          <div class="assertions-title">Verified Assertions (5)</div>
+          <ul class="assertions">
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>HTTP status code is 200</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Content-Type header includes application/json</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Returned post 'id' equals 1</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Returned post 'userId' equals 1</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Post 'title' and 'body' are non-empty strings</span>
+            </li>
+            
+          </ul>
+          
+
+          <div class="code-grid">
+            
+            
+            <div>
+              <div class="code-lbl">Actual Response Preview (JSON)</div>
+              <pre>{
+  "userId": 1,
+  "id": 1,
+  "title": "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
+  "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
+}</pre>
+            </div>
+            
+          </div>
+
+          
+        </div>
+      </article>
+      
+      <article class="card test-card passed open" data-status="passed" data-api="JSONPlaceholder">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">TC-04</span>
+            <span class="method-pill method-POST">POST</span>
+            <span class="api-tag">JSONPlaceholder</span>
+            <span class="test-title">Create New Post & Validate 201 Response</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">952.6 ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box">
+              <div class="lbl">Target API</div>
+              <div class="val">JSONPlaceholder</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Endpoint URL</div>
+              <div class="val mono">https://jsonplaceholder.typicode.com/posts</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">HTTP Status (Expected &rarr; Actual)</div>
+              <div class="val mono">201 Created &rarr; <span style="color:#047857;">201 Created</span></div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Response Latency</div>
+              <div class="val mono num">952.6 ms</div>
+            </div>
+          </div>
+
+          <div class="callout-grid">
+            <div class="callout blue">
+              <div class="callout-title">What This Test Checks</div>
+              <div>Sends a JSON payload to POST /posts and validates HTTP 201 Created, echoed title/body/userId fields, and a newly assigned numeric id (101).</div>
+            </div>
+            <div class="callout teal">
+              <div class="callout-title">Why It Matters</div>
+              <div>Confirms the API correctly processes JSON POST payloads, returns the REST-compliant 201 Created status code, and echoes the created resource with an assigned identifier.</div>
+            </div>
+          </div>
+
+          
+          <div class="assertions-title">Verified Assertions (5)</div>
+          <ul class="assertions">
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>HTTP status code is 201 Created</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Echoed 'title' matches submitted payload</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Echoed 'body' matches submitted payload</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Echoed 'userId' matches submitted payload</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Response includes generated numeric 'id' (> 100)</span>
+            </li>
+            
+          </ul>
+          
+
+          <div class="code-grid">
+            
+            <div>
+              <div class="code-lbl">Request Payload (JSON)</div>
+              <pre>{
+  "title": "API Automation Verification Post",
+  "body": "Validating POST /posts contract using automated API tests.",
+  "userId": 1
+}</pre>
+            </div>
+            
+            
+            <div>
+              <div class="code-lbl">Actual Response Preview (JSON)</div>
+              <pre>{
+  "title": "API Automation Verification Post",
+  "body": "Validating POST /posts contract using automated API tests.",
+  "userId": 1,
+  "id": 101
+}</pre>
+            </div>
+            
+          </div>
+
+          
+        </div>
+      </article>
+      
+      <article class="card test-card passed open" data-status="passed" data-api="Restful-Booker">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">TC-05</span>
+            <span class="method-pill method-DELETE">DELETE</span>
+            <span class="api-tag">Restful-Booker</span>
+            <span class="test-title">Reject Unauthorized Booking Deletion (Negative)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">1595.1 ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box">
+              <div class="lbl">Target API</div>
+              <div class="val">Restful-Booker</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Endpoint URL</div>
+              <div class="val mono">https://restful-booker.herokuapp.com/booking/1</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">HTTP Status (Expected &rarr; Actual)</div>
+              <div class="val mono">403 Forbidden &rarr; <span style="color:#047857;">403 Forbidden</span></div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Response Latency</div>
+              <div class="val mono num">1595.1 ms</div>
+            </div>
+          </div>
+
+          <div class="callout-grid">
+            <div class="callout blue">
+              <div class="callout-title">What This Test Checks</div>
+              <div>Sends DELETE /booking/1 without an authentication Cookie token or Basic Authorization header and verifies the API blocks the destructive request with HTTP 403 Forbidden.</div>
+            </div>
+            <div class="callout teal">
+              <div class="callout-title">Why It Matters</div>
+              <div>Confirms access-control enforcement on destructive endpoints so unauthenticated callers cannot delete existing customer bookings.</div>
+            </div>
+          </div>
+
+          
+          <div class="assertions-title">Verified Assertions (3)</div>
+          <ul class="assertions">
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>HTTP status code is 403 Forbidden</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Response body explicitly indicates 'Forbidden'</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Destructive request does not return a 2xx success status</span>
+            </li>
+            
+          </ul>
+          
+
+          <div class="code-grid">
+            
+            
+            <div>
+              <div class="code-lbl">Actual Response Preview (JSON)</div>
+              <pre>{
+  "status_code": 403,
+  "reason": "Forbidden",
+  "body_text": "Forbidden"
+}</pre>
+            </div>
+            
+          </div>
+
+          
+        </div>
+      </article>
+      
+      <article class="card test-card passed open" data-status="passed" data-api="JSONPlaceholder">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">TC-06</span>
+            <span class="method-pill method-GET">GET</span>
+            <span class="api-tag">JSONPlaceholder</span>
+            <span class="test-title">Handle Non-Existent Post ID (Negative)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">1142.9 ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box">
+              <div class="lbl">Target API</div>
+              <div class="val">JSONPlaceholder</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Endpoint URL</div>
+              <div class="val mono">https://jsonplaceholder.typicode.com/posts/99999</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">HTTP Status (Expected &rarr; Actual)</div>
+              <div class="val mono">404 Not Found &rarr; <span style="color:#047857;">404 Not Found</span></div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Response Latency</div>
+              <div class="val mono num">1142.9 ms</div>
+            </div>
+          </div>
+
+          <div class="callout-grid">
+            <div class="callout blue">
+              <div class="callout-title">What This Test Checks</div>
+              <div>Requests a non-existent resource via GET /posts/99999 and validates HTTP 404 Not Found, JSON content type, and an empty JSON object ({}) response payload.</div>
+            </div>
+            <div class="callout teal">
+              <div class="callout-title">Why It Matters</div>
+              <div>Verifies proper REST error handling for missing resources so clients receive a clean 404 signal instead of misleading 200 responses or unhandled 500 server errors.</div>
+            </div>
+          </div>
+
+          
+          <div class="assertions-title">Verified Assertions (3)</div>
+          <ul class="assertions">
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>HTTP status code is 404 Not Found</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Content-Type header includes application/json</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #059669; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Response body is an empty JSON object ({})</span>
+            </li>
+            
+          </ul>
+          
+
+          <div class="code-grid">
+            
+            
+            <div>
+              <div class="code-lbl">Actual Response Preview (JSON)</div>
+              <pre>{}</pre>
+            </div>
+            
+          </div>
+
+          
+        </div>
+      </article>
+      
+    </section>
+
+    <footer class="card footer">
+      <span>Generated locally with <strong>Pytest + Requests (Python)</strong> &bull; Free &amp; Open-Source API Testing Suite</span>
+      <span class="num">Executive Light Dashboard &bull; Print / PDF Ready</span>
+    </footer>
   </div>
 
   <script>

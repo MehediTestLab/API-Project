@@ -118,3 +118,45 @@ def test_tc04_create_new_post(report_entry: dict) -> None:
         "Response includes generated numeric 'id' (> 100)",
         isinstance(data.get("id"), int) and data["id"] > 100,
     )
+
+
+def test_tc06_get_nonexistent_post_returns_404(report_entry: dict) -> None:
+    """TC-06 (Negative): Verify GET /posts/99999 returns 404 Not Found with an empty JSON object."""
+    endpoint = f"{BASE_URL}/posts/99999"
+    report_entry.update(
+        {
+            "test_id": "TC-06",
+            "name": "Handle Non-Existent Post ID (Negative)",
+            "short_name": "Non-Existent Post 404",
+            "api_name": "JSONPlaceholder",
+            "base_url": BASE_URL,
+            "method": "GET",
+            "endpoint": endpoint,
+            "expected_status": "404 Not Found",
+            "description": (
+                "Requests a non-existent resource via GET /posts/99999 and validates HTTP 404 Not Found, "
+                "JSON content type, and an empty JSON object ({}) response payload."
+            ),
+            "why_important": (
+                "Verifies proper REST error handling for missing resources so clients receive a clean "
+                "404 signal instead of misleading 200 responses or unhandled 500 server errors."
+            ),
+        }
+    )
+
+    start = time.perf_counter()
+    response = requests.get(endpoint, timeout=TIMEOUT_SECONDS)
+    elapsed_ms = round((time.perf_counter() - start) * 1000, 1)
+
+    data = response.json()
+    report_entry["actual_status"] = f"{response.status_code} {response.reason}"
+    report_entry["duration_ms"] = elapsed_ms
+    report_entry["response_preview"] = data
+
+    _record_assertion(report_entry, "HTTP status code is 404 Not Found", response.status_code == 404)
+    _record_assertion(
+        report_entry,
+        "Content-Type header includes application/json",
+        "application/json" in response.headers.get("Content-Type", "").lower(),
+    )
+    _record_assertion(report_entry, "Response body is an empty JSON object ({})", data == {})

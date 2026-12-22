@@ -60,14 +60,16 @@ API Test/
 
 ---
 
-## Test Cases (4 Total — 2 per Website)
+## Test Cases (6 Total — 3 per Website: 4 Positive + 2 Negative)
 
-| ID | Website | Method & Endpoint | What It Checks | Why It Matters |
-| :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | Restful-Booker | `GET /booking` | HTTP `200 OK`, `application/json` header, non-empty array, every element has a positive integer `bookingid`. | Confirms service availability and core listing contract. |
-| **TC-02** | Restful-Booker | `POST /booking` → `GET /booking/:id` | Creates a new booking (`200 OK`), verifies returned `bookingid` & payload, then fetches `/booking/{id}` to verify persistence. | Validates end-to-end CRUD write + read data integrity. |
-| **TC-03** | JSONPlaceholder | `GET /posts/1` | HTTP `200 OK`, JSON header, `id == 1`, `userId == 1`, non-empty `title` and `body` strings. | Verifies single-resource schema and contract stability. |
-| **TC-04** | JSONPlaceholder | `POST /posts` | HTTP `201 Created`, echoes submitted `title`, `body`, `userId`, and assigns a new numeric `id` (`> 100`). | Confirms REST-compliant resource creation status and payload handling. |
+| ID | Website | Type | Method & Endpoint | What It Checks | Why It Matters |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-01** | Restful-Booker | Positive | `GET /booking` | HTTP `200 OK`, `application/json` header, non-empty array, every element has a positive integer `bookingid`. | Confirms service availability and core listing contract. |
+| **TC-02** | Restful-Booker | Positive | `POST /booking` → `GET /booking/:id` | Creates a new booking (`200 OK`), verifies returned `bookingid` & payload, then fetches `/booking/{id}` to verify persistence. | Validates end-to-end CRUD write + read data integrity. |
+| **TC-03** | JSONPlaceholder | Positive | `GET /posts/1` | HTTP `200 OK`, JSON header, `id == 1`, `userId == 1`, non-empty `title` and `body` strings. | Verifies single-resource schema and contract stability. |
+| **TC-04** | JSONPlaceholder | Positive | `POST /posts` | HTTP `201 Created`, echoes submitted `title`, `body`, `userId`, and assigns a new numeric `id` (`> 100`). | Confirms REST-compliant resource creation status and payload handling. |
+| **TC-05** | Restful-Booker | **Negative** | `DELETE /booking/1` (No Auth) | Rejects unauthenticated deletion with HTTP `403 Forbidden` and `"Forbidden"` response body. | Confirms access-control enforcement on destructive endpoints. |
+| **TC-06** | JSONPlaceholder | **Negative** | `GET /posts/99999` | Returns HTTP `404 Not Found`, JSON header, and empty object `{}` for non-existent post ID. | Verifies proper REST error handling for missing resources. |
 
 ---
 

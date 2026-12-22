@@ -148,4 +148,54 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
       recordMeta(testInfo, meta);
     }
   });
+
+  test('TC-05: Reject Unauthorized Booking Deletion (Negative DELETE /booking/1)', async ({ request }, testInfo) => {
+    const endpoint = `${BASE_URL}/booking/1`;
+    const meta = {
+      test_id: 'TC-05',
+      name: 'Reject Unauthorized Booking Deletion (Negative)',
+      short_name: 'Unauthorized Delete',
+      api_name: 'Restful-Booker',
+      base_url: BASE_URL,
+      method: 'DELETE',
+      endpoint,
+      expected_status: '403 Forbidden',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        'Sends DELETE /booking/1 without an authentication Cookie token or Basic Authorization header and verifies the API blocks the destructive request with HTTP 403 Forbidden.',
+      why_important:
+        'Confirms access-control enforcement on destructive endpoints so unauthenticated callers cannot delete existing customer bookings.',
+      assertions: [],
+      request_payload: null,
+      response_preview: null,
+    };
+
+    try {
+      const start = performance.now();
+      const response = await request.delete(endpoint, {
+        headers: { 'Content-Type': 'application/json' },
+      });
+      meta.duration_ms = Number((performance.now() - start).toFixed(1));
+      meta.actual_status = `${response.status()} ${response.statusText()}`;
+
+      const bodyText = (await response.text()).trim();
+      meta.response_preview = {
+        status_code: response.status(),
+        reason: response.statusText(),
+        body_text: bodyText,
+      };
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      check('HTTP status code is 403 Forbidden', response.status() === 403);
+      check("Response body explicitly indicates 'Forbidden'", bodyText.toLowerCase().includes('forbidden'));
+      check('Destructive request does not return a 2xx success status', response.status() < 200 || response.status() >= 300);
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
 });

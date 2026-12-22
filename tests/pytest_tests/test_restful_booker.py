@@ -148,3 +148,53 @@ def test_tc02_create_and_verify_booking(report_entry: dict) -> None:
         "Persisted booking data matches submitted payload",
         verify_data == payload,
     )
+
+
+def test_tc05_unauthorized_delete_booking(report_entry: dict) -> None:
+    """TC-05 (Negative): Verify DELETE /booking/1 without authentication is rejected with 403 Forbidden."""
+    endpoint = f"{BASE_URL}/booking/1"
+    report_entry.update(
+        {
+            "test_id": "TC-05",
+            "name": "Reject Unauthorized Booking Deletion (Negative)",
+            "short_name": "Unauthorized Delete",
+            "api_name": "Restful-Booker",
+            "base_url": BASE_URL,
+            "method": "DELETE",
+            "endpoint": endpoint,
+            "expected_status": "403 Forbidden",
+            "description": (
+                "Sends DELETE /booking/1 without an authentication Cookie token or Basic Authorization header "
+                "and verifies the API blocks the destructive request with HTTP 403 Forbidden."
+            ),
+            "why_important": (
+                "Confirms access-control enforcement on destructive endpoints so unauthenticated callers "
+                "cannot delete existing customer bookings."
+            ),
+        }
+    )
+
+    start = time.perf_counter()
+    response = requests.delete(endpoint, headers={"Content-Type": "application/json"}, timeout=TIMEOUT_SECONDS)
+    elapsed_ms = round((time.perf_counter() - start) * 1000, 1)
+
+    body_text = response.text.strip()
+    report_entry["actual_status"] = f"{response.status_code} {response.reason}"
+    report_entry["duration_ms"] = elapsed_ms
+    report_entry["response_preview"] = {
+        "status_code": response.status_code,
+        "reason": response.reason,
+        "body_text": body_text,
+    }
+
+    _record_assertion(report_entry, "HTTP status code is 403 Forbidden", response.status_code == 403)
+    _record_assertion(
+        report_entry,
+        "Response body explicitly indicates 'Forbidden'",
+        "forbidden" in body_text.lower(),
+    )
+    _record_assertion(
+        report_entry,
+        "Destructive request does not return a 2xx success status",
+        not (200 <= response.status_code < 300),
+    )

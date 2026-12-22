@@ -118,4 +118,49 @@ test.describe('JSONPlaceholder API Tests (Playwright)', () => {
       recordMeta(testInfo, meta);
     }
   });
+
+  test('TC-06: Handle Non-Existent Post ID (Negative GET /posts/99999)', async ({ request }, testInfo) => {
+    const endpoint = `${BASE_URL}/posts/99999`;
+    const meta = {
+      test_id: 'TC-06',
+      name: 'Handle Non-Existent Post ID (Negative)',
+      short_name: 'Non-Existent Post 404',
+      api_name: 'JSONPlaceholder',
+      base_url: BASE_URL,
+      method: 'GET',
+      endpoint,
+      expected_status: '404 Not Found',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        'Requests a non-existent resource via GET /posts/99999 and validates HTTP 404 Not Found, JSON content type, and an empty JSON object ({}) response payload.',
+      why_important:
+        'Verifies proper REST error handling for missing resources so clients receive a clean 404 signal instead of misleading 200 responses or unhandled 500 server errors.',
+      assertions: [],
+      request_payload: null,
+      response_preview: null,
+    };
+
+    try {
+      const start = performance.now();
+      const response = await request.get(endpoint);
+      meta.duration_ms = Number((performance.now() - start).toFixed(1));
+      meta.actual_status = `${response.status()} ${response.statusText()}`;
+
+      const contentType = (response.headers()['content-type'] || '').toLowerCase();
+      const data = await response.json();
+      meta.response_preview = data;
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      check('HTTP status code is 404 Not Found', response.status() === 404);
+      check('Content-Type header includes application/json', contentType.includes('application/json'));
+      check('Response body is an empty JSON object ({})', JSON.stringify(data) === '{}');
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
 });
