@@ -60,7 +60,7 @@ API Test/
 
 ---
 
-## Test Cases (6 Total — 3 per Website: 4 Positive + 2 Negative)
+## Test Cases (8 Total — 4 per Website: 6 Positive/CRUD + 2 Negative)
 
 | ID | Website | Type | Method & Endpoint | What It Checks | Why It Matters |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -70,6 +70,8 @@ API Test/
 | **TC-04** | JSONPlaceholder | Positive | `POST /posts` | HTTP `201 Created`, echoes submitted `title`, `body`, `userId`, and assigns a new numeric `id` (`> 100`). | Confirms REST-compliant resource creation status and payload handling. |
 | **TC-05** | Restful-Booker | **Negative** | `DELETE /booking/1` (No Auth) | Rejects unauthenticated deletion with HTTP `403 Forbidden` and `"Forbidden"` response body. | Confirms access-control enforcement on destructive endpoints. |
 | **TC-06** | JSONPlaceholder | **Negative** | `GET /posts/99999` | Returns HTTP `404 Not Found`, JSON header, and empty object `{}` for non-existent post ID. | Verifies proper REST error handling for missing resources. |
+| **TC-07** | Restful-Booker | **Auth CRUD** | `POST /auth` → `POST` → `PUT` → `DELETE` → `GET 404` | Obtains live auth token, creates booking, updates via Cookie-authenticated `PUT`, deletes via `DELETE` (`201`), and confirms `404` on subsequent `GET`. | Validates stateful token chaining, update integrity, and permanent cleanup across the full REST lifecycle. |
+| **TC-08** | JSONPlaceholder | **Contract** | `PATCH /posts/1` | Updates only `title` via `PATCH` (`200 OK`), verifies exact 4-key schema contract and untouched `id`, `userId`, and `body` data types. | Ensures partial updates never corrupt untouched attributes or downstream JSON schemas. |
 
 ---
 

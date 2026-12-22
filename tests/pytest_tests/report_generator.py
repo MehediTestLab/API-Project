@@ -311,7 +311,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .method-GET { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
     .method-POST { background: var(--violet-bg); color: var(--violet); border: 1px solid var(--violet-border); }
-    .method-PUT { background: var(--amber-bg); color: var(--amber-bright); border: 1px solid var(--amber-border); }
+    .method-PUT, .method-PATCH { background: var(--amber-bg); color: var(--amber-bright); border: 1px solid var(--amber-border); }
     .method-DELETE { background: var(--rose-bg); color: var(--rose-bright); border: 1px solid var(--rose-border); }
     .cat-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

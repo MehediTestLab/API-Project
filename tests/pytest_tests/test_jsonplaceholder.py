@@ -160,3 +160,48 @@ def test_tc06_get_nonexistent_post_returns_404(report_entry: dict) -> None:
         "application/json" in response.headers.get("Content-Type", "").lower(),
     )
     _record_assertion(report_entry, "Response body is an empty JSON object ({})", data == {})
+
+
+def test_tc08_patch_post_and_validate_contract(report_entry: dict) -> None:
+    """TC-08: Verify PATCH /posts/1 updates only target fields while preserving schema contract."""
+    endpoint = f"{BASE_URL}/posts/1"
+    patch_payload = {"title": "QA Contract Verification — Partial Update"}
+
+    report_entry.update(
+        {
+            "test_id": "TC-08",
+            "name": "Partial Update & Strict Schema Contract (PATCH /posts/1)",
+            "short_name": "PATCH & Schema Contract",
+            "api_name": "JSONPlaceholder",
+            "base_url": BASE_URL,
+            "method": "PATCH",
+            "endpoint": endpoint,
+            "expected_status": "200 OK",
+            "description": (
+                "Sends a partial JSON update via PATCH /posts/1 updating only 'title', then validates "
+                "HTTP 200 OK, exact field preservation (id, userId, non-empty body), and strict data types."
+            ),
+            "why_important": (
+                "Ensures partial updates modify only intended attributes without corrupting untouched "
+                "fields or breaking downstream JSON schema contracts."
+            ),
+            "request_payload": patch_payload,
+        }
+    )
+
+    headers = {"Content-type": "application/json; charset=UTF-8"}
+    start = time.perf_counter()
+    response = requests.patch(endpoint, json=patch_payload, headers=headers, timeout=TIMEOUT_SECONDS)
+    elapsed_ms = round((time.perf_counter() - start) * 1000, 1)
+
+    data = response.json()
+    report_entry["actual_status"] = f"{response.status_code} {response.reason}"
+    report_entry["duration_ms"] = elapsed_ms
+    report_entry["response_preview"] = data
+
+    expected_keys = {"id", "userId", "title", "body"}
+    _record_assertion(report_entry, "HTTP status code is 200 OK", response.status_code == 200)
+    _record_assertion(report_entry, "Response contains exact expected schema keys (id, userId, title, body)", set(data.keys()) == expected_keys)
+    _record_assertion(report_entry, "Updated 'title' equals submitted PATCH value", data.get("title") == patch_payload["title"])
+    _record_assertion(report_entry, "Untouched 'id' (1) and 'userId' (1) remain integers", isinstance(data.get("id"), int) and data["id"] == 1 and isinstance(data.get("userId"), int) and data["userId"] == 1)
+    _record_assertion(report_entry, "Untouched 'body' remains a preserved non-empty string", isinstance(data.get("body"), str) and len(data["body"].strip()) > 0)

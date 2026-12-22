@@ -198,4 +198,116 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
       recordMeta(testInfo, meta);
     }
   });
+
+  test('TC-07: Authenticated Full CRUD Lifecycle (Auth -> POST -> PUT -> DELETE -> 404)', async ({ request }, testInfo) => {
+    const authUrl = `${BASE_URL}/auth`;
+    const bookingUrl = `${BASE_URL}/booking`;
+
+    const initialPayload = {
+      firstname: 'Jordan',
+      lastname: 'Lifecycle-PW',
+      totalprice: 310,
+      depositpaid: true,
+      bookingdates: { checkin: '2026-12-22', checkout: '2026-12-26' },
+      additionalneeds: 'Late Checkout',
+    };
+    const updatedPayload = {
+      firstname: 'Jordan',
+      lastname: 'Lifecycle-Updated',
+      totalprice: 420,
+      depositpaid: false,
+      bookingdates: { checkin: '2026-12-23', checkout: '2026-12-28' },
+      additionalneeds: 'Airport Shuttle',
+    };
+
+    const meta = {
+      test_id: 'TC-07',
+      name: 'Authenticated Full CRUD Lifecycle (Auth -> POST -> PUT -> DELETE -> 404)',
+      short_name: 'Auth Full CRUD Chain',
+      api_name: 'Restful-Booker',
+      base_url: BASE_URL,
+      method: 'PUT',
+      endpoint: `${BASE_URL}/auth -> /booking -> PUT/DELETE/GET /booking/:id`,
+      expected_status: 'Auth 200 | POST 200 | PUT 200 | DEL 201 | GET 404',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        'Obtains a live auth token via POST /auth, creates a new booking, updates it with PUT using the Cookie token header, deletes it via authenticated DELETE, and confirms GET returns 404.',
+      why_important:
+        'Validates end-to-end stateful request chaining, token-based authorization, update integrity, and permanent deletion cleanup across the full REST lifecycle.',
+      assertions: [],
+      request_payload: {
+        step_1_auth: 'POST /auth (public sandbox credentials)',
+        step_2_create: initialPayload,
+        step_3_update_put: updatedPayload,
+      },
+      response_preview: null,
+    };
+
+    try {
+      const jsonHeaders = { 'Content-Type': 'application/json', Accept: 'application/json' };
+      const start = performance.now();
+
+      const authResp = await request.post(authUrl, {
+        data: { username: 'admin', password: 'password123' },
+        headers: jsonHeaders,
+      });
+      const authJson = authResp.status() === 200 ? await authResp.json() : {};
+      const token = authJson?.token || null;
+
+      const createResp = await request.post(bookingUrl, { data: initialPayload, headers: jsonHeaders });
+      const createData = createResp.status() === 200 ? await createResp.json() : {};
+      const bookingId = createData?.bookingid;
+
+      let putResp = null;
+      let putData = null;
+      let delResp = null;
+      let verifyDelResp = null;
+
+      if (Number.isInteger(bookingId) && token) {
+        putResp = await request.put(`${bookingUrl}/${bookingId}`, {
+          data: updatedPayload,
+          headers: { ...jsonHeaders, Cookie: `token=${token}` },
+        });
+        if (putResp.status() === 200) {
+          putData = await putResp.json();
+        }
+
+        delResp = await request.delete(`${bookingUrl}/${bookingId}`, {
+          headers: { 'Content-Type': 'application/json', Cookie: `token=${token}` },
+        });
+
+        verifyDelResp = await request.get(`${bookingUrl}/${bookingId}`, {
+          headers: { Accept: 'application/json' },
+        });
+      }
+
+      meta.duration_ms = Number((performance.now() - start).toFixed(1));
+      meta.actual_status = `Auth ${authResp.status()} | POST ${createResp.status()} | PUT ${
+        putResp ? putResp.status() : 'N/A'
+      } | DEL ${delResp ? delResp.status() : 'N/A'} | GET ${verifyDelResp ? verifyDelResp.status() : 'N/A'}`;
+      meta.response_preview = {
+        auth_token_received: Boolean(token),
+        auth_token_masked: token ? `${String(token).slice(0, 3)}***masked***` : null,
+        created_booking_id: bookingId,
+        put_updated_booking: putData,
+        delete_status: delResp ? `${delResp.status()} ${delResp.statusText()}` : null,
+        post_delete_get_status: verifyDelResp ? `${verifyDelResp.status()} ${verifyDelResp.statusText()}` : null,
+      };
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      check('POST /auth returns HTTP 200 with non-empty token', authResp.status() === 200 && Boolean(token));
+      check('POST /booking returns HTTP 200 with positive bookingid', createResp.status() === 200 && Number.isInteger(bookingId) && bookingId > 0);
+      check(`Authenticated PUT /booking/${bookingId} returns HTTP 200`, Boolean(putResp && putResp.status() === 200));
+      check('PUT response reflects all updated booking fields', JSON.stringify(putData) === JSON.stringify(updatedPayload));
+      check(`Authenticated DELETE /booking/${bookingId} returns HTTP 201`, Boolean(delResp && delResp.status() === 201));
+      check(`Subsequent GET /booking/${bookingId} confirms HTTP 404 Not Found`, Boolean(verifyDelResp && verifyDelResp.status() === 404));
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
 });

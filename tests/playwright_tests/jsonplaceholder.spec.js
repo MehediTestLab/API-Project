@@ -163,4 +163,56 @@ test.describe('JSONPlaceholder API Tests (Playwright)', () => {
       recordMeta(testInfo, meta);
     }
   });
+
+  test('TC-08: Partial Update & Strict Schema Contract (PATCH /posts/1)', async ({ request }, testInfo) => {
+    const endpoint = `${BASE_URL}/posts/1`;
+    const patchPayload = { title: 'QA Contract Verification — Partial Update (Playwright)' };
+
+    const meta = {
+      test_id: 'TC-08',
+      name: 'Partial Update & Strict Schema Contract (PATCH /posts/1)',
+      short_name: 'PATCH & Schema Contract',
+      api_name: 'JSONPlaceholder',
+      base_url: BASE_URL,
+      method: 'PATCH',
+      endpoint,
+      expected_status: '200 OK',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        "Sends a partial JSON update via PATCH /posts/1 updating only 'title', then validates HTTP 200 OK, exact field preservation (id, userId, non-empty body), and strict data types.",
+      why_important:
+        'Ensures partial updates modify only intended attributes without corrupting untouched fields or breaking downstream JSON schema contracts.',
+      assertions: [],
+      request_payload: patchPayload,
+      response_preview: null,
+    };
+
+    try {
+      const start = performance.now();
+      const response = await request.patch(endpoint, {
+        data: patchPayload,
+        headers: { 'Content-type': 'application/json; charset=UTF-8' },
+      });
+      meta.duration_ms = Number((performance.now() - start).toFixed(1));
+      meta.actual_status = `${response.status()} ${response.statusText()}`;
+
+      const data = await response.json();
+      meta.response_preview = data;
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      const keys = Object.keys(data).sort();
+      check('HTTP status code is 200 OK', response.status() === 200);
+      check('Response contains exact expected schema keys (id, userId, title, body)', JSON.stringify(keys) === JSON.stringify(['body', 'id', 'title', 'userId']));
+      check("Updated 'title' equals submitted PATCH value", data.title === patchPayload.title);
+      check("Untouched 'id' (1) and 'userId' (1) remain integers", Number.isInteger(data.id) && data.id === 1 && Number.isInteger(data.userId) && data.userId === 1);
+      check("Untouched 'body' remains a preserved non-empty string", typeof data.body === 'string' && data.body.trim().length > 0);
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
 });

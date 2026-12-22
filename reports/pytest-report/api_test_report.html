@@ -293,7 +293,7 @@
     }
     .method-GET { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
     .method-POST { background: var(--violet-bg); color: var(--violet); border: 1px solid var(--violet-border); }
-    .method-PUT { background: var(--amber-bg); color: var(--amber-bright); border: 1px solid var(--amber-border); }
+    .method-PUT, .method-PATCH { background: var(--amber-bg); color: var(--amber-bright); border: 1px solid var(--amber-border); }
     .method-DELETE { background: var(--rose-bg); color: var(--rose-bright); border: 1px solid var(--rose-border); }
     .cat-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -411,7 +411,7 @@
           <h1>API Testing Graphical Report — Pytest</h1>
           <div class="header-sub">
             <span>Target APIs: <strong>Restful-Booker</strong> &amp; <strong>JSONPlaceholder</strong></span>
-            <span>Total Suite Time: <strong class="num">7873.6 ms</strong></span>
+            <span>Total Suite Time: <strong class="num">17422.8 ms</strong></span>
             <span>Pass Rate: <strong class="num">100.0%</strong></span>
           </div>
         </div>
@@ -423,12 +423,12 @@
         <div class="meta-strip-left">
           <span>
             <span class="status-dot" style="background:#10b981;"></span>
-            <strong>Execution Status:</strong> 6 of 6 Passed
+            <strong>Execution Status:</strong> 8 of 8 Passed
           </span>
           <span><strong>Privacy Hygiene:</strong> Sanitized Public Sandbox Evidence Only</span>
           <span><strong>Execution Mode:</strong> Manual On-Demand Run</span>
         </div>
-        <span class="num">Generated: 2026-12-21 20:04:53</span>
+        <span class="num">Generated: 2026-12-21 20:21:17</span>
       </div>
     </header>
 
@@ -439,10 +439,10 @@
           <span class="kpi-label">Total Tests</span>
           <span class="kpi-icon" aria-hidden="true">&#9776;</span>
         </div>
-        <div class="kpi-value num">6</div>
+        <div class="kpi-value num">8</div>
         <div class="kpi-foot">
           <span class="mini-pill">2 REST APIs</span>
-          <span class="kpi-hint">3 per website</span>
+          <span class="kpi-hint">4 per website</span>
         </div>
       </div>
 
@@ -451,7 +451,7 @@
           <span class="kpi-label">Passed</span>
           <span class="kpi-icon" aria-hidden="true">&#10004;</span>
         </div>
-        <div class="kpi-value num">6</div>
+        <div class="kpi-value num">8</div>
         <div class="kpi-foot">
           <span class="mini-pill">Verified</span>
           <span class="kpi-hint">All checks green</span>
@@ -477,7 +477,7 @@
         </div>
         <div class="kpi-value num">100.0%</div>
         <div class="kpi-foot">
-          <span class="mini-pill">6/6 Suite</span>
+          <span class="mini-pill">8/8 Suite</span>
           <span class="kpi-hint">2 Negative TCs</span>
         </div>
       </div>
@@ -487,9 +487,9 @@
           <span class="kpi-label">Avg Latency</span>
           <span class="kpi-icon" aria-hidden="true">&#9201;</span>
         </div>
-        <div class="kpi-value num">1312.3<span style="font-size:0.95rem;font-weight:700;color:#94a3b8;"> ms</span></div>
+        <div class="kpi-value num">2177.8<span style="font-size:0.95rem;font-weight:700;color:#94a3b8;"> ms</span></div>
         <div class="kpi-foot">
-          <span class="mini-pill">Total 7873.6 ms</span>
+          <span class="mini-pill">Total 17422.8 ms</span>
         </div>
       </div>
     </section>
@@ -513,10 +513,10 @@
               transform="rotate(-90 98 98)"
               stroke-linecap="butt" />
             <text x="98" y="94" text-anchor="middle" fill="#f1f5f9" font-size="28" font-weight="800">100.0%</text>
-            <text x="98" y="116" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">6/6 PASSED</text>
+            <text x="98" y="116" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">8/8 PASSED</text>
           </svg>
           <div class="legend">
-            <span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed (6)</span>
+            <span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed (8)</span>
             <span class="legend-item"><span class="dot" style="background:#f43f5e;"></span>Failed (0)</span>
           </div>
         </div>
@@ -538,9 +538,9 @@
               <span>Get Booking IDs</span>
             </div>
             <div class="bar-track">
-              <div class="bar-fill pass-0" style="width: 40.5%;"></div>
+              <div class="bar-fill pass-0" style="width: 38.6%;"></div>
             </div>
-            <div class="bar-val num">1053.5 ms</div>
+            <div class="bar-val num">1948.2 ms</div>
           </div>
           
           <div class="bar-row">
@@ -549,9 +549,9 @@
               <span>Create & Verify Booking</span>
             </div>
             <div class="bar-track">
-              <div class="bar-fill pass-1" style="width: 100.0%;"></div>
+              <div class="bar-fill pass-1" style="width: 40.8%;"></div>
             </div>
-            <div class="bar-val num">2601.7 ms</div>
+            <div class="bar-val num">2059.6 ms</div>
           </div>
           
           <div class="bar-row">
@@ -560,9 +560,9 @@
               <span>Get Post #1</span>
             </div>
             <div class="bar-track">
-              <div class="bar-fill pass-2" style="width: 42.3%;"></div>
+              <div class="bar-fill pass-2" style="width: 31.1%;"></div>
             </div>
-            <div class="bar-val num">1100.2 ms</div>
+            <div class="bar-val num">1566.9 ms</div>
           </div>
           
           <div class="bar-row">
@@ -571,9 +571,9 @@
               <span>Create New Post</span>
             </div>
             <div class="bar-track">
-              <div class="bar-fill pass-3" style="width: 54.9%;"></div>
+              <div class="bar-fill pass-3" style="width: 55.0%;"></div>
             </div>
-            <div class="bar-val num">1427.6 ms</div>
+            <div class="bar-val num">2775.5 ms</div>
           </div>
           
           <div class="bar-row">
@@ -582,9 +582,9 @@
               <span>Unauthorized Delete</span>
             </div>
             <div class="bar-track">
-              <div class="bar-fill pass-0" style="width: 22.8%;"></div>
+              <div class="bar-fill pass-0" style="width: 19.2%;"></div>
             </div>
-            <div class="bar-val num">594.4 ms</div>
+            <div class="bar-val num">970.7 ms</div>
           </div>
           
           <div class="bar-row">
@@ -593,9 +593,31 @@
               <span>Non-Existent Post 404</span>
             </div>
             <div class="bar-track">
-              <div class="bar-fill pass-1" style="width: 42.1%;"></div>
+              <div class="bar-fill pass-1" style="width: 20.4%;"></div>
             </div>
-            <div class="bar-val num">1096.2 ms</div>
+            <div class="bar-val num">1029.5 ms</div>
+          </div>
+          
+          <div class="bar-row">
+            <div class="bar-label" title="TC-07: Authenticated Full CRUD Lifecycle (Auth -> POST -> PUT -> DELETE -> 404)">
+              <span class="bar-tc">TC-07</span>
+              <span>Auth Full CRUD Chain</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill pass-2" style="width: 100.0%;"></div>
+            </div>
+            <div class="bar-val num">5044.2 ms</div>
+          </div>
+          
+          <div class="bar-row">
+            <div class="bar-label" title="TC-08: Partial Update & Strict Schema Contract (PATCH /posts/1)">
+              <span class="bar-tc">TC-08</span>
+              <span>PATCH & Schema Contract</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill pass-3" style="width: 40.2%;"></div>
+            </div>
+            <div class="bar-val num">2028.2 ms</div>
           </div>
           
         </div>
@@ -609,7 +631,7 @@
         <div class="api-card-head">
           <span class="api-name">Restful-Booker</span>
           <span class="status-pill passed">
-            3/3 Passed
+            4/4 Passed
           </span>
         </div>
         <div class="api-url mono">https://restful-booker.herokuapp.com</div>
@@ -618,7 +640,7 @@
         </div>
         <div class="api-stats num">
           <span>Pass rate: 100.0%</span>
-          <span>Avg response: 1416.5 ms</span>
+          <span>Avg response: 2505.7 ms</span>
         </div>
       </div>
       
@@ -626,7 +648,7 @@
         <div class="api-card-head">
           <span class="api-name">JSONPlaceholder</span>
           <span class="status-pill passed">
-            3/3 Passed
+            4/4 Passed
           </span>
         </div>
         <div class="api-url mono">https://jsonplaceholder.typicode.com</div>
@@ -635,7 +657,7 @@
         </div>
         <div class="api-stats num">
           <span>Pass rate: 100.0%</span>
-          <span>Avg response: 1208.0 ms</span>
+          <span>Avg response: 1850.0 ms</span>
         </div>
       </div>
       
@@ -645,16 +667,16 @@
     <section class="toolbar">
       <h2>Detailed API Test Case Verification</h2>
       <div class="filter-group no-print">
-        <button class="filter-btn active" onclick="filterTests('all', this)">All (6)</button>
-        <button class="filter-btn" onclick="filterTests('passed', this)">Passed (6)</button>
+        <button class="filter-btn active" onclick="filterTests('all', this)">All (8)</button>
+        <button class="filter-btn" onclick="filterTests('passed', this)">Passed (8)</button>
         <button class="filter-btn" onclick="filterTests('failed', this)">Failed (0)</button>
         
         <button class="filter-btn" onclick="filterTests('cat:NEGATIVE', this)">Negative (2)</button>
         
         
-        <button class="filter-btn" onclick="filterTests('api:Restful-Booker', this)">Restful-Booker (3)</button>
+        <button class="filter-btn" onclick="filterTests('api:Restful-Booker', this)">Restful-Booker (4)</button>
         
-        <button class="filter-btn" onclick="filterTests('api:JSONPlaceholder', this)">JSONPlaceholder (3)</button>
+        <button class="filter-btn" onclick="filterTests('api:JSONPlaceholder', this)">JSONPlaceholder (4)</button>
         
       </div>
     </section>
@@ -672,7 +694,7 @@
             <span class="test-title">Retrieve All Booking IDs</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">1053.5 ms</span>
+            <span class="dur-pill num">1948.2 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -694,7 +716,7 @@
             </div>
             <div class="info-box">
               <div class="lbl">Response Latency</div>
-              <div class="val mono num">1053.5 ms</div>
+              <div class="val mono num">1948.2 ms</div>
             </div>
           </div>
 
@@ -750,7 +772,7 @@
             <div>
               <div class="code-lbl">Actual Response Preview (JSON)</div>
               <pre>{
-  "total_booking_ids_returned": 1210,
+  "total_booking_ids_returned": 82,
   "sample_first_5_items": [
     {
       "bookingid": 1
@@ -787,7 +809,7 @@
             <span class="test-title">Create New Booking & Verify Persistence</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">2601.7 ms</span>
+            <span class="dur-pill num">2059.6 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -809,7 +831,7 @@
             </div>
             <div class="info-box">
               <div class="lbl">Response Latency</div>
-              <div class="val mono num">2601.7 ms</div>
+              <div class="val mono num">2059.6 ms</div>
             </div>
           </div>
 
@@ -853,7 +875,7 @@
               <span style="color: #34d399; font-weight:800;">
                 &#10004;
               </span>
-              <span>GET /booking/1757 returns HTTP 200</span>
+              <span>GET /booking/110 returns HTTP 200</span>
             </li>
             
             <li class="ok">
@@ -888,7 +910,7 @@
               <div class="code-lbl">Actual Response Preview (JSON)</div>
               <pre>{
   "post_response": {
-    "bookingid": 1757,
+    "bookingid": 110,
     "booking": {
       "firstname": "Alex",
       "lastname": "QA-Tester",
@@ -931,7 +953,7 @@
             <span class="test-title">Retrieve Single Post & Validate Schema</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">1100.2 ms</span>
+            <span class="dur-pill num">1566.9 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -953,7 +975,7 @@
             </div>
             <div class="info-box">
               <div class="lbl">Response Latency</div>
-              <div class="val mono num">1100.2 ms</div>
+              <div class="val mono num">1566.9 ms</div>
             </div>
           </div>
 
@@ -1039,7 +1061,7 @@
             <span class="test-title">Create New Post & Validate 201 Response</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">1427.6 ms</span>
+            <span class="dur-pill num">2775.5 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -1061,7 +1083,7 @@
             </div>
             <div class="info-box">
               <div class="lbl">Response Latency</div>
-              <div class="val mono num">1427.6 ms</div>
+              <div class="val mono num">2775.5 ms</div>
             </div>
           </div>
 
@@ -1158,7 +1180,7 @@
             <span class="test-title">Reject Unauthorized Booking Deletion (Negative)</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">594.4 ms</span>
+            <span class="dur-pill num">970.7 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -1180,7 +1202,7 @@
             </div>
             <div class="info-box">
               <div class="lbl">Response Latency</div>
-              <div class="val mono num">594.4 ms</div>
+              <div class="val mono num">970.7 ms</div>
             </div>
           </div>
 
@@ -1253,7 +1275,7 @@
             <span class="test-title">Handle Non-Existent Post ID (Negative)</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">1096.2 ms</span>
+            <span class="dur-pill num">1029.5 ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -1275,7 +1297,7 @@
             </div>
             <div class="info-box">
               <div class="lbl">Response Latency</div>
-              <div class="val mono num">1096.2 ms</div>
+              <div class="val mono num">1029.5 ms</div>
             </div>
           </div>
 
@@ -1324,6 +1346,277 @@
             <div>
               <div class="code-lbl">Actual Response Preview (JSON)</div>
               <pre>{}</pre>
+            </div>
+            
+          </div>
+
+          
+        </div>
+      </article>
+      
+      <article class="card test-card passed" data-status="passed" data-api="Restful-Booker" data-category="POSITIVE">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">TC-07</span>
+            <span class="method-pill method-PUT">PUT</span>
+            
+            <span class="api-tag">Restful-Booker</span>
+            <span class="test-title">Authenticated Full CRUD Lifecycle (Auth -> POST -> PUT -> DELETE -> 404)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">5044.2 ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box">
+              <div class="lbl">Target API</div>
+              <div class="val">Restful-Booker</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Endpoint URL</div>
+              <div class="val mono">https://restful-booker.herokuapp.com/auth -> /booking -> PUT/DELETE/GET /booking/:id</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">HTTP Status (Expected &rarr; Actual)</div>
+              <div class="val mono">Auth 200 | POST 200 | PUT 200 | DEL 201 | GET 404 &rarr; <span style="color:#34d399;">Auth 200 | POST 200 | PUT 200 | DEL 201 | GET N/A</span></div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Response Latency</div>
+              <div class="val mono num">5044.2 ms</div>
+            </div>
+          </div>
+
+          <div class="callout-grid">
+            <div class="callout blue">
+              <div class="callout-title">What This Test Checks</div>
+              <div>Obtains a live auth token via POST /auth, creates a new booking, updates it with PUT using the Cookie token header, deletes it via authenticated DELETE, and confirms GET returns 404.</div>
+            </div>
+            <div class="callout teal">
+              <div class="callout-title">Why It Matters</div>
+              <div>Validates end-to-end stateful request chaining, token-based authorization, update integrity, and permanent deletion cleanup across the full REST lifecycle.</div>
+            </div>
+          </div>
+
+          
+          <div class="assertions-title">Verified Assertions (6)</div>
+          <ul class="assertions">
+            
+            <li class="ok">
+              <span style="color: #34d399; font-weight:800;">
+                &#10004;
+              </span>
+              <span>POST /auth returns HTTP 200 with non-empty token</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #34d399; font-weight:800;">
+                &#10004;
+              </span>
+              <span>POST /booking returns HTTP 200 with positive bookingid</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #34d399; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Authenticated PUT /booking/143 returns HTTP 200</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #34d399; font-weight:800;">
+                &#10004;
+              </span>
+              <span>PUT response reflects all updated booking fields</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #34d399; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Authenticated DELETE /booking/143 returns HTTP 201</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #34d399; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Subsequent GET /booking/143 confirms HTTP 404 Not Found</span>
+            </li>
+            
+          </ul>
+          
+
+          <div class="code-grid">
+            
+            <div>
+              <div class="code-lbl">Request Payload (JSON)</div>
+              <pre>{
+  "step_1_auth": "POST /auth (public sandbox credentials)",
+  "step_2_create": {
+    "firstname": "Jordan",
+    "lastname": "Lifecycle",
+    "totalprice": 310,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2026-12-22",
+      "checkout": "2026-12-26"
+    },
+    "additionalneeds": "Late Checkout"
+  },
+  "step_3_update_put": {
+    "firstname": "Jordan",
+    "lastname": "Lifecycle-Updated",
+    "totalprice": 420,
+    "depositpaid": false,
+    "bookingdates": {
+      "checkin": "2026-12-23",
+      "checkout": "2026-12-28"
+    },
+    "additionalneeds": "Airport Shuttle"
+  }
+}</pre>
+            </div>
+            
+            
+            <div>
+              <div class="code-lbl">Actual Response Preview (JSON)</div>
+              <pre>{
+  "auth_token_received": true,
+  "auth_token_masked": "b22***masked***",
+  "created_booking_id": 143,
+  "put_updated_booking": {
+    "firstname": "Jordan",
+    "lastname": "Lifecycle-Updated",
+    "totalprice": 420,
+    "depositpaid": false,
+    "bookingdates": {
+      "checkin": "2026-12-23",
+      "checkout": "2026-12-28"
+    },
+    "additionalneeds": "Airport Shuttle"
+  },
+  "delete_status": "201 Created",
+  "post_delete_get_status": null
+}</pre>
+            </div>
+            
+          </div>
+
+          
+        </div>
+      </article>
+      
+      <article class="card test-card passed" data-status="passed" data-api="JSONPlaceholder" data-category="POSITIVE">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">TC-08</span>
+            <span class="method-pill method-PATCH">PATCH</span>
+            
+            <span class="api-tag">JSONPlaceholder</span>
+            <span class="test-title">Partial Update & Strict Schema Contract (PATCH /posts/1)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">2028.2 ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box">
+              <div class="lbl">Target API</div>
+              <div class="val">JSONPlaceholder</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Endpoint URL</div>
+              <div class="val mono">https://jsonplaceholder.typicode.com/posts/1</div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">HTTP Status (Expected &rarr; Actual)</div>
+              <div class="val mono">200 OK &rarr; <span style="color:#34d399;">200 OK</span></div>
+            </div>
+            <div class="info-box">
+              <div class="lbl">Response Latency</div>
+              <div class="val mono num">2028.2 ms</div>
+            </div>
+          </div>
+
+          <div class="callout-grid">
+            <div class="callout blue">
+              <div class="callout-title">What This Test Checks</div>
+              <div>Sends a partial JSON update via PATCH /posts/1 updating only 'title', then validates HTTP 200 OK, exact field preservation (id, userId, non-empty body), and strict data types.</div>
+            </div>
+            <div class="callout teal">
+              <div class="callout-title">Why It Matters</div>
+              <div>Ensures partial updates modify only intended attributes without corrupting untouched fields or breaking downstream JSON schema contracts.</div>
+            </div>
+          </div>
+
+          
+          <div class="assertions-title">Verified Assertions (5)</div>
+          <ul class="assertions">
+            
+            <li class="ok">
+              <span style="color: #34d399; font-weight:800;">
+                &#10004;
+              </span>
+              <span>HTTP status code is 200 OK</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #34d399; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Response contains exact expected schema keys (id, userId, title, body)</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #34d399; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Updated 'title' equals submitted PATCH value</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #34d399; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Untouched 'id' (1) and 'userId' (1) remain integers</span>
+            </li>
+            
+            <li class="ok">
+              <span style="color: #34d399; font-weight:800;">
+                &#10004;
+              </span>
+              <span>Untouched 'body' remains a preserved non-empty string</span>
+            </li>
+            
+          </ul>
+          
+
+          <div class="code-grid">
+            
+            <div>
+              <div class="code-lbl">Request Payload (JSON)</div>
+              <pre>{
+  "title": "QA Contract Verification — Partial Update"
+}</pre>
+            </div>
+            
+            
+            <div>
+              <div class="code-lbl">Actual Response Preview (JSON)</div>
+              <pre>{
+  "userId": 1,
+  "id": 1,
+  "title": "QA Contract Verification — Partial Update",
+  "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
+}</pre>
             </div>
             
           </div>
