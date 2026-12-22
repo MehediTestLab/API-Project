@@ -129,12 +129,12 @@ COMMON_CSS = """
     .test-summary { padding:16px 22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; background:var(--surface); }
     .test-summary:hover { background:#243247; }
     .test-left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-    .tc-id { font-family:ui-monospace,Consolas,monospace; font-size:.76rem; font-weight:800; padding:3px 9px; border-radius:7px; background:var(--indigo-bg); color:var(--indigo-light); border:1px solid var(--indigo-border); }
-    .method-pill { font-family:ui-monospace,Consolas,monospace; font-size:.72rem; font-weight:800; padding:3px 9px; border-radius:7px; background:var(--blue-bg); color:var(--blue-light); border:1px solid var(--blue-border); }
+    .tc-id { display:inline-block; white-space:nowrap; font-family:ui-monospace,Consolas,monospace; font-size:.76rem; font-weight:800; padding:3px 9px; border-radius:7px; background:var(--indigo-bg); color:var(--indigo-light); border:1px solid var(--indigo-border); }
+    .method-pill { display:inline-block; white-space:nowrap; font-family:ui-monospace,Consolas,monospace; font-size:.72rem; font-weight:800; padding:3px 9px; border-radius:7px; background:var(--blue-bg); color:var(--blue-light); border:1px solid var(--blue-border); }
     .method-POST { background:var(--emerald-bg); color:var(--emerald-light); border-color:var(--emerald-border); }
     .method-DELETE, .method-NEG { background:var(--amber-bg); color:var(--amber-light); border-color:var(--amber-border); }
     .method-PATCH, .method-CRUD { background:var(--teal-bg); color:var(--teal-light); border-color:var(--teal-border); }
-    .api-tag { font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--surface-deep); color:var(--text-secondary); border:1px solid var(--border); }
+    .api-tag { display:inline-block; white-space:nowrap; font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--surface-deep); color:var(--text-secondary); border:1px solid var(--border); }
     .test-title { font-weight:700; font-size:.95rem; }
     .test-right { display:flex; align-items:center; gap:10px; }
     .status-pill { padding:4px 12px; border-radius:999px; font-size:.73rem; font-weight:800; white-space:nowrap; }
@@ -174,8 +174,9 @@ COMMON_CSS = """
     .open-btn:hover { background:#a5b4fc; }
     .table-wrap { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:.84rem; }
-    th { text-align:left; padding:12px 16px; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); border-bottom:1px solid var(--border); background:var(--surface-soft); }
-    td { padding:12px 16px; border-bottom:1px solid rgba(51,65,85,.6); vertical-align:middle; }
+    th { text-align:left; padding:12px 14px; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); border-bottom:1px solid var(--border); background:var(--surface-soft); white-space:nowrap; }
+    td { padding:12px 14px; border-bottom:1px solid rgba(51,65,85,.6); vertical-align:middle; white-space:nowrap; }
+    td.tc-desc { white-space:normal; min-width:260px; line-height:1.45; }
     tr:last-child td { border-bottom:none; }
     .row-link { color:var(--blue-light); font-weight:700; text-decoration:none; white-space:nowrap; }
     .row-link:hover { text-decoration:underline; }
@@ -446,7 +447,7 @@ def render_hub(suites: list[dict], generated_utc: str) -> str:
           <td><span class="tc-id">{html.escape(x['id'])}</span></td>
           <td><span class="api-tag">{html.escape(s['id'])}</span></td>
           <td><span class="method-pill {x['badge_cls']}">{html.escape(x['method'])}</span></td>
-          <td><strong>{html.escape(x['title'])}</strong></td>
+          <td class="tc-desc"><strong>{html.escape(x['title'])}</strong></td>
           <td class="num">{x['py_ms']:.0f} / {x['pw_ms']:.0f} ms</td>
           <td><span class="status-pill passed">PASSED</span></td>
           <td><a class="row-link" href="{html.escape(s['file'])}">View Report &rarr;</a></td>
