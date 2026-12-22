@@ -36,7 +36,8 @@ API Test/
 │   ├── restfulBookerClient.js             # Node.js Playwright API client for Restful-Booker
 │   └── jsonPlaceholderClient.js           # Node.js Playwright API client for JSONPlaceholder
 ├── scripts/
-│   └── crawl_api_docs.py                  # Crawl4AI script to crawl API documentation locally
+│   ├── crawl_api_docs.py                  # Crawl4AI script to crawl API documentation locally
+│   └── generate_suite_reports.py          # Generates Master Hub (reports/index.html) + Suite 01-02 reports
 ├── tests/
 │   ├── pytest_tests/                      # Python Pytest + API Client Layer test suite
 │   │   ├── conftest.py                    # Client fixtures, telemetry capture & HTML report hook
@@ -48,6 +49,9 @@ API Test/
 │       ├── restful-booker.spec.js         # TC-01, TC-02, TC-05 (Negative) & TC-07 (Auth CRUD)
 │       └── jsonplaceholder.spec.js        # TC-03, TC-04, TC-06 (Negative) & TC-08 (PATCH)
 ├── reports/
+│   ├── index.html                         # Master API QA Portfolio Hub (Suites 01-02 · S01-TC01..S02-TC04)
+│   ├── suite01_restful_booker_report.html # Suite 01: Restful-Booker Parity (S01-TC01..04)
+│   ├── suite02_jsonplaceholder_report.html  # Suite 02: JSONPlaceholder Parity (S02-TC01..04)
 │   ├── pytest-report/
 │   │   ├── api_test_report.html           # Pytest Graphical HTML Report (open directly in browser)
 │   │   └── results.json                   # Structured JSON test output
@@ -65,6 +69,10 @@ API Test/
 ```
 
 ---
+
+## Suite-Scoped Test Matrix (2 Suites · 8 Unique Test Cases · Cross-Framework Parity)
+
+Open **`reports/index.html`** for the Master Portfolio Hub linking both zero-duplication API Suites (`S01-TC01`–`S01-TC04` for Restful-Booker and `S02-TC01`–`S02-TC04` for JSONPlaceholder), each verifying Pytest (Python) and Playwright (Node.js) side-by-side. Regenerate anytime via `python scripts/generate_suite_reports.py`.
 
 ## Test Cases (8 Total — 4 per Website: 6 Positive/CRUD + 2 Negative)
 
