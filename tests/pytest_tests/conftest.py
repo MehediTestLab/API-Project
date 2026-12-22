@@ -8,6 +8,8 @@ from typing import Any
 import pytest
 
 from report_generator import generate_html_report
+from clients.restful_booker_client import RestfulBookerClient
+from clients.jsonplaceholder_client import JsonPlaceholderClient
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 REPORT_DIR = PROJECT_ROOT / "reports" / "pytest-report"
@@ -15,6 +17,18 @@ REPORT_HTML = REPORT_DIR / "api_test_report.html"
 REPORT_JSON = REPORT_DIR / "results.json"
 
 _COLLECTED_RESULTS: list[dict[str, Any]] = []
+
+
+@pytest.fixture(scope="session")
+def booker_client() -> RestfulBookerClient:
+    """Reusable session-scoped API client for Restful-Booker."""
+    return RestfulBookerClient()
+
+
+@pytest.fixture(scope="session")
+def posts_client() -> JsonPlaceholderClient:
+    """Reusable session-scoped API client for JSONPlaceholder."""
+    return JsonPlaceholderClient()
 
 
 @pytest.fixture

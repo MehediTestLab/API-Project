@@ -9,8 +9,8 @@
     "endpoint": "https://jsonplaceholder.typicode.com/posts/1",
     "expected_status": "200 OK",
     "actual_status": "200 OK",
-    "duration_ms": 1566.9,
-    "description": "Sends GET /posts/1 and validates HTTP 200 OK, JSON content type, exact id=1 and userId=1, and non-empty string values for title and body.",
+    "duration_ms": 1929.7,
+    "description": "Calls JsonPlaceholderClient.get_post(1) and validates HTTP 200 OK, JSON content type, exact id=1 and userId=1, and non-empty string values for title and body.",
     "why_important": "Ensures single-resource retrieval returns the exact requested record with a consistent JSON contract expected by client applications.",
     "assertions": [
       {
@@ -54,8 +54,8 @@
     "endpoint": "https://jsonplaceholder.typicode.com/posts",
     "expected_status": "201 Created",
     "actual_status": "201 Created",
-    "duration_ms": 2775.5,
-    "description": "Sends a JSON payload to POST /posts and validates HTTP 201 Created, echoed title/body/userId fields, and a newly assigned numeric id (101).",
+    "duration_ms": 53.5,
+    "description": "Sends a JSON payload via JsonPlaceholderClient.create_post() and validates HTTP 201 Created, echoed title/body/userId fields, and a newly assigned numeric id (101).",
     "why_important": "Confirms the API correctly processes JSON POST payloads, returns the REST-compliant 201 Created status code, and echoes the created resource with an assigned identifier.",
     "assertions": [
       {
@@ -103,8 +103,8 @@
     "endpoint": "https://jsonplaceholder.typicode.com/posts/99999",
     "expected_status": "404 Not Found",
     "actual_status": "404 Not Found",
-    "duration_ms": 1029.5,
-    "description": "Requests a non-existent resource via GET /posts/99999 and validates HTTP 404 Not Found, JSON content type, and an empty JSON object ({}) response payload.",
+    "duration_ms": 89.4,
+    "description": "Requests a non-existent resource via JsonPlaceholderClient.get_post(99999) and validates HTTP 404 Not Found, JSON content type, and an empty JSON object ({}) payload.",
     "why_important": "Verifies proper REST error handling for missing resources so clients receive a clean 404 signal instead of misleading 200 responses or unhandled 500 server errors.",
     "assertions": [
       {
@@ -135,8 +135,8 @@
     "endpoint": "https://jsonplaceholder.typicode.com/posts/1",
     "expected_status": "200 OK",
     "actual_status": "200 OK",
-    "duration_ms": 2028.2,
-    "description": "Sends a partial JSON update via PATCH /posts/1 updating only 'title', then validates HTTP 200 OK, exact field preservation (id, userId, non-empty body), and strict data types.",
+    "duration_ms": 49.5,
+    "description": "Sends a partial JSON update via JsonPlaceholderClient.patch_post(1, payload), then validates HTTP 200 OK, exact field preservation (id, userId, non-empty body), and strict data types.",
     "why_important": "Ensures partial updates modify only intended attributes without corrupting untouched fields or breaking downstream JSON schema contracts.",
     "assertions": [
       {
@@ -182,8 +182,8 @@
     "endpoint": "https://restful-booker.herokuapp.com/booking",
     "expected_status": "200 OK",
     "actual_status": "200 OK",
-    "duration_ms": 1948.2,
-    "description": "Sends a GET request to /booking and validates HTTP 200 status, JSON content type, non-empty array response, and valid positive integer bookingid fields.",
+    "duration_ms": 1783.2,
+    "description": "Calls RestfulBookerClient.get_booking_ids() and validates HTTP 200 status, JSON content type, non-empty array response, and valid positive integer bookingid fields.",
     "why_important": "Confirms the Restful-Booker service is reachable and its core listing endpoint returns a structurally valid list of booking identifiers.",
     "assertions": [
       {
@@ -205,7 +205,8 @@
     ],
     "request_payload": null,
     "response_preview": {
-      "total_booking_ids_returned": 82,
+      "client_layer": "RestfulBookerClient.get_booking_ids()",
+      "total_booking_ids_returned": 1793,
       "sample_first_5_items": [
         {
           "bookingid": 1
@@ -237,8 +238,8 @@
     "endpoint": "https://restful-booker.herokuapp.com/booking -> GET /booking/:id",
     "expected_status": "200 OK (POST & GET)",
     "actual_status": "POST: 200 OK | GET: 200 OK",
-    "duration_ms": 2059.6,
-    "description": "Creates a new booking with POST /booking, validates the generated bookingid and echoed payload, then calls GET /booking/{bookingid} to confirm the booking was persisted accurately.",
+    "duration_ms": 48.7,
+    "description": "Creates a new booking through RestfulBookerClient.create_booking(), validates the generated bookingid and echoed payload, then calls get_booking() to confirm persistence.",
     "why_important": "Verifies end-to-end write and read data integrity (CRUD persistence) across both creation and retrieval endpoints.",
     "assertions": [
       {
@@ -254,7 +255,7 @@
         "passed": true
       },
       {
-        "label": "GET /booking/110 returns HTTP 200",
+        "label": "GET /booking/2591 returns HTTP 200",
         "passed": true
       },
       {
@@ -275,7 +276,7 @@
     },
     "response_preview": {
       "post_response": {
-        "bookingid": 110,
+        "bookingid": 2591,
         "booking": {
           "firstname": "Alex",
           "lastname": "QA-Tester",
@@ -313,8 +314,8 @@
     "endpoint": "https://restful-booker.herokuapp.com/booking/1",
     "expected_status": "403 Forbidden",
     "actual_status": "403 Forbidden",
-    "duration_ms": 970.7,
-    "description": "Sends DELETE /booking/1 without an authentication Cookie token or Basic Authorization header and verifies the API blocks the destructive request with HTTP 403 Forbidden.",
+    "duration_ms": 20.9,
+    "description": "Calls RestfulBookerClient.delete_booking(1, token=None) without an authentication header and verifies the API blocks the destructive request with HTTP 403 Forbidden.",
     "why_important": "Confirms access-control enforcement on destructive endpoints so unauthenticated callers cannot delete existing customer bookings.",
     "assertions": [
       {
@@ -349,9 +350,9 @@
     "endpoint": "https://restful-booker.herokuapp.com/auth -> /booking -> PUT/DELETE/GET /booking/:id",
     "expected_status": "Auth 200 | POST 200 | PUT 200 | DEL 201 | GET 404",
     "actual_status": "Auth 200 | POST 200 | PUT 200 | DEL 201 | GET N/A",
-    "duration_ms": 5044.2,
-    "description": "Obtains a live auth token via POST /auth, creates a new booking, updates it with PUT using the Cookie token header, deletes it via authenticated DELETE, and confirms GET returns 404.",
-    "why_important": "Validates end-to-end stateful request chaining, token-based authorization, update integrity, and permanent deletion cleanup across the full REST lifecycle.",
+    "duration_ms": 122.8,
+    "description": "Executes the complete authenticated REST lifecycle through RestfulBookerClient: authenticate() -> create_booking() -> update_booking() -> delete_booking() -> get_booking() 404.",
+    "why_important": "Validates end-to-end stateful request chaining, token-based authorization, update integrity, and permanent deletion cleanup across a clean API Client Layer.",
     "assertions": [
       {
         "label": "POST /auth returns HTTP 200 with non-empty token",
@@ -362,7 +363,7 @@
         "passed": true
       },
       {
-        "label": "Authenticated PUT /booking/143 returns HTTP 200",
+        "label": "Authenticated PUT /booking/2592 returns HTTP 200",
         "passed": true
       },
       {
@@ -370,16 +371,16 @@
         "passed": true
       },
       {
-        "label": "Authenticated DELETE /booking/143 returns HTTP 201",
+        "label": "Authenticated DELETE /booking/2592 returns HTTP 201",
         "passed": true
       },
       {
-        "label": "Subsequent GET /booking/143 confirms HTTP 404 Not Found",
+        "label": "Subsequent GET /booking/2592 confirms HTTP 404 Not Found",
         "passed": true
       }
     ],
     "request_payload": {
-      "step_1_auth": "POST /auth (public sandbox credentials)",
+      "step_1_auth": "RestfulBookerClient.authenticate() (public sandbox credentials)",
       "step_2_create": {
         "firstname": "Jordan",
         "lastname": "Lifecycle",
@@ -404,9 +405,10 @@
       }
     },
     "response_preview": {
+      "client_layer": "RestfulBookerClient",
       "auth_token_received": true,
-      "auth_token_masked": "b22***masked***",
-      "created_booking_id": 143,
+      "auth_token_masked": "dd6***masked***",
+      "created_booking_id": 2592,
       "put_updated_booking": {
         "firstname": "Jordan",
         "lastname": "Lifecycle-Updated",

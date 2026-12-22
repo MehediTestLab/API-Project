@@ -1,7 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-
-const BASE_URL = 'https://restful-booker.herokuapp.com';
+const { RestfulBookerClient } = require('../../clients/restfulBookerClient');
 
 function recordMeta(testInfo, meta) {
   testInfo.annotations.push({
@@ -10,22 +9,23 @@ function recordMeta(testInfo, meta) {
   });
 }
 
-test.describe('Restful-Booker API Tests (Playwright)', () => {
+test.describe('Restful-Booker API Tests (Playwright + API Client Layer)', () => {
   test('TC-01: Retrieve All Booking IDs (GET /booking)', async ({ request }, testInfo) => {
-    const endpoint = `${BASE_URL}/booking`;
+    const client = new RestfulBookerClient(request);
+    const endpoint = `${client.baseUrl}/booking`;
     const meta = {
       test_id: 'TC-01',
       name: 'Retrieve All Booking IDs',
       short_name: 'Get Booking IDs',
       api_name: 'Restful-Booker',
-      base_url: BASE_URL,
+      base_url: client.baseUrl,
       method: 'GET',
       endpoint,
       expected_status: '200 OK',
       actual_status: 'N/A',
       duration_ms: 0,
       description:
-        'Sends a GET request to /booking and validates HTTP 200 status, JSON content type, non-empty array response, and valid positive integer bookingid fields.',
+        'Calls RestfulBookerClient.getBookingIds() and validates HTTP 200 status, JSON content type, non-empty array response, and valid positive integer bookingid fields.',
       why_important:
         'Confirms the Restful-Booker service is reachable and its core listing endpoint returns a structurally valid list of booking identifiers.',
       assertions: [],
@@ -35,13 +35,14 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
 
     try {
       const start = performance.now();
-      const response = await request.get(endpoint, { headers: { Accept: 'application/json' } });
+      const response = await client.getBookingIds();
       meta.duration_ms = Number((performance.now() - start).toFixed(1));
       meta.actual_status = `${response.status()} ${response.statusText()}`;
 
       const contentType = (response.headers()['content-type'] || '').toLowerCase();
       const data = await response.json();
       meta.response_preview = {
+        client_layer: 'RestfulBookerClient.getBookingIds()',
         total_booking_ids_returned: Array.isArray(data) ? data.length : 0,
         sample_first_5_items: Array.isArray(data) ? data.slice(0, 5) : data,
       };
@@ -64,7 +65,7 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
   });
 
   test('TC-02: Create New Booking & Verify Persistence (POST /booking -> GET /booking/:id)', async ({ request }, testInfo) => {
-    const endpoint = `${BASE_URL}/booking`;
+    const client = new RestfulBookerClient(request);
     const payload = {
       firstname: 'Alex',
       lastname: 'QA-Playwright',
@@ -82,14 +83,14 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
       name: 'Create New Booking & Verify Persistence',
       short_name: 'Create & Verify Booking',
       api_name: 'Restful-Booker',
-      base_url: BASE_URL,
+      base_url: client.baseUrl,
       method: 'POST',
-      endpoint: `${endpoint} -> GET /booking/:id`,
+      endpoint: `${client.baseUrl}/booking -> GET /booking/:id`,
       expected_status: '200 OK (POST & GET)',
       actual_status: 'N/A',
       duration_ms: 0,
       description:
-        'Creates a new booking with POST /booking, validates the generated bookingid and echoed payload, then calls GET /booking/{bookingid} to confirm the booking was persisted accurately.',
+        'Creates a new booking through RestfulBookerClient.createBooking(), validates the generated bookingid and echoed payload, then calls getBooking() to confirm persistence.',
       why_important:
         'Verifies end-to-end write and read data integrity (CRUD persistence) across both creation and retrieval endpoints.',
       assertions: [],
@@ -99,22 +100,14 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
 
     try {
       const start = performance.now();
-      const createResp = await request.post(endpoint, {
-        data: payload,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-      });
+      const createResp = await client.createBooking(payload);
       const createData = await createResp.json();
       const bookingId = createData?.bookingid;
 
       let verifyResp = null;
       let verifyData = null;
       if (createResp.status() === 200 && Number.isInteger(bookingId)) {
-        verifyResp = await request.get(`${endpoint}/${bookingId}`, {
-          headers: { Accept: 'application/json' },
-        });
+        verifyResp = await client.getBooking(bookingId);
         if (verifyResp.status() === 200) {
           verifyData = await verifyResp.json();
         }
@@ -150,20 +143,21 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
   });
 
   test('TC-05: Reject Unauthorized Booking Deletion (Negative DELETE /booking/1)', async ({ request }, testInfo) => {
-    const endpoint = `${BASE_URL}/booking/1`;
+    const client = new RestfulBookerClient(request);
+    const endpoint = `${client.baseUrl}/booking/1`;
     const meta = {
       test_id: 'TC-05',
       name: 'Reject Unauthorized Booking Deletion (Negative)',
       short_name: 'Unauthorized Delete',
       api_name: 'Restful-Booker',
-      base_url: BASE_URL,
+      base_url: client.baseUrl,
       method: 'DELETE',
       endpoint,
       expected_status: '403 Forbidden',
       actual_status: 'N/A',
       duration_ms: 0,
       description:
-        'Sends DELETE /booking/1 without an authentication Cookie token or Basic Authorization header and verifies the API blocks the destructive request with HTTP 403 Forbidden.',
+        'Calls RestfulBookerClient.deleteBooking(1, null) without an authentication token and verifies the API blocks the destructive request with HTTP 403 Forbidden.',
       why_important:
         'Confirms access-control enforcement on destructive endpoints so unauthenticated callers cannot delete existing customer bookings.',
       assertions: [],
@@ -173,9 +167,7 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
 
     try {
       const start = performance.now();
-      const response = await request.delete(endpoint, {
-        headers: { 'Content-Type': 'application/json' },
-      });
+      const response = await client.deleteBooking(1, null);
       meta.duration_ms = Number((performance.now() - start).toFixed(1));
       meta.actual_status = `${response.status()} ${response.statusText()}`;
 
@@ -200,9 +192,7 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
   });
 
   test('TC-07: Authenticated Full CRUD Lifecycle (Auth -> POST -> PUT -> DELETE -> 404)', async ({ request }, testInfo) => {
-    const authUrl = `${BASE_URL}/auth`;
-    const bookingUrl = `${BASE_URL}/booking`;
-
+    const client = new RestfulBookerClient(request);
     const initialPayload = {
       firstname: 'Jordan',
       lastname: 'Lifecycle-PW',
@@ -225,19 +215,19 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
       name: 'Authenticated Full CRUD Lifecycle (Auth -> POST -> PUT -> DELETE -> 404)',
       short_name: 'Auth Full CRUD Chain',
       api_name: 'Restful-Booker',
-      base_url: BASE_URL,
+      base_url: client.baseUrl,
       method: 'PUT',
-      endpoint: `${BASE_URL}/auth -> /booking -> PUT/DELETE/GET /booking/:id`,
+      endpoint: `${client.baseUrl}/auth -> /booking -> PUT/DELETE/GET /booking/:id`,
       expected_status: 'Auth 200 | POST 200 | PUT 200 | DEL 201 | GET 404',
       actual_status: 'N/A',
       duration_ms: 0,
       description:
-        'Obtains a live auth token via POST /auth, creates a new booking, updates it with PUT using the Cookie token header, deletes it via authenticated DELETE, and confirms GET returns 404.',
+        'Executes the complete authenticated REST lifecycle through RestfulBookerClient: authenticate() -> createBooking() -> updateBooking() -> deleteBooking() -> getBooking() 404.',
       why_important:
-        'Validates end-to-end stateful request chaining, token-based authorization, update integrity, and permanent deletion cleanup across the full REST lifecycle.',
+        'Validates end-to-end stateful request chaining, token-based authorization, update integrity, and permanent deletion cleanup across a clean API Client Layer.',
       assertions: [],
       request_payload: {
-        step_1_auth: 'POST /auth (public sandbox credentials)',
+        step_1_auth: 'RestfulBookerClient.authenticate() (public sandbox credentials)',
         step_2_create: initialPayload,
         step_3_update_put: updatedPayload,
       },
@@ -245,17 +235,12 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
     };
 
     try {
-      const jsonHeaders = { 'Content-Type': 'application/json', Accept: 'application/json' };
       const start = performance.now();
-
-      const authResp = await request.post(authUrl, {
-        data: { username: 'admin', password: 'password123' },
-        headers: jsonHeaders,
-      });
+      const authResp = await client.authenticate();
       const authJson = authResp.status() === 200 ? await authResp.json() : {};
       const token = authJson?.token || null;
 
-      const createResp = await request.post(bookingUrl, { data: initialPayload, headers: jsonHeaders });
+      const createResp = await client.createBooking(initialPayload);
       const createData = createResp.status() === 200 ? await createResp.json() : {};
       const bookingId = createData?.bookingid;
 
@@ -265,21 +250,12 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
       let verifyDelResp = null;
 
       if (Number.isInteger(bookingId) && token) {
-        putResp = await request.put(`${bookingUrl}/${bookingId}`, {
-          data: updatedPayload,
-          headers: { ...jsonHeaders, Cookie: `token=${token}` },
-        });
+        putResp = await client.updateBooking(bookingId, updatedPayload, token);
         if (putResp.status() === 200) {
           putData = await putResp.json();
         }
-
-        delResp = await request.delete(`${bookingUrl}/${bookingId}`, {
-          headers: { 'Content-Type': 'application/json', Cookie: `token=${token}` },
-        });
-
-        verifyDelResp = await request.get(`${bookingUrl}/${bookingId}`, {
-          headers: { Accept: 'application/json' },
-        });
+        delResp = await client.deleteBooking(bookingId, token);
+        verifyDelResp = await client.getBooking(bookingId);
       }
 
       meta.duration_ms = Number((performance.now() - start).toFixed(1));
@@ -287,6 +263,7 @@ test.describe('Restful-Booker API Tests (Playwright)', () => {
         putResp ? putResp.status() : 'N/A'
       } | DEL ${delResp ? delResp.status() : 'N/A'} | GET ${verifyDelResp ? verifyDelResp.status() : 'N/A'}`;
       meta.response_preview = {
+        client_layer: 'RestfulBookerClient',
         auth_token_received: Boolean(token),
         auth_token_masked: token ? `${String(token).slice(0, 3)}***masked***` : null,
         created_booking_id: bookingId,

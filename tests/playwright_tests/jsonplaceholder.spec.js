@@ -1,7 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-
-const BASE_URL = 'https://jsonplaceholder.typicode.com';
+const { JsonPlaceholderClient } = require('../../clients/jsonPlaceholderClient');
 
 function recordMeta(testInfo, meta) {
   testInfo.annotations.push({
@@ -10,22 +9,23 @@ function recordMeta(testInfo, meta) {
   });
 }
 
-test.describe('JSONPlaceholder API Tests (Playwright)', () => {
+test.describe('JSONPlaceholder API Tests (Playwright + API Client Layer)', () => {
   test('TC-03: Retrieve Single Post & Validate Schema (GET /posts/1)', async ({ request }, testInfo) => {
-    const endpoint = `${BASE_URL}/posts/1`;
+    const client = new JsonPlaceholderClient(request);
+    const endpoint = `${client.baseUrl}/posts/1`;
     const meta = {
       test_id: 'TC-03',
       name: 'Retrieve Single Post & Validate Schema',
       short_name: 'Get Post #1',
       api_name: 'JSONPlaceholder',
-      base_url: BASE_URL,
+      base_url: client.baseUrl,
       method: 'GET',
       endpoint,
       expected_status: '200 OK',
       actual_status: 'N/A',
       duration_ms: 0,
       description:
-        'Sends GET /posts/1 and validates HTTP 200 OK, JSON content type, exact id=1 and userId=1, and non-empty string values for title and body.',
+        'Calls JsonPlaceholderClient.getPost(1) and validates HTTP 200 OK, JSON content type, exact id=1 and userId=1, and non-empty string values for title and body.',
       why_important:
         'Ensures single-resource retrieval returns the exact requested record with a consistent JSON contract expected by client applications.',
       assertions: [],
@@ -35,7 +35,7 @@ test.describe('JSONPlaceholder API Tests (Playwright)', () => {
 
     try {
       const start = performance.now();
-      const response = await request.get(endpoint);
+      const response = await client.getPost(1);
       meta.duration_ms = Number((performance.now() - start).toFixed(1));
       meta.actual_status = `${response.status()} ${response.statusText()}`;
 
@@ -65,7 +65,8 @@ test.describe('JSONPlaceholder API Tests (Playwright)', () => {
   });
 
   test('TC-04: Create New Post & Validate 201 Response (POST /posts)', async ({ request }, testInfo) => {
-    const endpoint = `${BASE_URL}/posts`;
+    const client = new JsonPlaceholderClient(request);
+    const endpoint = `${client.baseUrl}/posts`;
     const payload = {
       title: 'API Automation Verification Post (Playwright)',
       body: 'Validating POST /posts contract using Playwright APIRequestContext.',
@@ -77,14 +78,14 @@ test.describe('JSONPlaceholder API Tests (Playwright)', () => {
       name: 'Create New Post & Validate 201 Response',
       short_name: 'Create New Post',
       api_name: 'JSONPlaceholder',
-      base_url: BASE_URL,
+      base_url: client.baseUrl,
       method: 'POST',
       endpoint,
       expected_status: '201 Created',
       actual_status: 'N/A',
       duration_ms: 0,
       description:
-        'Sends a JSON payload to POST /posts and validates HTTP 201 Created, echoed title/body/userId fields, and a newly assigned numeric id (101).',
+        'Sends a JSON payload via JsonPlaceholderClient.createPost() and validates HTTP 201 Created, echoed title/body/userId fields, and a newly assigned numeric id (101).',
       why_important:
         'Confirms the API correctly processes JSON POST payloads, returns the REST-compliant 201 Created status code, and echoes the created resource with an assigned identifier.',
       assertions: [],
@@ -94,10 +95,7 @@ test.describe('JSONPlaceholder API Tests (Playwright)', () => {
 
     try {
       const start = performance.now();
-      const response = await request.post(endpoint, {
-        data: payload,
-        headers: { 'Content-type': 'application/json; charset=UTF-8' },
-      });
+      const response = await client.createPost(payload);
       meta.duration_ms = Number((performance.now() - start).toFixed(1));
       meta.actual_status = `${response.status()} ${response.statusText()}`;
 
@@ -120,20 +118,21 @@ test.describe('JSONPlaceholder API Tests (Playwright)', () => {
   });
 
   test('TC-06: Handle Non-Existent Post ID (Negative GET /posts/99999)', async ({ request }, testInfo) => {
-    const endpoint = `${BASE_URL}/posts/99999`;
+    const client = new JsonPlaceholderClient(request);
+    const endpoint = `${client.baseUrl}/posts/99999`;
     const meta = {
       test_id: 'TC-06',
       name: 'Handle Non-Existent Post ID (Negative)',
       short_name: 'Non-Existent Post 404',
       api_name: 'JSONPlaceholder',
-      base_url: BASE_URL,
+      base_url: client.baseUrl,
       method: 'GET',
       endpoint,
       expected_status: '404 Not Found',
       actual_status: 'N/A',
       duration_ms: 0,
       description:
-        'Requests a non-existent resource via GET /posts/99999 and validates HTTP 404 Not Found, JSON content type, and an empty JSON object ({}) response payload.',
+        'Requests a non-existent resource via JsonPlaceholderClient.getPost(99999) and validates HTTP 404 Not Found, JSON content type, and an empty JSON object ({}) payload.',
       why_important:
         'Verifies proper REST error handling for missing resources so clients receive a clean 404 signal instead of misleading 200 responses or unhandled 500 server errors.',
       assertions: [],
@@ -143,7 +142,7 @@ test.describe('JSONPlaceholder API Tests (Playwright)', () => {
 
     try {
       const start = performance.now();
-      const response = await request.get(endpoint);
+      const response = await client.getPost(99999);
       meta.duration_ms = Number((performance.now() - start).toFixed(1));
       meta.actual_status = `${response.status()} ${response.statusText()}`;
 
@@ -165,7 +164,8 @@ test.describe('JSONPlaceholder API Tests (Playwright)', () => {
   });
 
   test('TC-08: Partial Update & Strict Schema Contract (PATCH /posts/1)', async ({ request }, testInfo) => {
-    const endpoint = `${BASE_URL}/posts/1`;
+    const client = new JsonPlaceholderClient(request);
+    const endpoint = `${client.baseUrl}/posts/1`;
     const patchPayload = { title: 'QA Contract Verification — Partial Update (Playwright)' };
 
     const meta = {
@@ -173,14 +173,14 @@ test.describe('JSONPlaceholder API Tests (Playwright)', () => {
       name: 'Partial Update & Strict Schema Contract (PATCH /posts/1)',
       short_name: 'PATCH & Schema Contract',
       api_name: 'JSONPlaceholder',
-      base_url: BASE_URL,
+      base_url: client.baseUrl,
       method: 'PATCH',
       endpoint,
       expected_status: '200 OK',
       actual_status: 'N/A',
       duration_ms: 0,
       description:
-        "Sends a partial JSON update via PATCH /posts/1 updating only 'title', then validates HTTP 200 OK, exact field preservation (id, userId, non-empty body), and strict data types.",
+        'Sends a partial JSON update via JsonPlaceholderClient.patchPost(1, payload), then validates HTTP 200 OK, exact field preservation (id, userId, non-empty body), and strict data types.',
       why_important:
         'Ensures partial updates modify only intended attributes without corrupting untouched fields or breaking downstream JSON schema contracts.',
       assertions: [],
@@ -190,10 +190,7 @@ test.describe('JSONPlaceholder API Tests (Playwright)', () => {
 
     try {
       const start = performance.now();
-      const response = await request.patch(endpoint, {
-        data: patchPayload,
-        headers: { 'Content-type': 'application/json; charset=UTF-8' },
-      });
+      const response = await client.patchPost(1, patchPayload);
       meta.duration_ms = Number((performance.now() - start).toFixed(1));
       meta.actual_status = `${response.status()} ${response.statusText()}`;
 

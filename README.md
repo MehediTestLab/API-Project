@@ -29,18 +29,24 @@ An automated REST API testing suite covering two public practice APIs — **Rest
 
 ```text
 API Test/
+├── clients/                               # API Client Layer (Service Object Model)
+│   ├── __init__.py
+│   ├── restful_booker_client.py           # Python Requests Session client for Restful-Booker
+│   ├── jsonplaceholder_client.py          # Python Requests Session client for JSONPlaceholder
+│   ├── restfulBookerClient.js             # Node.js Playwright API client for Restful-Booker
+│   └── jsonPlaceholderClient.js           # Node.js Playwright API client for JSONPlaceholder
 ├── scripts/
 │   └── crawl_api_docs.py                  # Crawl4AI script to crawl API documentation locally
 ├── tests/
-│   ├── pytest_tests/                      # Python Pytest + Requests test suite
-│   │   ├── conftest.py                    # Telemetry capture & HTML report hook
-│   │   ├── report_generator.py            # Offline Graphical HTML Dashboard builder
-│   │   ├── test_restful_booker.py         # TC-01 & TC-02
-│   │   └── test_jsonplaceholder.py          # TC-03 & TC-04
-│   └── playwright_tests/                  # Node.js Playwright API test suite
-│       ├── graphical-reporter.js          # Custom Playwright Graphical HTML Reporter
-│       ├── restful-booker.spec.js         # TC-01 & TC-02
-│       └── jsonplaceholder.spec.js        # TC-03 & TC-04
+│   ├── pytest_tests/                      # Python Pytest + API Client Layer test suite
+│   │   ├── conftest.py                    # Client fixtures, telemetry capture & HTML report hook
+│   │   ├── report_generator.py            # Offline Executive Dark Graphical HTML builder
+│   │   ├── test_restful_booker.py         # TC-01, TC-02, TC-05 (Negative) & TC-07 (Auth CRUD)
+│   │   └── test_jsonplaceholder.py        # TC-03, TC-04, TC-06 (Negative) & TC-08 (PATCH)
+│   └── playwright_tests/                  # Node.js Playwright + API Client Layer test suite
+│       ├── graphical-reporter.js          # Custom Executive Dark Graphical HTML Reporter
+│       ├── restful-booker.spec.js         # TC-01, TC-02, TC-05 (Negative) & TC-07 (Auth CRUD)
+│       └── jsonplaceholder.spec.js        # TC-03, TC-04, TC-06 (Negative) & TC-08 (PATCH)
 ├── reports/
 │   ├── pytest-report/
 │   │   ├── api_test_report.html           # Pytest Graphical HTML Report (open directly in browser)
