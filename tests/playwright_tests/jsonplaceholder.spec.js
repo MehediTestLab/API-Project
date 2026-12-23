@@ -212,4 +212,136 @@ test.describe('JSONPlaceholder API Tests (Playwright + API Client Layer)', () =>
       recordMeta(testInfo, meta);
     }
   });
+
+  test('TC-13: Nested Comments & Query Filter Parity + Email Schema', async ({ request }, testInfo) => {
+    const client = new JsonPlaceholderClient(request);
+    const slaMs = 3000;
+    const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    const endpoint = `${client.baseUrl}/posts/1/comments & /comments?postId=1`;
+
+    const meta = {
+      test_id: 'TC-13',
+      name: 'Nested Comments & Query Filter Parity + Email Schema',
+      short_name: 'Nested Comments Parity',
+      api_name: 'JSONPlaceholder',
+      base_url: client.baseUrl,
+      method: 'GET',
+      endpoint,
+      expected_status: '200 OK (Identical 5 Records)',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        'Fetches comments for Post #1 via both the nested route (/posts/1/comments) and query filter (/comments?postId=1), verifying identical datasets, exact 5-key schema, relational postId=1 integrity, valid email formats, and response-time SLA.',
+      why_important:
+        'Confirms relational consistency across equivalent API access patterns so frontend clients receive identical records regardless of whether they use nested or query-filtered routes.',
+      assertions: [],
+      request_payload: null,
+      response_preview: null,
+    };
+
+    try {
+      const start = performance.now();
+      const nestedResp = await client.getPostComments(1);
+      const queryResp = await client.getCommentsByPostId(1);
+      const elapsedMs = Number((performance.now() - start).toFixed(1));
+
+      const nestedData = await nestedResp.json();
+      const queryData = await queryResp.json();
+      const expectedKeys = ['body', 'email', 'id', 'name', 'postId'];
+
+      meta.duration_ms = elapsedMs;
+      meta.actual_status = `Nested: ${nestedResp.status()} | Query: ${queryResp.status()}`;
+      meta.response_preview = {
+        nested_count: Array.isArray(nestedData) ? nestedData.length : 0,
+        query_count: Array.isArray(queryData) ? queryData.length : 0,
+        exact_route_parity: JSON.stringify(nestedData) === JSON.stringify(queryData),
+        sample_first_comment: Array.isArray(nestedData) && nestedData.length ? nestedData[0] : null,
+      };
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      check('Both nested and query routes return HTTP 200 OK', nestedResp.status() === 200 && queryResp.status() === 200);
+      check(
+        'Nested /posts/1/comments and /comments?postId=1 return identical datasets',
+        JSON.stringify(nestedData) === JSON.stringify(queryData) && nestedData.length === 5
+      );
+      check(
+        'Every comment matches exact 5-key schema (postId, id, name, email, body)',
+        nestedData.every((c) => JSON.stringify(Object.keys(c).sort()) === JSON.stringify(expectedKeys))
+      );
+      check('Every comment belongs to postId == 1 (relational integrity)', nestedData.every((c) => c.postId === 1));
+      check(
+        'Every comment contains a structurally valid email address',
+        nestedData.every((c) => typeof c.email === 'string' && emailPattern.test(c.email))
+      );
+      check(`Combined latency (${elapsedMs} ms) is within ${slaMs} ms SLA`, elapsedMs < slaMs);
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
+
+  test('TC-14: Data-Driven Invalid Post ID Boundary Matrix (Negative 404)', async ({ request }, testInfo) => {
+    const client = new JsonPlaceholderClient(request);
+    const boundaryIds = [0, -1, 'abc', 9999999];
+    const slaMs = 3000;
+    const endpoint = `${client.baseUrl}/posts/{0, -1, abc, 9999999}`;
+
+    const meta = {
+      test_id: 'TC-14',
+      name: 'Data-Driven Invalid Post ID Boundary Matrix (Negative 404)',
+      short_name: 'Boundary Post IDs 404',
+      api_name: 'JSONPlaceholder',
+      base_url: client.baseUrl,
+      method: 'GET',
+      endpoint,
+      expected_status: '404 Not Found & {} (All 4 Cases)',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        "Executes a data-driven matrix of zero, negative, non-numeric, and out-of-range post IDs ([0, -1, 'abc', 9999999]) to verify consistent HTTP 404 Not Found responses with empty JSON objects.",
+      why_important:
+        'Confirms invalid path parameters are handled gracefully across all edge-case inputs without returning partial payloads or 500 server errors.',
+      assertions: [],
+      request_payload: { boundary_id_matrix: boundaryIds, per_request_sla_ms: slaMs },
+      response_preview: null,
+    };
+
+    try {
+      const matrixResults = [];
+      const totalStart = performance.now();
+      for (const pid of boundaryIds) {
+        const reqStart = performance.now();
+        const resp = await client.getPost(pid);
+        const reqMs = Number((performance.now() - reqStart).toFixed(1));
+        matrixResults.push({
+          post_id: pid,
+          status_code: resp.status(),
+          body: await resp.json(),
+          latency_ms: reqMs,
+          within_sla: reqMs < slaMs,
+        });
+      }
+      meta.duration_ms = Number((performance.now() - totalStart).toFixed(1));
+      meta.actual_status = `Statuses: [${matrixResults.map((r) => r.status_code).join(', ')}]`;
+      meta.response_preview = { boundary_matrix_results: matrixResults };
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      for (const row of matrixResults) {
+        check(
+          `GET /posts/${row.post_id} returns HTTP 404 with empty {} (${row.latency_ms} ms)`,
+          row.status_code === 404 && JSON.stringify(row.body) === '{}'
+        );
+      }
+      check(`Every boundary request completed within ${slaMs} ms SLA`, matrixResults.every((r) => r.within_sla));
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
 });

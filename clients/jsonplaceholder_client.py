@@ -15,8 +15,14 @@ class JsonPlaceholderClient:
         self.session = requests.Session()
         self.session.headers.update({"Accept": "application/json"})
 
-    def get_post(self, post_id: int) -> requests.Response:
+    def get_post(self, post_id: int | str) -> requests.Response:
         return self.session.get(f"{self.base_url}/posts/{post_id}", timeout=self.timeout)
+
+    def get_post_comments(self, post_id: int) -> requests.Response:
+        return self.session.get(f"{self.base_url}/posts/{post_id}/comments", timeout=self.timeout)
+
+    def get_comments_by_post_id(self, post_id: int) -> requests.Response:
+        return self.session.get(f"{self.base_url}/comments", params={"postId": post_id}, timeout=self.timeout)
 
     def create_post(self, payload: dict[str, Any]) -> requests.Response:
         return self.session.post(

@@ -287,4 +287,264 @@ test.describe('Restful-Booker API Tests (Playwright + API Client Layer)', () => 
       recordMeta(testInfo, meta);
     }
   });
+
+  test('TC-09: Service Health Check & Latency SLA (GET /ping)', async ({ request }, testInfo) => {
+    const client = new RestfulBookerClient(request);
+    const slaMs = 3000;
+    const endpoint = `${client.baseUrl}/ping`;
+    const meta = {
+      test_id: 'TC-09',
+      name: 'Service Health Check & Latency SLA (GET /ping)',
+      short_name: 'Health Check & SLA',
+      api_name: 'Restful-Booker',
+      base_url: client.baseUrl,
+      method: 'GET',
+      endpoint,
+      expected_status: '201 Created (< 3000 ms)',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        "Calls RestfulBookerClient.ping() to confirm the API liveness probe responds with HTTP 201 Created, exact body text 'Created', and stays under the 3000 ms response-time SLA.",
+      why_important:
+        'Health endpoints serve as the first gate for CI pipelines, uptime monitors, and load balancers to detect service outages or severe latency degradation immediately.',
+      assertions: [],
+      request_payload: null,
+      response_preview: null,
+    };
+
+    try {
+      const start = performance.now();
+      const response = await client.ping();
+      const elapsedMs = Number((performance.now() - start).toFixed(1));
+      const bodyText = (await response.text()).trim();
+
+      meta.duration_ms = elapsedMs;
+      meta.actual_status = `${response.status()} ${response.statusText()}`;
+      meta.response_preview = {
+        status_code: response.status(),
+        body_text: bodyText,
+        measured_latency_ms: elapsedMs,
+        sla_threshold_ms: slaMs,
+      };
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      check('HTTP status code is 201 Created', response.status() === 201);
+      check("Response body equals 'Created'", bodyText === 'Created');
+      check(`Response latency (${elapsedMs} ms) is within ${slaMs} ms SLA`, elapsedMs < slaMs);
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
+
+  test('TC-10: Reject Invalid Auth Credentials (Negative POST /auth)', async ({ request }, testInfo) => {
+    const client = new RestfulBookerClient(request);
+    const endpoint = `${client.baseUrl}/auth`;
+    const meta = {
+      test_id: 'TC-10',
+      name: 'Reject Invalid Auth Credentials (Negative POST /auth)',
+      short_name: 'Invalid Auth Negative',
+      api_name: 'Restful-Booker',
+      base_url: client.baseUrl,
+      method: 'POST',
+      endpoint,
+      expected_status: '200 OK (Bad credentials, No Token)',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        "Submits invalid credentials to RestfulBookerClient.authenticate() and verifies the API refuses token issuance and explicitly returns {'reason': 'Bad credentials'}.",
+      why_important:
+        'Prevents authentication bypasses and confirms failed login attempts never leak session tokens.',
+      assertions: [],
+      request_payload: { username: 'invalid_qa_user', password: '***redacted***' },
+      response_preview: null,
+    };
+
+    try {
+      const start = performance.now();
+      const response = await client.authenticate('invalid_qa_user', 'wrong_password_123');
+      meta.duration_ms = Number((performance.now() - start).toFixed(1));
+      meta.actual_status = `${response.status()} ${response.statusText()}`;
+
+      const data = await response.json();
+      meta.response_preview = data;
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      check('HTTP status code is 200 OK (sandbox error contract)', response.status() === 200);
+      check("Response does NOT issue a 'token' key", !Object.prototype.hasOwnProperty.call(data, 'token'));
+      check("Response reason equals 'Bad credentials'", data.reason === 'Bad credentials');
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
+
+  test('TC-11: Query Filtering & Authenticated Partial Update (GET ?filter -> PATCH)', async ({ request }, testInfo) => {
+    const client = new RestfulBookerClient(request);
+    const initialPayload = {
+      firstname: 'FilterPWQA',
+      lastname: 'PatchSuite',
+      totalprice: 180,
+      depositpaid: true,
+      bookingdates: { checkin: '2026-12-21', checkout: '2026-12-24' },
+      additionalneeds: 'WiFi',
+    };
+    const patchPayload = { firstname: 'PatchedPWQA', totalprice: 225 };
+
+    const meta = {
+      test_id: 'TC-11',
+      name: 'Query Filtering & Authenticated Partial Update (GET ?filter -> PATCH)',
+      short_name: 'Query Filter & PATCH',
+      api_name: 'Restful-Booker',
+      base_url: client.baseUrl,
+      method: 'PATCH',
+      endpoint: `${client.baseUrl}/booking?firstname&lastname -> PATCH /booking/:id`,
+      expected_status: 'POST 200 | Filter 200 | PATCH 200 | DEL 201',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        'Creates a fresh booking, locates it using GET /booking?firstname&lastname query filtering, applies a cookie-authenticated PATCH updating only firstname and totalprice while verifying untouched fields remain intact, then cleans up via DELETE.',
+      why_important:
+        'Validates search/filter query indexing and ensures partial PATCH updates modify only targeted attributes without overwriting unrelated booking data.',
+      assertions: [],
+      request_payload: { create_payload: initialPayload, patch_payload: patchPayload },
+      response_preview: null,
+    };
+
+    try {
+      const start = performance.now();
+      const authResp = await client.authenticate();
+      const token = authResp.status() === 200 ? (await authResp.json())?.token : null;
+
+      const createResp = await client.createBooking(initialPayload);
+      const bookingId = createResp.status() === 200 ? (await createResp.json())?.bookingid : null;
+
+      let filterResp = null;
+      let filterIds = [];
+      let patchResp = null;
+      let patchData = null;
+      let delResp = null;
+
+      if (Number.isInteger(bookingId)) {
+        filterResp = await client.getBookingIds({
+          firstname: initialPayload.firstname,
+          lastname: initialPayload.lastname,
+        });
+        if (filterResp.status() === 200) {
+          const list = await filterResp.json();
+          filterIds = Array.isArray(list) ? list.map((x) => x.bookingid) : [];
+        }
+        if (token) {
+          patchResp = await client.partialUpdateBooking(bookingId, patchPayload, token);
+          if (patchResp.status() === 200) {
+            patchData = await patchResp.json();
+          }
+          delResp = await client.deleteBooking(bookingId, token);
+        }
+      }
+
+      meta.duration_ms = Number((performance.now() - start).toFixed(1));
+      meta.actual_status = `POST ${createResp.status()} | Filter ${
+        filterResp ? filterResp.status() : 'N/A'
+      } | PATCH ${patchResp ? patchResp.status() : 'N/A'} | DEL ${delResp ? delResp.status() : 'N/A'}`;
+      meta.response_preview = {
+        created_booking_id: bookingId,
+        filtered_matching_ids: filterIds.slice(0, 10),
+        patched_booking: patchData,
+        cleanup_delete_status: delResp ? delResp.status() : null,
+      };
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      check('POST /booking created record with positive bookingid', createResp.status() === 200 && Number.isInteger(bookingId));
+      check('GET /booking?firstname&lastname returns HTTP 200', Boolean(filterResp && filterResp.status() === 200));
+      check(`Query filter locates created bookingid (${bookingId})`, filterIds.includes(bookingId));
+      check('Authenticated PATCH /booking/:id returns HTTP 200', Boolean(patchResp && patchResp.status() === 200));
+      check(
+        "PATCH updated 'firstname' and 'totalprice' accurately",
+        Boolean(patchData && patchData.firstname === patchPayload.firstname && patchData.totalprice === patchPayload.totalprice)
+      );
+      check(
+        'Untouched fields (lastname, depositpaid, bookingdates, additionalneeds) remained intact',
+        Boolean(
+          patchData &&
+            patchData.lastname === initialPayload.lastname &&
+            patchData.depositpaid === initialPayload.depositpaid &&
+            JSON.stringify(patchData.bookingdates) === JSON.stringify(initialPayload.bookingdates) &&
+            patchData.additionalneeds === initialPayload.additionalneeds
+        )
+      );
+      check('Cleanup DELETE /booking/:id succeeded (HTTP 201)', Boolean(delResp && delResp.status() === 201));
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
+
+  test('TC-12: Data-Driven Invalid Booking ID Boundary Matrix (Negative 404)', async ({ request }, testInfo) => {
+    const client = new RestfulBookerClient(request);
+    const boundaryIds = [0, -1, 'abc', 9999999];
+    const slaMs = 3000;
+    const endpoint = `${client.baseUrl}/booking/{0, -1, abc, 9999999}`;
+
+    const meta = {
+      test_id: 'TC-12',
+      name: 'Data-Driven Invalid Booking ID Boundary Matrix (Negative 404)',
+      short_name: 'Boundary IDs 404 Matrix',
+      api_name: 'Restful-Booker',
+      base_url: client.baseUrl,
+      method: 'GET',
+      endpoint,
+      expected_status: '404 Not Found (All 4 Cases)',
+      actual_status: 'N/A',
+      duration_ms: 0,
+      description:
+        "Executes a data-driven matrix of zero, negative, non-numeric, and out-of-range booking IDs ([0, -1, 'abc', 9999999]) to verify consistent HTTP 404 Not Found handling without 5xx crashes.",
+      why_important:
+        'Ensures path-parameter parsing safely handles malformed and boundary IDs instead of leaking stack traces or returning 500 Internal Server Error.',
+      assertions: [],
+      request_payload: { boundary_id_matrix: boundaryIds, per_request_sla_ms: slaMs },
+      response_preview: null,
+    };
+
+    try {
+      const matrixResults = [];
+      const totalStart = performance.now();
+      for (const bid of boundaryIds) {
+        const reqStart = performance.now();
+        const resp = await client.getBooking(bid);
+        const reqMs = Number((performance.now() - reqStart).toFixed(1));
+        matrixResults.push({
+          booking_id: bid,
+          status_code: resp.status(),
+          body_text: (await resp.text()).trim(),
+          latency_ms: reqMs,
+          within_sla: reqMs < slaMs,
+        });
+      }
+      meta.duration_ms = Number((performance.now() - totalStart).toFixed(1));
+      meta.actual_status = `Statuses: [${matrixResults.map((r) => r.status_code).join(', ')}]`;
+      meta.response_preview = { boundary_matrix_results: matrixResults };
+
+      const check = (label, cond) => {
+        meta.assertions.push({ label, passed: Boolean(cond) });
+        expect(cond, label).toBeTruthy();
+      };
+
+      for (const row of matrixResults) {
+        check(`GET /booking/${row.booking_id} returns HTTP 404 Not Found (${row.latency_ms} ms)`, row.status_code === 404);
+      }
+      check(`Every boundary request completed within ${slaMs} ms SLA`, matrixResults.every((r) => r.within_sla));
+    } finally {
+      recordMeta(testInfo, meta);
+    }
+  });
 });

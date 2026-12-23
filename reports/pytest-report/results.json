@@ -1,5 +1,343 @@
 [
   {
+    "test_id": "TC-15",
+    "name": "JWT Bearer Token Authentication & Protected Profile (POST /auth/login -> GET /auth/me)",
+    "short_name": "JWT Bearer Auth Flow",
+    "api_name": "DummyJSON",
+    "base_url": "https://dummyjson.com",
+    "method": "POST",
+    "endpoint": "https://dummyjson.com/auth/login -> GET /auth/me",
+    "expected_status": "Login 200 (JWT) | /auth/me 200",
+    "actual_status": "Login: 200 | /auth/me: 200",
+    "duration_ms": 975.9,
+    "description": "Fetches a public sandbox user dynamically, authenticates via POST /auth/login, validates the 3-segment JWT accessToken structure, and sends Authorization: Bearer <token> to GET /auth/me to confirm identity resolution.",
+    "why_important": "Validates modern stateless JWT Bearer authentication end-to-end, confirming token issuance and protected route authorization without storing hardcoded secrets.",
+    "assertions": [
+      {
+        "label": "POST /auth/login returns HTTP 200 OK",
+        "passed": true
+      },
+      {
+        "label": "Issued accessToken has valid 3-segment JWT format (header.payload.signature)",
+        "passed": true
+      },
+      {
+        "label": "Response also includes a non-empty refreshToken",
+        "passed": true
+      },
+      {
+        "label": "Protected GET /auth/me with Bearer token returns HTTP 200 OK",
+        "passed": true
+      },
+      {
+        "label": "Authenticated profile matches logged-in user id and username",
+        "passed": true
+      },
+      {
+        "label": "Full JWT auth chain (975.9 ms) completed within 3000 ms SLA",
+        "passed": true
+      }
+    ],
+    "request_payload": {
+      "auth_flow": "Dynamic sandbox user -> POST /auth/login -> GET /auth/me (Bearer JWT)",
+      "credentials": "***fetched dynamically from public sandbox***"
+    },
+    "response_preview": {
+      "client_layer": "DummyJsonClient",
+      "authenticated_user_id": 1,
+      "authenticated_username": "emilys",
+      "jwt_segment_count": 3,
+      "access_token_masked": "eyJhbGciOi...***redacted***",
+      "refresh_token_received": true
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-16",
+    "name": "Reject Invalid JWT Login Credentials (Negative 400)",
+    "short_name": "Invalid JWT Login 400",
+    "api_name": "DummyJSON",
+    "base_url": "https://dummyjson.com",
+    "method": "POST",
+    "endpoint": "https://dummyjson.com/auth/login",
+    "expected_status": "400 Bad Request",
+    "actual_status": "400 Bad Request",
+    "duration_ms": 50.5,
+    "description": "Sends wrong credentials to DummyJsonClient.login() and verifies HTTP 400 Bad Request, 'Invalid credentials' error message, and absence of any accessToken.",
+    "why_important": "Ensures failed authentication attempts return clean 4xx client errors without issuing tokens or leaking internal authentication details.",
+    "assertions": [
+      {
+        "label": "HTTP status code is 400 Bad Request",
+        "passed": true
+      },
+      {
+        "label": "Error message indicates 'Invalid credentials'",
+        "passed": true
+      },
+      {
+        "label": "Response does NOT contain accessToken or refreshToken",
+        "passed": true
+      }
+    ],
+    "request_payload": {
+      "username": "emilys",
+      "password": "***redacted***"
+    },
+    "response_preview": {
+      "message": "Invalid credentials"
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-17",
+    "name": "Reject Unauthenticated Protected Profile Request (Negative 401)",
+    "short_name": "Missing Bearer 401",
+    "api_name": "DummyJSON",
+    "base_url": "https://dummyjson.com",
+    "method": "GET",
+    "endpoint": "https://dummyjson.com/auth/me",
+    "expected_status": "401 Unauthorized",
+    "actual_status": "401 Unauthorized",
+    "duration_ms": 87.3,
+    "description": "Calls DummyJsonClient.get_auth_me(access_token=None) without an Authorization header and verifies HTTP 401 Unauthorized with 'Access Token is required'.",
+    "why_important": "Confirms strict authentication middleware protection on private user profile endpoints so unauthenticated callers cannot read protected account data.",
+    "assertions": [
+      {
+        "label": "HTTP status code is 401 Unauthorized",
+        "passed": true
+      },
+      {
+        "label": "Error message requires an access token",
+        "passed": true
+      },
+      {
+        "label": "Protected user profile fields (email/username) are not exposed",
+        "passed": true
+      }
+    ],
+    "request_payload": null,
+    "response_preview": {
+      "message": "Access Token is required"
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-18",
+    "name": "Products Pagination, Ascending Price Sort & Schema SLA",
+    "short_name": "Pagination & Price Sort",
+    "api_name": "DummyJSON",
+    "base_url": "https://dummyjson.com",
+    "method": "GET",
+    "endpoint": "https://dummyjson.com/products?limit=5&skip=5&sortBy=price&order=asc",
+    "expected_status": "200 OK (5 Sorted Items)",
+    "actual_status": "200 OK",
+    "duration_ms": 52.1,
+    "description": "Calls GET /products?limit=5&skip=5&sortBy=price&order=asc and validates pagination metadata (limit, skip, total), strictly non-decreasing price order, product schema fields, and latency SLA.",
+    "why_important": "Ensures e-commerce catalog pagination and server-side sorting behave deterministically without returning misaligned pages or broken sort orders.",
+    "assertions": [
+      {
+        "label": "HTTP status code is 200 OK",
+        "passed": true
+      },
+      {
+        "label": "Pagination metadata matches limit=5, skip=5, total>5",
+        "passed": true
+      },
+      {
+        "label": "Returned exactly 5 products in page slice",
+        "passed": true
+      },
+      {
+        "label": "Prices are sorted in ascending (non-decreasing) order",
+        "passed": true
+      },
+      {
+        "label": "Every product contains required schema fields (id, title, price, category, rating, stock)",
+        "passed": true
+      },
+      {
+        "label": "Response latency (52.1 ms) is within 3000 ms SLA",
+        "passed": true
+      }
+    ],
+    "request_payload": null,
+    "response_preview": {
+      "total_catalog_items": 194,
+      "skip": 5,
+      "limit": 5,
+      "returned_count": 5,
+      "sorted_prices_asc": [
+        1.99,
+        1.99,
+        1.99,
+        2.29,
+        2.49
+      ],
+      "sample_titles": [
+        "Apple",
+        "Red Onions",
+        "Soft Drinks",
+        "Potatoes",
+        "Kiwi"
+      ]
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-19",
+    "name": "Full-Text Product Search & Payload Integrity (GET /products/search)",
+    "short_name": "Product Search Query",
+    "api_name": "DummyJSON",
+    "base_url": "https://dummyjson.com",
+    "method": "GET",
+    "endpoint": "https://dummyjson.com/products/search?q=phone",
+    "expected_status": "200 OK (Matched Results)",
+    "actual_status": "200 OK",
+    "duration_ms": 87.8,
+    "description": "Queries GET /products/search?q=phone via DummyJsonClient.search_products() and validates non-empty search results, consistent total count, valid numeric prices, and latency SLA.",
+    "why_important": "Verifies search indexing and query relevance so storefront search endpoints return well-structured, valid product records quickly.",
+    "assertions": [
+      {
+        "label": "HTTP status code is 200 OK",
+        "passed": true
+      },
+      {
+        "label": "Search returns a non-empty list of matching products",
+        "passed": true
+      },
+      {
+        "label": "Reported 'total' is >= returned product count",
+        "passed": true
+      },
+      {
+        "label": "Every matched product has positive numeric id, non-empty title, and positive price",
+        "passed": true
+      },
+      {
+        "label": "Response latency (87.8 ms) is within 3000 ms SLA",
+        "passed": true
+      }
+    ],
+    "request_payload": null,
+    "response_preview": {
+      "query": "phone",
+      "total_matches": 23,
+      "returned_count": 23,
+      "sample_top_5": [
+        {
+          "id": 101,
+          "title": "Apple AirPods Max Silver",
+          "price": 549.99
+        },
+        {
+          "id": 104,
+          "title": "Apple iPhone Charger",
+          "price": 19.99
+        },
+        {
+          "id": 105,
+          "title": "Apple MagSafe Battery Pack",
+          "price": 99.99
+        },
+        {
+          "id": 107,
+          "title": "Beats Flex Wireless Earphones",
+          "price": 49.99
+        },
+        {
+          "id": 108,
+          "title": "iPhone 12 Silicone Case with MagSafe Plum",
+          "price": 29.99
+        }
+      ]
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-20",
+    "name": "Data-Driven Invalid Product ID Boundary Matrix (Negative 404)",
+    "short_name": "Boundary Product IDs 404",
+    "api_name": "DummyJSON",
+    "base_url": "https://dummyjson.com",
+    "method": "GET",
+    "endpoint": "https://dummyjson.com/products/{0, -1, abc, 99999}",
+    "expected_status": "404 Not Found (All 4 Cases)",
+    "actual_status": "Statuses: [404, 404, 404, 404]",
+    "duration_ms": 330.0,
+    "description": "Executes a data-driven matrix of zero, negative, non-numeric, and out-of-range product IDs ([0, -1, 'abc', 99999]) to verify consistent HTTP 404 Not Found error payloads and SLA.",
+    "why_important": "Verifies product detail endpoints reject malformed or missing IDs consistently with actionable JSON error messages rather than 500 server failures.",
+    "assertions": [
+      {
+        "label": "GET /products/0 returns HTTP 404 with 'not found' message (90.5 ms)",
+        "passed": true
+      },
+      {
+        "label": "GET /products/-1 returns HTTP 404 with 'not found' message (49.8 ms)",
+        "passed": true
+      },
+      {
+        "label": "GET /products/abc returns HTTP 404 with 'not found' message (93.5 ms)",
+        "passed": true
+      },
+      {
+        "label": "GET /products/99999 returns HTTP 404 with 'not found' message (95.8 ms)",
+        "passed": true
+      },
+      {
+        "label": "Every boundary request completed within 3000 ms SLA",
+        "passed": true
+      }
+    ],
+    "request_payload": {
+      "boundary_id_matrix": [
+        0,
+        -1,
+        "abc",
+        99999
+      ],
+      "per_request_sla_ms": 3000.0
+    },
+    "response_preview": {
+      "boundary_matrix_results": [
+        {
+          "product_id": 0,
+          "status_code": 404,
+          "message": "Product with id '0' not found",
+          "latency_ms": 90.5,
+          "within_sla": true
+        },
+        {
+          "product_id": -1,
+          "status_code": 404,
+          "message": "Product with id '-1' not found",
+          "latency_ms": 49.8,
+          "within_sla": true
+        },
+        {
+          "product_id": "abc",
+          "status_code": 404,
+          "message": "Product with id 'abc' not found",
+          "latency_ms": 93.5,
+          "within_sla": true
+        },
+        {
+          "product_id": 99999,
+          "status_code": 404,
+          "message": "Product with id '99999' not found",
+          "latency_ms": 95.8,
+          "within_sla": true
+        }
+      ]
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
     "test_id": "TC-03",
     "name": "Retrieve Single Post & Validate Schema",
     "short_name": "Get Post #1",
@@ -9,7 +347,7 @@
     "endpoint": "https://jsonplaceholder.typicode.com/posts/1",
     "expected_status": "200 OK",
     "actual_status": "200 OK",
-    "duration_ms": 1929.7,
+    "duration_ms": 675.3,
     "description": "Calls JsonPlaceholderClient.get_post(1) and validates HTTP 200 OK, JSON content type, exact id=1 and userId=1, and non-empty string values for title and body.",
     "why_important": "Ensures single-resource retrieval returns the exact requested record with a consistent JSON contract expected by client applications.",
     "assertions": [
@@ -54,7 +392,7 @@
     "endpoint": "https://jsonplaceholder.typicode.com/posts",
     "expected_status": "201 Created",
     "actual_status": "201 Created",
-    "duration_ms": 53.5,
+    "duration_ms": 57.6,
     "description": "Sends a JSON payload via JsonPlaceholderClient.create_post() and validates HTTP 201 Created, echoed title/body/userId fields, and a newly assigned numeric id (101).",
     "why_important": "Confirms the API correctly processes JSON POST payloads, returns the REST-compliant 201 Created status code, and echoes the created resource with an assigned identifier.",
     "assertions": [
@@ -103,7 +441,7 @@
     "endpoint": "https://jsonplaceholder.typicode.com/posts/99999",
     "expected_status": "404 Not Found",
     "actual_status": "404 Not Found",
-    "duration_ms": 89.4,
+    "duration_ms": 31.1,
     "description": "Requests a non-existent resource via JsonPlaceholderClient.get_post(99999) and validates HTTP 404 Not Found, JSON content type, and an empty JSON object ({}) payload.",
     "why_important": "Verifies proper REST error handling for missing resources so clients receive a clean 404 signal instead of misleading 200 responses or unhandled 500 server errors.",
     "assertions": [
@@ -135,7 +473,7 @@
     "endpoint": "https://jsonplaceholder.typicode.com/posts/1",
     "expected_status": "200 OK",
     "actual_status": "200 OK",
-    "duration_ms": 49.5,
+    "duration_ms": 48.7,
     "description": "Sends a partial JSON update via JsonPlaceholderClient.patch_post(1, payload), then validates HTTP 200 OK, exact field preservation (id, userId, non-empty body), and strict data types.",
     "why_important": "Ensures partial updates modify only intended attributes without corrupting untouched fields or breaking downstream JSON schema contracts.",
     "assertions": [
@@ -173,6 +511,140 @@
     "error_message": ""
   },
   {
+    "test_id": "TC-13",
+    "name": "Nested Comments & Query Filter Parity + Email Schema",
+    "short_name": "Nested Comments Parity",
+    "api_name": "JSONPlaceholder",
+    "base_url": "https://jsonplaceholder.typicode.com",
+    "method": "GET",
+    "endpoint": "https://jsonplaceholder.typicode.com/posts/1/comments & /comments?postId=1",
+    "expected_status": "200 OK (Identical 5 Records)",
+    "actual_status": "Nested: 200 | Query: 200",
+    "duration_ms": 65.5,
+    "description": "Fetches comments for Post #1 via both the nested route (/posts/1/comments) and query filter (/comments?postId=1), verifying identical datasets, exact 5-key schema, relational postId=1 integrity, valid email formats, and response-time SLA.",
+    "why_important": "Confirms relational consistency across equivalent API access patterns so frontend clients receive identical records regardless of whether they use nested or query-filtered routes.",
+    "assertions": [
+      {
+        "label": "Both nested and query routes return HTTP 200 OK",
+        "passed": true
+      },
+      {
+        "label": "Nested /posts/1/comments and /comments?postId=1 return identical datasets",
+        "passed": true
+      },
+      {
+        "label": "Every comment matches exact 5-key schema (postId, id, name, email, body)",
+        "passed": true
+      },
+      {
+        "label": "Every comment belongs to postId == 1 (relational integrity)",
+        "passed": true
+      },
+      {
+        "label": "Every comment contains a structurally valid email address",
+        "passed": true
+      },
+      {
+        "label": "Combined latency (65.5 ms) is within 3000 ms SLA",
+        "passed": true
+      }
+    ],
+    "request_payload": null,
+    "response_preview": {
+      "nested_count": 5,
+      "query_count": 5,
+      "exact_route_parity": true,
+      "sample_first_comment": {
+        "postId": 1,
+        "id": 1,
+        "name": "id labore ex et quam laborum",
+        "email": "Eliseo@gardner.biz",
+        "body": "laudantium enim quasi est quidem magnam voluptate ipsam eos\ntempora quo necessitatibus\ndolor quam autem quasi\nreiciendis et nam sapiente accusantium"
+      }
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-14",
+    "name": "Data-Driven Invalid Post ID Boundary Matrix (Negative 404)",
+    "short_name": "Boundary Post IDs 404",
+    "api_name": "JSONPlaceholder",
+    "base_url": "https://jsonplaceholder.typicode.com",
+    "method": "GET",
+    "endpoint": "https://jsonplaceholder.typicode.com/posts/{0, -1, abc, 9999999}",
+    "expected_status": "404 Not Found & {} (All 4 Cases)",
+    "actual_status": "Statuses: [404, 404, 404, 404]",
+    "duration_ms": 150.2,
+    "description": "Executes a data-driven matrix of zero, negative, non-numeric, and out-of-range post IDs ([0, -1, 'abc', 9999999]) to verify consistent HTTP 404 Not Found responses with empty JSON objects.",
+    "why_important": "Confirms invalid path parameters are handled gracefully across all edge-case inputs without returning partial payloads or 500 server errors.",
+    "assertions": [
+      {
+        "label": "GET /posts/0 returns HTTP 404 with empty {} (34.2 ms)",
+        "passed": true
+      },
+      {
+        "label": "GET /posts/-1 returns HTTP 404 with empty {} (40.9 ms)",
+        "passed": true
+      },
+      {
+        "label": "GET /posts/abc returns HTTP 404 with empty {} (35.5 ms)",
+        "passed": true
+      },
+      {
+        "label": "GET /posts/9999999 returns HTTP 404 with empty {} (39.1 ms)",
+        "passed": true
+      },
+      {
+        "label": "Every boundary request completed within 3000 ms SLA",
+        "passed": true
+      }
+    ],
+    "request_payload": {
+      "boundary_id_matrix": [
+        0,
+        -1,
+        "abc",
+        9999999
+      ],
+      "per_request_sla_ms": 3000.0
+    },
+    "response_preview": {
+      "boundary_matrix_results": [
+        {
+          "post_id": 0,
+          "status_code": 404,
+          "body": {},
+          "latency_ms": 34.2,
+          "within_sla": true
+        },
+        {
+          "post_id": -1,
+          "status_code": 404,
+          "body": {},
+          "latency_ms": 40.9,
+          "within_sla": true
+        },
+        {
+          "post_id": "abc",
+          "status_code": 404,
+          "body": {},
+          "latency_ms": 35.5,
+          "within_sla": true
+        },
+        {
+          "post_id": 9999999,
+          "status_code": 404,
+          "body": {},
+          "latency_ms": 39.1,
+          "within_sla": true
+        }
+      ]
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
     "test_id": "TC-01",
     "name": "Retrieve All Booking IDs",
     "short_name": "Get Booking IDs",
@@ -182,7 +654,7 @@
     "endpoint": "https://restful-booker.herokuapp.com/booking",
     "expected_status": "200 OK",
     "actual_status": "200 OK",
-    "duration_ms": 1783.2,
+    "duration_ms": 782.3,
     "description": "Calls RestfulBookerClient.get_booking_ids() and validates HTTP 200 status, JSON content type, non-empty array response, and valid positive integer bookingid fields.",
     "why_important": "Confirms the Restful-Booker service is reachable and its core listing endpoint returns a structurally valid list of booking identifiers.",
     "assertions": [
@@ -206,7 +678,7 @@
     "request_payload": null,
     "response_preview": {
       "client_layer": "RestfulBookerClient.get_booking_ids()",
-      "total_booking_ids_returned": 1793,
+      "total_booking_ids_returned": 1117,
       "sample_first_5_items": [
         {
           "bookingid": 1
@@ -238,7 +710,7 @@
     "endpoint": "https://restful-booker.herokuapp.com/booking -> GET /booking/:id",
     "expected_status": "200 OK (POST & GET)",
     "actual_status": "POST: 200 OK | GET: 200 OK",
-    "duration_ms": 48.7,
+    "duration_ms": 48.4,
     "description": "Creates a new booking through RestfulBookerClient.create_booking(), validates the generated bookingid and echoed payload, then calls get_booking() to confirm persistence.",
     "why_important": "Verifies end-to-end write and read data integrity (CRUD persistence) across both creation and retrieval endpoints.",
     "assertions": [
@@ -255,7 +727,7 @@
         "passed": true
       },
       {
-        "label": "GET /booking/2591 returns HTTP 200",
+        "label": "GET /booking/1622 returns HTTP 200",
         "passed": true
       },
       {
@@ -276,7 +748,7 @@
     },
     "response_preview": {
       "post_response": {
-        "bookingid": 2591,
+        "bookingid": 1622,
         "booking": {
           "firstname": "Alex",
           "lastname": "QA-Tester",
@@ -314,7 +786,7 @@
     "endpoint": "https://restful-booker.herokuapp.com/booking/1",
     "expected_status": "403 Forbidden",
     "actual_status": "403 Forbidden",
-    "duration_ms": 20.9,
+    "duration_ms": 23.3,
     "description": "Calls RestfulBookerClient.delete_booking(1, token=None) without an authentication header and verifies the API blocks the destructive request with HTTP 403 Forbidden.",
     "why_important": "Confirms access-control enforcement on destructive endpoints so unauthenticated callers cannot delete existing customer bookings.",
     "assertions": [
@@ -350,7 +822,7 @@
     "endpoint": "https://restful-booker.herokuapp.com/auth -> /booking -> PUT/DELETE/GET /booking/:id",
     "expected_status": "Auth 200 | POST 200 | PUT 200 | DEL 201 | GET 404",
     "actual_status": "Auth 200 | POST 200 | PUT 200 | DEL 201 | GET N/A",
-    "duration_ms": 122.8,
+    "duration_ms": 118.9,
     "description": "Executes the complete authenticated REST lifecycle through RestfulBookerClient: authenticate() -> create_booking() -> update_booking() -> delete_booking() -> get_booking() 404.",
     "why_important": "Validates end-to-end stateful request chaining, token-based authorization, update integrity, and permanent deletion cleanup across a clean API Client Layer.",
     "assertions": [
@@ -363,7 +835,7 @@
         "passed": true
       },
       {
-        "label": "Authenticated PUT /booking/2592 returns HTTP 200",
+        "label": "Authenticated PUT /booking/1624 returns HTTP 200",
         "passed": true
       },
       {
@@ -371,11 +843,11 @@
         "passed": true
       },
       {
-        "label": "Authenticated DELETE /booking/2592 returns HTTP 201",
+        "label": "Authenticated DELETE /booking/1624 returns HTTP 201",
         "passed": true
       },
       {
-        "label": "Subsequent GET /booking/2592 confirms HTTP 404 Not Found",
+        "label": "Subsequent GET /booking/1624 confirms HTTP 404 Not Found",
         "passed": true
       }
     ],
@@ -407,8 +879,8 @@
     "response_preview": {
       "client_layer": "RestfulBookerClient",
       "auth_token_received": true,
-      "auth_token_masked": "dd6***masked***",
-      "created_booking_id": 2592,
+      "auth_token_masked": "135***masked***",
+      "created_booking_id": 1624,
       "put_updated_booking": {
         "firstname": "Jordan",
         "lastname": "Lifecycle-Updated",
@@ -422,6 +894,240 @@
       },
       "delete_status": "201 Created",
       "post_delete_get_status": null
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-09",
+    "name": "Service Health Check & Latency SLA (GET /ping)",
+    "short_name": "Health Check & SLA",
+    "api_name": "Restful-Booker",
+    "base_url": "https://restful-booker.herokuapp.com",
+    "method": "GET",
+    "endpoint": "https://restful-booker.herokuapp.com/ping",
+    "expected_status": "201 Created (< 3000 ms)",
+    "actual_status": "201 Created",
+    "duration_ms": 23.7,
+    "description": "Calls RestfulBookerClient.ping() to confirm the API liveness probe responds with HTTP 201 Created, exact body text 'Created', and stays under the 3000 ms response-time SLA.",
+    "why_important": "Health endpoints serve as the first gate for CI pipelines, uptime monitors, and load balancers to detect service outages or severe latency degradation immediately.",
+    "assertions": [
+      {
+        "label": "HTTP status code is 201 Created",
+        "passed": true
+      },
+      {
+        "label": "Response body equals 'Created'",
+        "passed": true
+      },
+      {
+        "label": "Response latency (23.7 ms) is within 3000 ms SLA",
+        "passed": true
+      }
+    ],
+    "request_payload": null,
+    "response_preview": {
+      "status_code": 201,
+      "body_text": "Created",
+      "measured_latency_ms": 23.7,
+      "sla_threshold_ms": 3000.0
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-10",
+    "name": "Reject Invalid Auth Credentials (Negative POST /auth)",
+    "short_name": "Invalid Auth Negative",
+    "api_name": "Restful-Booker",
+    "base_url": "https://restful-booker.herokuapp.com",
+    "method": "POST",
+    "endpoint": "https://restful-booker.herokuapp.com/auth",
+    "expected_status": "200 OK (Bad credentials, No Token)",
+    "actual_status": "200 OK",
+    "duration_ms": 23.2,
+    "description": "Submits invalid credentials to RestfulBookerClient.authenticate() and verifies the API refuses token issuance and explicitly returns {'reason': 'Bad credentials'}.",
+    "why_important": "Prevents authentication bypasses and confirms failed login attempts never leak session tokens.",
+    "assertions": [
+      {
+        "label": "HTTP status code is 200 OK (sandbox error contract)",
+        "passed": true
+      },
+      {
+        "label": "Response does NOT issue a 'token' key",
+        "passed": true
+      },
+      {
+        "label": "Response reason equals 'Bad credentials'",
+        "passed": true
+      }
+    ],
+    "request_payload": {
+      "username": "invalid_qa_user",
+      "password": "***redacted***"
+    },
+    "response_preview": {
+      "reason": "Bad credentials"
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-11",
+    "name": "Query Filtering & Authenticated Partial Update (GET ?filter -> PATCH)",
+    "short_name": "Query Filter & PATCH",
+    "api_name": "Restful-Booker",
+    "base_url": "https://restful-booker.herokuapp.com",
+    "method": "PATCH",
+    "endpoint": "https://restful-booker.herokuapp.com/booking?firstname&lastname -> PATCH /booking/:id",
+    "expected_status": "POST 200 | Filter 200 | PATCH 200 | DEL 201",
+    "actual_status": "POST 200 | Filter 200 | PATCH 200 | DEL 201",
+    "duration_ms": 119.6,
+    "description": "Creates a fresh booking, locates it using GET /booking?firstname&lastname query filtering, applies a cookie-authenticated PATCH updating only firstname and totalprice while verifying untouched fields remain intact, then cleans up via DELETE.",
+    "why_important": "Validates search/filter query indexing and ensures partial PATCH updates modify only targeted attributes without overwriting unrelated booking data.",
+    "assertions": [
+      {
+        "label": "POST /booking created record with positive bookingid",
+        "passed": true
+      },
+      {
+        "label": "GET /booking?firstname&lastname returns HTTP 200",
+        "passed": true
+      },
+      {
+        "label": "Query filter locates created bookingid (1626)",
+        "passed": true
+      },
+      {
+        "label": "Authenticated PATCH /booking/:id returns HTTP 200",
+        "passed": true
+      },
+      {
+        "label": "PATCH updated 'firstname' and 'totalprice' accurately",
+        "passed": true
+      },
+      {
+        "label": "Untouched fields (lastname, depositpaid, bookingdates, additionalneeds) remained intact",
+        "passed": true
+      },
+      {
+        "label": "Cleanup DELETE /booking/:id succeeded (HTTP 201)",
+        "passed": true
+      }
+    ],
+    "request_payload": {
+      "create_payload": {
+        "firstname": "FilterPyQA",
+        "lastname": "PatchSuite",
+        "totalprice": 180,
+        "depositpaid": true,
+        "bookingdates": {
+          "checkin": "2026-12-21",
+          "checkout": "2026-12-24"
+        },
+        "additionalneeds": "WiFi"
+      },
+      "patch_payload": {
+        "firstname": "PatchedPyQA",
+        "totalprice": 225
+      }
+    },
+    "response_preview": {
+      "created_booking_id": 1626,
+      "filtered_matching_ids": [
+        1626
+      ],
+      "patched_booking": {
+        "firstname": "PatchedPyQA",
+        "lastname": "PatchSuite",
+        "totalprice": 225,
+        "depositpaid": true,
+        "bookingdates": {
+          "checkin": "2026-12-21",
+          "checkout": "2026-12-24"
+        },
+        "additionalneeds": "WiFi"
+      },
+      "cleanup_delete_status": 201
+    },
+    "status": "passed",
+    "error_message": ""
+  },
+  {
+    "test_id": "TC-12",
+    "name": "Data-Driven Invalid Booking ID Boundary Matrix (Negative 404)",
+    "short_name": "Boundary IDs 404 Matrix",
+    "api_name": "Restful-Booker",
+    "base_url": "https://restful-booker.herokuapp.com",
+    "method": "GET",
+    "endpoint": "https://restful-booker.herokuapp.com/booking/{0, -1, abc, 9999999}",
+    "expected_status": "404 Not Found (All 4 Cases)",
+    "actual_status": "Statuses: [404, 404, 404, 404]",
+    "duration_ms": 91.7,
+    "description": "Executes a data-driven matrix of zero, negative, non-numeric, and out-of-range booking IDs ([0, -1, 'abc', 9999999]) to verify consistent HTTP 404 Not Found handling without 5xx crashes.",
+    "why_important": "Ensures path-parameter parsing safely handles malformed and boundary IDs instead of leaking stack traces or returning 500 Internal Server Error.",
+    "assertions": [
+      {
+        "label": "GET /booking/0 returns HTTP 404 Not Found (21.1 ms)",
+        "passed": true
+      },
+      {
+        "label": "GET /booking/-1 returns HTTP 404 Not Found (24.7 ms)",
+        "passed": true
+      },
+      {
+        "label": "GET /booking/abc returns HTTP 404 Not Found (21.3 ms)",
+        "passed": true
+      },
+      {
+        "label": "GET /booking/9999999 returns HTTP 404 Not Found (24.3 ms)",
+        "passed": true
+      },
+      {
+        "label": "Every boundary request completed within 3000 ms SLA",
+        "passed": true
+      }
+    ],
+    "request_payload": {
+      "boundary_id_matrix": [
+        0,
+        -1,
+        "abc",
+        9999999
+      ],
+      "per_request_sla_ms": 3000.0
+    },
+    "response_preview": {
+      "boundary_matrix_results": [
+        {
+          "booking_id": 0,
+          "status_code": 404,
+          "body_text": "Not Found",
+          "latency_ms": 21.1,
+          "within_sla": true
+        },
+        {
+          "booking_id": -1,
+          "status_code": 404,
+          "body_text": "Not Found",
+          "latency_ms": 24.7,
+          "within_sla": true
+        },
+        {
+          "booking_id": "abc",
+          "status_code": 404,
+          "body_text": "Not Found",
+          "latency_ms": 21.3,
+          "within_sla": true
+        },
+        {
+          "booking_id": 9999999,
+          "status_code": 404,
+          "body_text": "Not Found",
+          "latency_ms": 24.3,
+          "within_sla": true
+        }
+      ]
     },
     "status": "passed",
     "error_message": ""

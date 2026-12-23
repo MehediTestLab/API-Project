@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e1b4b'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5M18 8l-4 16' fill='none' stroke='%2338bdf8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <title>Suite 01: Restful-Booker Authenticated CRUD &amp; Auth API (S01-TC01 to S01-TC04)</title>
+  <title>Suite 01: Restful-Booker Authenticated CRUD, Filtering &amp; Boundary API (S01-TC01 to S01-TC08)</title>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
   <style>
     :root {
@@ -96,6 +96,7 @@
     .bar-track { background:var(--surface-deep); border-radius:999px; height:13px; overflow:hidden; border:1px solid var(--border); }
     .bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#38bdf8,#818cf8); }
     .bar-fill.teal { background:linear-gradient(90deg,#2dd4bf,#10b981); }
+    .bar-fill.violet { background:linear-gradient(90deg,#a78bfa,#818cf8); }
     .bar-val { text-align:right; color:var(--text-secondary); font-weight:700; font-size:.8rem; }
     .chart-box { height:300px; width:100%; }
     .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
@@ -169,12 +170,12 @@
     <header class="card header-card">
       <div class="header-banner">
         <div>
-          <div class="header-pill"><span>SUITE 01</span><span>&middot;</span><span>&#10004; 4/4 Unique API Checks Passing</span><span>&middot;</span><span>Pytest + Playwright Parity</span></div>
-          <h1>Suite 01: Restful-Booker Authenticated CRUD &amp; Auth API</h1>
+          <div class="header-pill"><span>SUITE 01</span><span>&middot;</span><span>&#10004; 8/8 Unique API Checks Passing</span><span>&middot;</span><span>Pytest + Playwright Parity</span></div>
+          <h1>Suite 01: Restful-Booker Authenticated CRUD, Filtering &amp; Boundary API</h1>
           <div class="header-sub">
             <span>Base URL: <strong>https://restful-booker.herokuapp.com</strong></span>
             <span>Architecture: <strong>Service Object Model (Python + Node.js)</strong></span>
-            <span>Unique TCs: <strong class="num">S01-TC01 &rarr; S01-TC04</strong></span>
+            <span>Unique TCs: <strong class="num">S01-TC01 &rarr; S01-TC08</strong></span>
           </div>
         </div>
         <div class="header-actions no-print">
@@ -184,20 +185,20 @@
       </div>
       <div class="meta-strip">
         <div class="meta-strip-left">
-          <span><span class="status-dot"></span><strong>Suite Status:</strong> 4 of 4 Passed</span>
+          <span><span class="status-dot"></span><strong>Suite Status:</strong> 8 of 8 Passed</span>
           <span><strong>Cross-Framework Parity:</strong> Pytest (Python) &amp; Playwright (Node.js)</span>
           <span><strong>Privacy Hygiene:</strong> 0 Secrets / Tokens Redacted</span>
         </div>
-        <span class="num">Generated: 2026-12-22 21:27:05 UTC</span>
+        <span class="num">Generated: 2026-12-23 21:34:11 UTC</span>
       </div>
     </header>
 
     <section class="kpi-grid">
-      <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">Suite 01 Cases</span><span class="kpi-icon">&#9776;</span></div><div class="kpi-value num">4</div><div class="kpi-foot"><span class="mini-pill">S01-TC01..04</span><span class="kpi-hint">Zero duplication</span></div></div>
-      <div class="card kpi-card emerald"><div class="kpi-top"><span class="kpi-label">Pass Rate</span><span class="kpi-icon">&#10004;</span></div><div class="kpi-value num">100%</div><div class="kpi-foot"><span class="mini-pill">4/4 Passed</span><span class="kpi-hint">2 frameworks</span></div></div>
-      <div class="card kpi-card indigo"><div class="kpi-top"><span class="kpi-label">Pytest Avg</span><span class="kpi-icon">&#9889;</span></div><div class="kpi-value num">494 ms</div><div class="kpi-foot"><span class="mini-pill">Python Requests</span><span class="kpi-hint">4 checks</span></div></div>
-      <div class="card kpi-card teal"><div class="kpi-top"><span class="kpi-label">Playwright Avg</span><span class="kpi-icon">&#9201;</span></div><div class="kpi-value num">466 ms</div><div class="kpi-foot"><span class="mini-pill">Node.js API</span><span class="kpi-hint">4 checks</span></div></div>
-      <div class="card kpi-card amber"><div class="kpi-top"><span class="kpi-label">Negative Cases</span><span class="kpi-icon">&#128737;</span></div><div class="kpi-value num">1</div><div class="kpi-foot"><span class="mini-pill">3 Pos &middot; 1 Neg</span><span class="kpi-hint">Error contracts</span></div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">Suite 01 Cases</span><span class="kpi-icon">&#9776;</span></div><div class="kpi-value num">8</div><div class="kpi-foot"><span class="mini-pill">S01-TC01..08</span><span class="kpi-hint">Zero duplication</span></div></div>
+      <div class="card kpi-card emerald"><div class="kpi-top"><span class="kpi-label">Pass Rate</span><span class="kpi-icon">&#10004;</span></div><div class="kpi-value num">100%</div><div class="kpi-foot"><span class="mini-pill">8/8 Passed</span><span class="kpi-hint">2 frameworks</span></div></div>
+      <div class="card kpi-card indigo"><div class="kpi-top"><span class="kpi-label">Pytest Avg</span><span class="kpi-icon">&#9889;</span></div><div class="kpi-value num">154 ms</div><div class="kpi-foot"><span class="mini-pill">Python Requests</span><span class="kpi-hint">8 checks</span></div></div>
+      <div class="card kpi-card teal"><div class="kpi-top"><span class="kpi-label">Playwright Avg</span><span class="kpi-icon">&#9201;</span></div><div class="kpi-value num">96 ms</div><div class="kpi-foot"><span class="mini-pill">Node.js API</span><span class="kpi-hint">8 checks</span></div></div>
+      <div class="card kpi-card amber"><div class="kpi-top"><span class="kpi-label">Negative Cases</span><span class="kpi-icon">&#128737;</span></div><div class="kpi-value num">3</div><div class="kpi-foot"><span class="mini-pill">5 Pos &middot; 3 Neg</span><span class="kpi-hint">Error contracts</span></div></div>
     </section>
 
     <section class="charts-grid">
@@ -208,32 +209,52 @@
             <circle cx="98" cy="98" r="72" fill="none" stroke="rgba(244,63,94,.22)" stroke-width="22" />
             <circle cx="98" cy="98" r="72" fill="none" stroke="#10b981" stroke-width="22" stroke-dasharray="452.39 452.39" transform="rotate(-90 98 98)" />
             <text x="98" y="94" text-anchor="middle" fill="#f1f5f9" font-size="28" font-weight="800">100%</text>
-            <text x="98" y="116" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">4/4 PASSED</text>
+            <text x="98" y="116" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">8/8 PASSED</text>
           </svg>
-          <div class="legend"><span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed (4)</span><span class="legend-item"><span class="dot" style="background:#f43f5e;"></span>Failed (0)</span></div>
+          <div class="legend"><span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed (8)</span><span class="legend-item"><span class="dot" style="background:#f43f5e;"></span>Failed (0)</span></div>
         </div>
       </div>
       <div class="card panel">
-        <div class="panel-head"><div><h2>Average Response Latency (S01-TC01 &rarr; S01-TC04)</h2><div class="panel-sub">Cross-framework mean execution time per unique API scenario</div></div><span class="tag-pill">2-Engine Parity</span></div>
+        <div class="panel-head"><div><h2>Average Response Latency (S01-TC01 &rarr; S01-TC08)</h2><div class="panel-sub">Cross-framework mean execution time per unique API scenario</div></div><span class="tag-pill">2-Engine Parity</span></div>
         <div class="bar-list">          <div class="bar-row">
             <div class="bar-label" title="S01-TC01: Retrieve All Booking IDs"><span class="bar-tc">S01-TC01</span><span>Get Booking IDs</span></div>
-            <div class="bar-track"><div class="bar-fill " style="width:74.0%;"></div></div>
-            <div class="bar-val num">1319.8 ms</div>
+            <div class="bar-track"><div class="bar-fill " style="width:58.4%;"></div></div>
+            <div class="bar-val num">456.7 ms</div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="S01-TC02: Create New Booking &amp; Verify Persistence"><span class="bar-tc">S01-TC02</span><span>Create &amp; Verify Booking</span></div>
-            <div class="bar-track"><div class="bar-fill " style="width:8.0%;"></div></div>
-            <div class="bar-val num">71.3 ms</div>
+            <div class="bar-track"><div class="bar-fill " style="width:8.2%;"></div></div>
+            <div class="bar-val num">63.9 ms</div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="S01-TC03: Reject Unauthorized Booking Deletion (Negative)"><span class="bar-tc">S01-TC03</span><span>Unauthorized Delete</span></div>
-            <div class="bar-track"><div class="bar-fill " style="width:21.7%;"></div></div>
-            <div class="bar-val num">387.6 ms</div>
+            <div class="bar-track"><div class="bar-fill " style="width:8.0%;"></div></div>
+            <div class="bar-val num">38.3 ms</div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="S01-TC04: Authenticated Full CRUD Lifecycle (Auth -&gt; POST -&gt; PUT -&gt; DELETE -&gt; 404)"><span class="bar-tc">S01-TC04</span><span>Auth Full CRUD Chain</span></div>
+            <div class="bar-track"><div class="bar-fill " style="width:15.8%;"></div></div>
+            <div class="bar-val num">123.3 ms</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label" title="S01-TC05: Service Health Check &amp; Latency SLA (GET /ping)"><span class="bar-tc">S01-TC05</span><span>Health Check &amp; SLA</span></div>
             <div class="bar-track"><div class="bar-fill " style="width:8.0%;"></div></div>
-            <div class="bar-val num">140.8 ms</div>
+            <div class="bar-val num">38.9 ms</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label" title="S01-TC06: Reject Invalid Auth Credentials (Negative POST /auth)"><span class="bar-tc">S01-TC06</span><span>Invalid Auth Negative</span></div>
+            <div class="bar-track"><div class="bar-fill " style="width:8.0%;"></div></div>
+            <div class="bar-val num">38.0 ms</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label" title="S01-TC07: Query Filtering &amp; Authenticated Partial Update (GET ?filter -&gt; PATCH)"><span class="bar-tc">S01-TC07</span><span>Query Filter &amp; PATCH</span></div>
+            <div class="bar-track"><div class="bar-fill " style="width:17.5%;"></div></div>
+            <div class="bar-val num">137.2 ms</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label" title="S01-TC08: Data-Driven Invalid Booking ID Boundary Matrix (Negative 404)"><span class="bar-tc">S01-TC08</span><span>Boundary IDs 404 Matrix</span></div>
+            <div class="bar-track"><div class="bar-fill " style="width:13.1%;"></div></div>
+            <div class="bar-val num">102.5 ms</div>
           </div></div>
       </div>
     </section>
@@ -244,11 +265,11 @@
     </section>
 
     <section class="toolbar">
-      <h2>Suite 01 Detailed Verification (4 Unique API Test Cases)</h2>
+      <h2>Suite 01 Detailed Verification (8 Unique API Test Cases)</h2>
       <div class="filter-group no-print">
-        <button class="filter-btn active" onclick="filterCards('all', this)">All (4)</button>
-        <button class="filter-btn" onclick="filterCards('positive', this)">Positive (3)</button>
-        <button class="filter-btn" onclick="filterCards('negative', this)">Negative (1)</button>
+        <button class="filter-btn active" onclick="filterCards('all', this)">All (8)</button>
+        <button class="filter-btn" onclick="filterCards('positive', this)">Positive (5)</button>
+        <button class="filter-btn" onclick="filterCards('negative', this)">Negative (3)</button>
       </div>
     </section>
 
@@ -261,7 +282,7 @@
             <span class="test-title">Retrieve All Booking IDs</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">Py 1783ms &middot; PW 856ms</span>
+            <span class="dur-pill num">Py 782ms &middot; PW 131ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -271,25 +292,25 @@
             <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">Restful-Booker &middot; 2 Frameworks</div></div>
             <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://restful-booker.herokuapp.com/booking</div></div>
             <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">200 OK -&gt; Pytest: 200 OK | Playwright: 200 OK</div></div>
-            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">1783.2 ms / 856.3 ms</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">782.3 ms / 131.1 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Calls RestfulBookerClient.get_booking_ids() and validates HTTP 200 status, JSON content type, non-empty array response, and valid positive integer bookingid fields.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Confirms the Restful-Booker service is reachable and its core listing endpoint returns a structurally valid list of booking identifiers.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (5)</div>
-          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 200</span></li><li><span class="chk">&#10004;</span><span>Content-Type header includes application/json</span></li><li><span class="chk">&#10004;</span><span>Response body is a non-empty list</span></li><li><span class="chk">&#10004;</span><span>Every item contains a positive integer &#x27;bookingid&#x27;</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (1783.2 ms) &amp; Playwright (856.3 ms) both PASSED</span></li></ul>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 200</span></li><li><span class="chk">&#10004;</span><span>Content-Type header includes application/json</span></li><li><span class="chk">&#10004;</span><span>Response body is a non-empty list</span></li><li><span class="chk">&#10004;</span><span>Every item contains a positive integer &#x27;bookingid&#x27;</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (782.3 ms) &amp; Playwright (131.1 ms) both PASSED</span></li></ul>
           <div class="code-grid">
             <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/restful_booker_client.py
 // Node.js: clients/restfulBookerClient.js
 // Verified Method: GET https://restful-booker.herokuapp.com/booking</pre></div>
             <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
-  &quot;pytest_python_ms&quot;: 1783.2,
-  &quot;playwright_node_ms&quot;: 856.3,
+  &quot;pytest_python_ms&quot;: 782.3,
+  &quot;playwright_node_ms&quot;: 131.1,
   &quot;request_payload&quot;: null,
   &quot;sanitized_response_sample&quot;: {
     &quot;client_layer&quot;: &quot;RestfulBookerClient.get_booking_ids()&quot;,
-    &quot;total_booking_ids_returned&quot;: 1793,
+    &quot;total_booking_ids_returned&quot;: 1117,
     &quot;sample_first_5_items&quot;: [
       {
         &quot;bookingid&quot;: 1
@@ -321,7 +342,7 @@
             <span class="test-title">Create New Booking &amp; Verify Persistence</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">Py 49ms &middot; PW 94ms</span>
+            <span class="dur-pill num">Py 48ms &middot; PW 79ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -331,21 +352,21 @@
             <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">Restful-Booker &middot; 2 Frameworks</div></div>
             <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://restful-booker.herokuapp.com/booking -&gt; GET /booking/:id</div></div>
             <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">200 OK (POST &amp; GET) -&gt; Pytest: POST: 200 OK | GET: 200 OK | Playwright: POST: 200 OK | GET: 200 OK</div></div>
-            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">48.7 ms / 94.0 ms</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">48.4 ms / 79.4 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Creates a new booking through RestfulBookerClient.create_booking(), validates the generated bookingid and echoed payload, then calls get_booking() to confirm persistence.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Verifies end-to-end write and read data integrity (CRUD persistence) across both creation and retrieval endpoints.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (6)</div>
-          <ul class="assertions"><li><span class="chk">&#10004;</span><span>POST /booking returns HTTP 200</span></li><li><span class="chk">&#10004;</span><span>Response returns a valid positive integer &#x27;bookingid&#x27;</span></li><li><span class="chk">&#10004;</span><span>POST response echoes exact booking fields</span></li><li><span class="chk">&#10004;</span><span>GET /booking/2591 returns HTTP 200</span></li><li><span class="chk">&#10004;</span><span>Persisted booking data matches submitted payload</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (48.7 ms) &amp; Playwright (94.0 ms) both PASSED</span></li></ul>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>POST /booking returns HTTP 200</span></li><li><span class="chk">&#10004;</span><span>Response returns a valid positive integer &#x27;bookingid&#x27;</span></li><li><span class="chk">&#10004;</span><span>POST response echoes exact booking fields</span></li><li><span class="chk">&#10004;</span><span>GET /booking/1622 returns HTTP 200</span></li><li><span class="chk">&#10004;</span><span>Persisted booking data matches submitted payload</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (48.4 ms) &amp; Playwright (79.4 ms) both PASSED</span></li></ul>
           <div class="code-grid">
             <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/restful_booker_client.py
 // Node.js: clients/restfulBookerClient.js
 // Verified Method: POST https://restful-booker.herokuapp.com/booking -&gt; GET /booking/:id</pre></div>
             <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
-  &quot;pytest_python_ms&quot;: 48.7,
-  &quot;playwright_node_ms&quot;: 94.0,
+  &quot;pytest_python_ms&quot;: 48.4,
+  &quot;playwright_node_ms&quot;: 79.4,
   &quot;request_payload&quot;: {
     &quot;firstname&quot;: &quot;Alex&quot;,
     &quot;lastname&quot;: &quot;QA-Tester&quot;,
@@ -359,7 +380,7 @@
   },
   &quot;sanitized_response_sample&quot;: {
     &quot;post_response&quot;: {
-      &quot;bookingid&quot;: 2591,
+      &quot;bookingid&quot;: 1622,
       &quot;booking&quot;: {
         &quot;firstname&quot;: &quot;Alex&quot;,
         &quot;lastname&quot;: &quot;QA-Tester&quot;,
@@ -397,7 +418,7 @@
             <span class="test-title">Reject Unauthorized Booking Deletion (Negative)</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">Py 21ms &middot; PW 754ms</span>
+            <span class="dur-pill num">Py 23ms &middot; PW 53ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -407,21 +428,21 @@
             <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">Restful-Booker &middot; 2 Frameworks</div></div>
             <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://restful-booker.herokuapp.com/booking/1</div></div>
             <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">403 Forbidden -&gt; Pytest: 403 Forbidden | Playwright: 403 Forbidden</div></div>
-            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">20.9 ms / 754.2 ms</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">23.3 ms / 53.3 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Calls RestfulBookerClient.delete_booking(1, token=None) without an authentication header and verifies the API blocks the destructive request with HTTP 403 Forbidden.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Confirms access-control enforcement on destructive endpoints so unauthenticated callers cannot delete existing customer bookings.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (4)</div>
-          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 403 Forbidden</span></li><li><span class="chk">&#10004;</span><span>Response body explicitly indicates &#x27;Forbidden&#x27;</span></li><li><span class="chk">&#10004;</span><span>Destructive request does not return a 2xx success status</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (20.9 ms) &amp; Playwright (754.2 ms) both PASSED</span></li></ul>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 403 Forbidden</span></li><li><span class="chk">&#10004;</span><span>Response body explicitly indicates &#x27;Forbidden&#x27;</span></li><li><span class="chk">&#10004;</span><span>Destructive request does not return a 2xx success status</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (23.3 ms) &amp; Playwright (53.3 ms) both PASSED</span></li></ul>
           <div class="code-grid">
             <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/restful_booker_client.py
 // Node.js: clients/restfulBookerClient.js
 // Verified Method: DELETE https://restful-booker.herokuapp.com/booking/1</pre></div>
             <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
-  &quot;pytest_python_ms&quot;: 20.9,
-  &quot;playwright_node_ms&quot;: 754.2,
+  &quot;pytest_python_ms&quot;: 23.3,
+  &quot;playwright_node_ms&quot;: 53.3,
   &quot;request_payload&quot;: null,
   &quot;sanitized_response_sample&quot;: {
     &quot;status_code&quot;: 403,
@@ -441,7 +462,7 @@
             <span class="test-title">Authenticated Full CRUD Lifecycle (Auth -&gt; POST -&gt; PUT -&gt; DELETE -&gt; 404)</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">Py 123ms &middot; PW 159ms</span>
+            <span class="dur-pill num">Py 119ms &middot; PW 128ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -451,21 +472,21 @@
             <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">Restful-Booker &middot; 2 Frameworks</div></div>
             <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://restful-booker.herokuapp.com/auth -&gt; /booking -&gt; PUT/DELETE/GET /booking/:id</div></div>
             <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">Auth 200 | POST 200 | PUT 200 | DEL 201 | GET 404 -&gt; Pytest: Auth 200 | POST 200 | PUT 200 | DEL 201 | GET N/A | Playwright: Auth 200 | POST 200 | PUT 200 | DEL 201 | GET 404</div></div>
-            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">122.8 ms / 158.8 ms</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">118.9 ms / 127.8 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Executes the complete authenticated REST lifecycle through RestfulBookerClient: authenticate() -&gt; create_booking() -&gt; update_booking() -&gt; delete_booking() -&gt; get_booking() 404.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Validates end-to-end stateful request chaining, token-based authorization, update integrity, and permanent deletion cleanup across a clean API Client Layer.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (7)</div>
-          <ul class="assertions"><li><span class="chk">&#10004;</span><span>POST /auth returns HTTP 200 with non-empty token</span></li><li><span class="chk">&#10004;</span><span>POST /booking returns HTTP 200 with positive bookingid</span></li><li><span class="chk">&#10004;</span><span>Authenticated PUT /booking/2592 returns HTTP 200</span></li><li><span class="chk">&#10004;</span><span>PUT response reflects all updated booking fields</span></li><li><span class="chk">&#10004;</span><span>Authenticated DELETE /booking/2592 returns HTTP 201</span></li><li><span class="chk">&#10004;</span><span>Subsequent GET /booking/2592 confirms HTTP 404 Not Found</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (122.8 ms) &amp; Playwright (158.8 ms) both PASSED</span></li></ul>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>POST /auth returns HTTP 200 with non-empty token</span></li><li><span class="chk">&#10004;</span><span>POST /booking returns HTTP 200 with positive bookingid</span></li><li><span class="chk">&#10004;</span><span>Authenticated PUT /booking/1624 returns HTTP 200</span></li><li><span class="chk">&#10004;</span><span>PUT response reflects all updated booking fields</span></li><li><span class="chk">&#10004;</span><span>Authenticated DELETE /booking/1624 returns HTTP 201</span></li><li><span class="chk">&#10004;</span><span>Subsequent GET /booking/1624 confirms HTTP 404 Not Found</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (118.9 ms) &amp; Playwright (127.8 ms) both PASSED</span></li></ul>
           <div class="code-grid">
             <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/restful_booker_client.py
 // Node.js: clients/restfulBookerClient.js
 // Verified Method: PUT https://restful-booker.herokuapp.com/auth -&gt; /booking -&gt; PUT/DELETE/GET /booking/:id</pre></div>
             <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
-  &quot;pytest_python_ms&quot;: 122.8,
-  &quot;playwright_node_ms&quot;: 158.8,
+  &quot;pytest_python_ms&quot;: 118.9,
+  &quot;playwright_node_ms&quot;: 127.8,
   &quot;request_payload&quot;: {
     &quot;step_1_auth&quot;: &quot;RestfulBookerClient.authenticate() (public sandbox credentials)&quot;,
     &quot;step_2_create&quot;: {
@@ -495,7 +516,7 @@
     &quot;client_layer&quot;: &quot;RestfulBookerClient&quot;,
     &quot;auth_token_received&quot;: &quot;***REDACTED***&quot;,
     &quot;auth_token_masked&quot;: &quot;***REDACTED***&quot;,
-    &quot;created_booking_id&quot;: 2592,
+    &quot;created_booking_id&quot;: 1624,
     &quot;put_updated_booking&quot;: {
       &quot;firstname&quot;: &quot;Jordan&quot;,
       &quot;lastname&quot;: &quot;Lifecycle-Updated&quot;,
@@ -513,10 +534,252 @@
 }</pre></div>
           </div>
         </div>
+      </article>
+      <article class="card test-card passed" data-status="passed" data-cat="positive">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S01-TC05</span>
+            <span class="method-pill ">GET</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">Service Health Check &amp; Latency SLA (GET /ping)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 24ms &middot; PW 54ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">Restful-Booker &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://restful-booker.herokuapp.com/ping</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">201 Created (&lt; 3000 ms) -&gt; Pytest: 201 Created | Playwright: 201 Created</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">23.7 ms / 54.0 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Calls RestfulBookerClient.ping() to confirm the API liveness probe responds with HTTP 201 Created, exact body text &#x27;Created&#x27;, and stays under the 3000 ms response-time SLA.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Health endpoints serve as the first gate for CI pipelines, uptime monitors, and load balancers to detect service outages or severe latency degradation immediately.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (4)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 201 Created</span></li><li><span class="chk">&#10004;</span><span>Response body equals &#x27;Created&#x27;</span></li><li><span class="chk">&#10004;</span><span>Response latency (23.7 ms) is within 3000 ms SLA</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (23.7 ms) &amp; Playwright (54.0 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/restful_booker_client.py
+// Node.js: clients/restfulBookerClient.js
+// Verified Method: GET https://restful-booker.herokuapp.com/ping</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 23.7,
+  &quot;playwright_node_ms&quot;: 54.0,
+  &quot;request_payload&quot;: null,
+  &quot;sanitized_response_sample&quot;: {
+    &quot;status_code&quot;: 201,
+    &quot;body_text&quot;: &quot;Created&quot;,
+    &quot;measured_latency_ms&quot;: 23.7,
+    &quot;sla_threshold_ms&quot;: 3000.0
+  }
+}</pre></div>
+          </div>
+        </div>
+      </article>
+      <article class="card test-card passed" data-status="passed" data-cat="negative">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S01-TC06</span>
+            <span class="method-pill method-NEG">POST</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">Reject Invalid Auth Credentials (Negative POST /auth)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 23ms &middot; PW 53ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">Restful-Booker &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://restful-booker.herokuapp.com/auth</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">200 OK (Bad credentials, No Token) -&gt; Pytest: 200 OK | Playwright: 200 OK</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">23.2 ms / 52.9 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Submits invalid credentials to RestfulBookerClient.authenticate() and verifies the API refuses token issuance and explicitly returns {&#x27;reason&#x27;: &#x27;Bad credentials&#x27;}.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Prevents authentication bypasses and confirms failed login attempts never leak session tokens.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (4)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 200 OK (sandbox error contract)</span></li><li><span class="chk">&#10004;</span><span>Response does NOT issue a &#x27;token&#x27; key</span></li><li><span class="chk">&#10004;</span><span>Response reason equals &#x27;Bad credentials&#x27;</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (23.2 ms) &amp; Playwright (52.9 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/restful_booker_client.py
+// Node.js: clients/restfulBookerClient.js
+// Verified Method: POST https://restful-booker.herokuapp.com/auth</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 23.2,
+  &quot;playwright_node_ms&quot;: 52.9,
+  &quot;request_payload&quot;: {
+    &quot;username&quot;: &quot;invalid_qa_user&quot;,
+    &quot;password&quot;: &quot;***REDACTED***&quot;
+  },
+  &quot;sanitized_response_sample&quot;: {
+    &quot;reason&quot;: &quot;Bad credentials&quot;
+  }
+}</pre></div>
+          </div>
+        </div>
+      </article>
+      <article class="card test-card passed" data-status="passed" data-cat="positive">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S01-TC07</span>
+            <span class="method-pill method-PATCH">PATCH</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">Query Filtering &amp; Authenticated Partial Update (GET ?filter -&gt; PATCH)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 120ms &middot; PW 155ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">Restful-Booker &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://restful-booker.herokuapp.com/booking?firstname&amp;lastname -&gt; PATCH /booking/:id</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">POST 200 | Filter 200 | PATCH 200 | DEL 201 -&gt; Pytest: POST 200 | Filter 200 | PATCH 200 | DEL 201 | Playwright: POST 200 | Filter 200 | PATCH 200 | DEL 201</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">119.6 ms / 154.9 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Creates a fresh booking, locates it using GET /booking?firstname&amp;lastname query filtering, applies a cookie-authenticated PATCH updating only firstname and totalprice while verifying untouched fields remain intact, then cleans up via DELETE.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Validates search/filter query indexing and ensures partial PATCH updates modify only targeted attributes without overwriting unrelated booking data.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (8)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>POST /booking created record with positive bookingid</span></li><li><span class="chk">&#10004;</span><span>GET /booking?firstname&amp;lastname returns HTTP 200</span></li><li><span class="chk">&#10004;</span><span>Query filter locates created bookingid (1626)</span></li><li><span class="chk">&#10004;</span><span>Authenticated PATCH /booking/:id returns HTTP 200</span></li><li><span class="chk">&#10004;</span><span>PATCH updated &#x27;firstname&#x27; and &#x27;totalprice&#x27; accurately</span></li><li><span class="chk">&#10004;</span><span>Untouched fields (lastname, depositpaid, bookingdates, additionalneeds) remained intact</span></li><li><span class="chk">&#10004;</span><span>Cleanup DELETE /booking/:id succeeded (HTTP 201)</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (119.6 ms) &amp; Playwright (154.9 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/restful_booker_client.py
+// Node.js: clients/restfulBookerClient.js
+// Verified Method: PATCH https://restful-booker.herokuapp.com/booking?firstname&amp;lastname -&gt; PATCH /booking/:id</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 119.6,
+  &quot;playwright_node_ms&quot;: 154.9,
+  &quot;request_payload&quot;: {
+    &quot;create_payload&quot;: {
+      &quot;firstname&quot;: &quot;FilterPyQA&quot;,
+      &quot;lastname&quot;: &quot;PatchSuite&quot;,
+      &quot;totalprice&quot;: 180,
+      &quot;depositpaid&quot;: true,
+      &quot;bookingdates&quot;: {
+        &quot;checkin&quot;: &quot;2026-12-21&quot;,
+        &quot;checkout&quot;: &quot;2026-12-24&quot;
+      },
+      &quot;additionalneeds&quot;: &quot;WiFi&quot;
+    },
+    &quot;patch_payload&quot;: {
+      &quot;firstname&quot;: &quot;PatchedPyQA&quot;,
+      &quot;totalprice&quot;: 225
+    }
+  },
+  &quot;sanitized_response_sample&quot;: {
+    &quot;created_booking_id&quot;: 1626,
+    &quot;filtered_matching_ids&quot;: [
+      1626
+    ],
+    &quot;patched_booking&quot;: {
+      &quot;firstname&quot;: &quot;PatchedPyQA&quot;,
+      &quot;lastname&quot;: &quot;PatchSuite&quot;,
+      &quot;totalprice&quot;: 225,
+      &quot;depositpaid&quot;: true,
+      &quot;bookingdates&quot;: {
+        &quot;checkin&quot;: &quot;2026-12-21&quot;,
+        &quot;checkout&quot;: &quot;2026-12-24&quot;
+      },
+      &quot;additionalneeds&quot;: &quot;WiFi&quot;
+    },
+    &quot;cleanup_delete_status&quot;: 201
+  }
+}</pre></div>
+          </div>
+        </div>
+      </article>
+      <article class="card test-card passed" data-status="passed" data-cat="negative">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S01-TC08</span>
+            <span class="method-pill method-NEG">GET</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">Data-Driven Invalid Booking ID Boundary Matrix (Negative 404)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 92ms &middot; PW 113ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">Restful-Booker &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://restful-booker.herokuapp.com/booking/{0, -1, abc, 9999999}</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">404 Not Found (All 4 Cases) -&gt; Pytest: Statuses: [404, 404, 404, 404] | Playwright: Statuses: [404, 404, 404, 404]</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">91.7 ms / 113.2 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Executes a data-driven matrix of zero, negative, non-numeric, and out-of-range booking IDs ([0, -1, &#x27;abc&#x27;, 9999999]) to verify consistent HTTP 404 Not Found handling without 5xx crashes.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Ensures path-parameter parsing safely handles malformed and boundary IDs instead of leaking stack traces or returning 500 Internal Server Error.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (6)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>GET /booking/0 returns HTTP 404 Not Found (21.1 ms)</span></li><li><span class="chk">&#10004;</span><span>GET /booking/-1 returns HTTP 404 Not Found (24.7 ms)</span></li><li><span class="chk">&#10004;</span><span>GET /booking/abc returns HTTP 404 Not Found (21.3 ms)</span></li><li><span class="chk">&#10004;</span><span>GET /booking/9999999 returns HTTP 404 Not Found (24.3 ms)</span></li><li><span class="chk">&#10004;</span><span>Every boundary request completed within 3000 ms SLA</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (91.7 ms) &amp; Playwright (113.2 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/restful_booker_client.py
+// Node.js: clients/restfulBookerClient.js
+// Verified Method: GET https://restful-booker.herokuapp.com/booking/{0, -1, abc, 9999999}</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 91.7,
+  &quot;playwright_node_ms&quot;: 113.2,
+  &quot;request_payload&quot;: {
+    &quot;boundary_id_matrix&quot;: [
+      0,
+      -1,
+      &quot;abc&quot;,
+      9999999
+    ],
+    &quot;per_request_sla_ms&quot;: 3000.0
+  },
+  &quot;sanitized_response_sample&quot;: {
+    &quot;boundary_matrix_results&quot;: [
+      {
+        &quot;booking_id&quot;: 0,
+        &quot;status_code&quot;: 404,
+        &quot;body_text&quot;: &quot;Not Found&quot;,
+        &quot;latency_ms&quot;: 21.1,
+        &quot;within_sla&quot;: true
+      },
+      {
+        &quot;booking_id&quot;: -1,
+        &quot;status_code&quot;: 404,
+        &quot;body_text&quot;: &quot;Not Found&quot;,
+        &quot;latency_ms&quot;: 24.7,
+        &quot;within_sla&quot;: true
+      },
+      {
+        &quot;booking_id&quot;: &quot;abc&quot;,
+        &quot;status_code&quot;: 404,
+        &quot;body_text&quot;: &quot;Not Found&quot;,
+        &quot;latency_ms&quot;: 21.3,
+        &quot;within_sla&quot;: true
+      },
+      {
+        &quot;booking_id&quot;: 9999999,
+        &quot;status_code&quot;: 404,
+        &quot;body_text&quot;: &quot;Not Found&quot;,
+        &quot;latency_ms&quot;: 24.3,
+        &quot;within_sla&quot;: true
+      }
+    ]
+  }
+}</pre></div>
+          </div>
+        </div>
       </article></section>
 
     <footer class="card footer">
-      <span><strong>API Automation Suite</strong> &bull; Suite 01 (S01-TC01&ndash;S01-TC04) &bull; Pytest (Python) + Playwright (Node.js)</span>
+      <span><strong>API Automation Suite</strong> &bull; Suite 01 (S01-TC01&ndash;S01-TC08) &bull; Pytest (Python) + Playwright (Node.js)</span>
       <span class="num">Executive Dark Standard &bull; Zero Duplication &bull; Print / PDF Ready</span>
     </footer>
   </div>
@@ -534,11 +797,11 @@
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
       legend: { textStyle: { color: '#cbd5e1', fontSize: 11 }, top: 0 },
       grid: { left: 26, right: 26, top: 48, bottom: 24, containLabel: true },
-      xAxis: { type: 'category', data: ["S01-TC01\nGet Booking IDs", "S01-TC02\nCreate & Verify Bo", "S01-TC03\nUnauthorized Delet", "S01-TC04\nAuth Full CRUD Cha"], axisLabel: { color: '#cbd5e1', fontSize: 10, interval: 0 }, axisLine: { lineStyle: { color: '#334155' } } },
+      xAxis: { type: 'category', data: ["S01-TC01\nGet Booking IDs", "S01-TC02\nCreate & Verify ", "S01-TC03\nUnauthorized Del", "S01-TC04\nAuth Full CRUD C", "S01-TC05\nHealth Check & S", "S01-TC06\nInvalid Auth Neg", "S01-TC07\nQuery Filter & P", "S01-TC08\nBoundary IDs 404"], axisLabel: { color: '#cbd5e1', fontSize: 10, interval: 0 }, axisLine: { lineStyle: { color: '#334155' } } },
       yAxis: { type: 'value', name: 'ms', nameGap: 14, nameTextStyle: { color: '#94a3b8' }, axisLabel: { color: '#94a3b8', fontSize: 11 }, splitLine: { lineStyle: { color: 'rgba(51,65,85,.55)' } } },
       series: [
-        { name: 'Pytest (Python)', type: 'bar', data: [1783.2, 48.7, 20.9, 122.8], itemStyle: { color: '#38bdf8', borderRadius: [4, 4, 0, 0] } },
-        { name: 'Playwright (Node.js)', type: 'bar', data: [856.3, 94.0, 754.2, 158.8], itemStyle: { color: '#2dd4bf', borderRadius: [4, 4, 0, 0] } }
+        { name: 'Pytest (Python)', type: 'bar', data: [782.3, 48.4, 23.3, 118.9, 23.7, 23.2, 119.6, 91.7], itemStyle: { color: '#38bdf8', borderRadius: [4, 4, 0, 0] } },
+        { name: 'Playwright (Node.js)', type: 'bar', data: [131.1, 79.4, 53.3, 127.8, 54.0, 52.9, 154.9, 113.2], itemStyle: { color: '#2dd4bf', borderRadius: [4, 4, 0, 0] } }
       ]
     });
     window.addEventListener('resize', () => chart.resize());

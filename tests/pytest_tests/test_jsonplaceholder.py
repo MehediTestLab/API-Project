@@ -5,8 +5,11 @@ Target API: https://jsonplaceholder.typicode.com/
 
 from __future__ import annotations
 
+import re
 import time
 from clients.jsonplaceholder_client import JsonPlaceholderClient
+
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def _record_assertion(entry: dict, label: str, condition: bool) -> None:
@@ -200,3 +203,118 @@ def test_tc08_patch_post_and_validate_contract(posts_client: JsonPlaceholderClie
     _record_assertion(report_entry, "Updated 'title' equals submitted PATCH value", data.get("title") == patch_payload["title"])
     _record_assertion(report_entry, "Untouched 'id' (1) and 'userId' (1) remain integers", isinstance(data.get("id"), int) and data["id"] == 1 and isinstance(data.get("userId"), int) and data["userId"] == 1)
     _record_assertion(report_entry, "Untouched 'body' remains a preserved non-empty string", isinstance(data.get("body"), str) and len(data["body"].strip()) > 0)
+
+
+def test_tc13_nested_comments_and_query_filter_parity(posts_client: JsonPlaceholderClient, report_entry: dict) -> None:
+    """TC-13: Validate nested route /posts/1/comments equals /comments?postId=1 with strict schema & email format."""
+    sla_ms = 3000.0
+    endpoint = f"{posts_client.base_url}/posts/1/comments & /comments?postId=1"
+
+    report_entry.update(
+        {
+            "test_id": "TC-13",
+            "name": "Nested Comments & Query Filter Parity + Email Schema",
+            "short_name": "Nested Comments Parity",
+            "api_name": "JSONPlaceholder",
+            "base_url": posts_client.base_url,
+            "method": "GET",
+            "endpoint": endpoint,
+            "expected_status": "200 OK (Identical 5 Records)",
+            "description": (
+                "Fetches comments for Post #1 via both the nested route (/posts/1/comments) and query filter "
+                "(/comments?postId=1), verifying identical datasets, exact 5-key schema, relational postId=1 "
+                "integrity, valid email formats, and response-time SLA."
+            ),
+            "why_important": (
+                "Confirms relational consistency across equivalent API access patterns so frontend clients "
+                "receive identical records regardless of whether they use nested or query-filtered routes."
+            ),
+        }
+    )
+
+    start = time.perf_counter()
+    nested_resp = posts_client.get_post_comments(1)
+    query_resp = posts_client.get_comments_by_post_id(1)
+    elapsed_ms = round((time.perf_counter() - start) * 1000, 1)
+
+    nested_data = nested_resp.json()
+    query_data = query_resp.json()
+    expected_keys = {"postId", "id", "name", "email", "body"}
+
+    report_entry["duration_ms"] = elapsed_ms
+    report_entry["actual_status"] = f"Nested: {nested_resp.status_code} | Query: {query_resp.status_code}"
+    report_entry["response_preview"] = {
+        "nested_count": len(nested_data) if isinstance(nested_data, list) else 0,
+        "query_count": len(query_data) if isinstance(query_data, list) else 0,
+        "exact_route_parity": nested_data == query_data,
+        "sample_first_comment": nested_data[0] if isinstance(nested_data, list) and nested_data else None,
+    }
+
+    _record_assertion(report_entry, "Both nested and query routes return HTTP 200 OK", nested_resp.status_code == 200 and query_resp.status_code == 200)
+    _record_assertion(report_entry, "Nested /posts/1/comments and /comments?postId=1 return identical datasets", nested_data == query_data and len(nested_data) == 5)
+    _record_assertion(report_entry, "Every comment matches exact 5-key schema (postId, id, name, email, body)", all(set(c.keys()) == expected_keys for c in nested_data))
+    _record_assertion(report_entry, "Every comment belongs to postId == 1 (relational integrity)", all(c.get("postId") == 1 for c in nested_data))
+    _record_assertion(report_entry, "Every comment contains a structurally valid email address", all(isinstance(c.get("email"), str) and bool(EMAIL_PATTERN.match(c["email"])) for c in nested_data))
+    _record_assertion(report_entry, f"Combined latency ({elapsed_ms} ms) is within {int(sla_ms)} ms SLA", elapsed_ms < sla_ms)
+
+
+def test_tc14_boundary_invalid_post_ids(posts_client: JsonPlaceholderClient, report_entry: dict) -> None:
+    """TC-14 (Negative / Data-Driven): Boundary invalid post IDs all return 404 Not Found with empty {}."""
+    boundary_ids: list[int | str] = [0, -1, "abc", 9999999]
+    sla_ms = 3000.0
+    endpoint = f"{posts_client.base_url}/posts/{{0, -1, abc, 9999999}}"
+
+    report_entry.update(
+        {
+            "test_id": "TC-14",
+            "name": "Data-Driven Invalid Post ID Boundary Matrix (Negative 404)",
+            "short_name": "Boundary Post IDs 404",
+            "api_name": "JSONPlaceholder",
+            "base_url": posts_client.base_url,
+            "method": "GET",
+            "endpoint": endpoint,
+            "expected_status": "404 Not Found & {} (All 4 Cases)",
+            "description": (
+                "Executes a data-driven matrix of zero, negative, non-numeric, and out-of-range post IDs "
+                "([0, -1, 'abc', 9999999]) to verify consistent HTTP 404 Not Found responses with empty JSON objects."
+            ),
+            "why_important": (
+                "Confirms invalid path parameters are handled gracefully across all edge-case inputs without "
+                "returning partial payloads or 500 server errors."
+            ),
+            "request_payload": {"boundary_id_matrix": boundary_ids, "per_request_sla_ms": sla_ms},
+        }
+    )
+
+    matrix_results = []
+    total_start = time.perf_counter()
+    for pid in boundary_ids:
+        req_start = time.perf_counter()
+        resp = posts_client.get_post(pid)
+        req_ms = round((time.perf_counter() - req_start) * 1000, 1)
+        matrix_results.append(
+            {
+                "post_id": pid,
+                "status_code": resp.status_code,
+                "body": resp.json(),
+                "latency_ms": req_ms,
+                "within_sla": req_ms < sla_ms,
+            }
+        )
+    total_ms = round((time.perf_counter() - total_start) * 1000, 1)
+
+    report_entry["duration_ms"] = total_ms
+    report_entry["actual_status"] = f"Statuses: {[r['status_code'] for r in matrix_results]}"
+    report_entry["response_preview"] = {"boundary_matrix_results": matrix_results}
+
+    for row in matrix_results:
+        _record_assertion(
+            report_entry,
+            f"GET /posts/{row['post_id']} returns HTTP 404 with empty {{}} ({row['latency_ms']} ms)",
+            row["status_code"] == 404 and row["body"] == {},
+        )
+    _record_assertion(
+        report_entry,
+        f"Every boundary request completed within {int(sla_ms)} ms SLA",
+        all(r["within_sla"] for r in matrix_results),
+    )

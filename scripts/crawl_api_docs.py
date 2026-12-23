@@ -34,6 +34,18 @@ TARGETS = [
         "wait_for": None,
         "delay": 1.0,
     },
+    {
+        "name": "dummyjson_auth",
+        "url": "https://dummyjson.com/docs/auth",
+        "wait_for": None,
+        "delay": 2.0,
+    },
+    {
+        "name": "dummyjson_products",
+        "url": "https://dummyjson.com/docs/products",
+        "wait_for": None,
+        "delay": 2.0,
+    },
 ]
 
 

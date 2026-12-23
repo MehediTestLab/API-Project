@@ -12,10 +12,16 @@ class RestfulBookerClient {
     this.baseUrl = baseUrl.replace(/\/$/, '');
   }
 
-  async getBookingIds() {
-    return this.request.get(`${this.baseUrl}/booking`, {
-      headers: { Accept: 'application/json' },
-    });
+  async ping() {
+    return this.request.get(`${this.baseUrl}/ping`);
+  }
+
+  async getBookingIds(params = null) {
+    const options = { headers: { Accept: 'application/json' } };
+    if (params) {
+      options.params = params;
+    }
+    return this.request.get(`${this.baseUrl}/booking`, options);
   }
 
   async getBooking(bookingId) {
@@ -40,6 +46,17 @@ class RestfulBookerClient {
 
   async updateBooking(bookingId, payload, token) {
     return this.request.put(`${this.baseUrl}/booking/${bookingId}`, {
+      data: payload,
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Cookie: `token=${token}`,
+      },
+    });
+  }
+
+  async partialUpdateBooking(bookingId, payload, token) {
+    return this.request.patch(`${this.baseUrl}/booking/${bookingId}`, {
       data: payload,
       headers: {
         'Content-Type': 'application/json',

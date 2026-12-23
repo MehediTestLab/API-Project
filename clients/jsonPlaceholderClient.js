@@ -16,6 +16,16 @@ class JsonPlaceholderClient {
     return this.request.get(`${this.baseUrl}/posts/${postId}`);
   }
 
+  async getPostComments(postId) {
+    return this.request.get(`${this.baseUrl}/posts/${postId}/comments`);
+  }
+
+  async getCommentsByPostId(postId) {
+    return this.request.get(`${this.baseUrl}/comments`, {
+      params: { postId },
+    });
+  }
+
   async createPost(payload) {
     return this.request.post(`${this.baseUrl}/posts`, {
       data: payload,

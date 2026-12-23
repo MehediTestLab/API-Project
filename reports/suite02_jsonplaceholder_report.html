@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e1b4b'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5M18 8l-4 16' fill='none' stroke='%2338bdf8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <title>Suite 02: JSONPlaceholder REST Contract &amp; Schema API (S02-TC01 to S02-TC04)</title>
+  <title>Suite 02: JSONPlaceholder REST Contract, Relational &amp; Boundary API (S02-TC01 to S02-TC06)</title>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
   <style>
     :root {
@@ -96,6 +96,7 @@
     .bar-track { background:var(--surface-deep); border-radius:999px; height:13px; overflow:hidden; border:1px solid var(--border); }
     .bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#38bdf8,#818cf8); }
     .bar-fill.teal { background:linear-gradient(90deg,#2dd4bf,#10b981); }
+    .bar-fill.violet { background:linear-gradient(90deg,#a78bfa,#818cf8); }
     .bar-val { text-align:right; color:var(--text-secondary); font-weight:700; font-size:.8rem; }
     .chart-box { height:300px; width:100%; }
     .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
@@ -169,12 +170,12 @@
     <header class="card header-card">
       <div class="header-banner">
         <div>
-          <div class="header-pill"><span>SUITE 02</span><span>&middot;</span><span>&#10004; 4/4 Unique API Checks Passing</span><span>&middot;</span><span>Pytest + Playwright Parity</span></div>
-          <h1>Suite 02: JSONPlaceholder REST Contract &amp; Schema API</h1>
+          <div class="header-pill"><span>SUITE 02</span><span>&middot;</span><span>&#10004; 6/6 Unique API Checks Passing</span><span>&middot;</span><span>Pytest + Playwright Parity</span></div>
+          <h1>Suite 02: JSONPlaceholder REST Contract, Relational &amp; Boundary API</h1>
           <div class="header-sub">
             <span>Base URL: <strong>https://jsonplaceholder.typicode.com</strong></span>
             <span>Architecture: <strong>Service Object Model (Python + Node.js)</strong></span>
-            <span>Unique TCs: <strong class="num">S02-TC01 &rarr; S02-TC04</strong></span>
+            <span>Unique TCs: <strong class="num">S02-TC01 &rarr; S02-TC06</strong></span>
           </div>
         </div>
         <div class="header-actions no-print">
@@ -184,20 +185,20 @@
       </div>
       <div class="meta-strip">
         <div class="meta-strip-left">
-          <span><span class="status-dot"></span><strong>Suite Status:</strong> 4 of 4 Passed</span>
+          <span><span class="status-dot"></span><strong>Suite Status:</strong> 6 of 6 Passed</span>
           <span><strong>Cross-Framework Parity:</strong> Pytest (Python) &amp; Playwright (Node.js)</span>
           <span><strong>Privacy Hygiene:</strong> 0 Secrets / Tokens Redacted</span>
         </div>
-        <span class="num">Generated: 2026-12-22 21:27:05 UTC</span>
+        <span class="num">Generated: 2026-12-23 21:34:11 UTC</span>
       </div>
     </header>
 
     <section class="kpi-grid">
-      <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">Suite 02 Cases</span><span class="kpi-icon">&#9776;</span></div><div class="kpi-value num">4</div><div class="kpi-foot"><span class="mini-pill">S02-TC01..04</span><span class="kpi-hint">Zero duplication</span></div></div>
-      <div class="card kpi-card emerald"><div class="kpi-top"><span class="kpi-label">Pass Rate</span><span class="kpi-icon">&#10004;</span></div><div class="kpi-value num">100%</div><div class="kpi-foot"><span class="mini-pill">4/4 Passed</span><span class="kpi-hint">2 frameworks</span></div></div>
-      <div class="card kpi-card indigo"><div class="kpi-top"><span class="kpi-label">Pytest Avg</span><span class="kpi-icon">&#9889;</span></div><div class="kpi-value num">530 ms</div><div class="kpi-foot"><span class="mini-pill">Python Requests</span><span class="kpi-hint">4 checks</span></div></div>
-      <div class="card kpi-card teal"><div class="kpi-top"><span class="kpi-label">Playwright Avg</span><span class="kpi-icon">&#9201;</span></div><div class="kpi-value num">343 ms</div><div class="kpi-foot"><span class="mini-pill">Node.js API</span><span class="kpi-hint">4 checks</span></div></div>
-      <div class="card kpi-card amber"><div class="kpi-top"><span class="kpi-label">Negative Cases</span><span class="kpi-icon">&#128737;</span></div><div class="kpi-value num">1</div><div class="kpi-foot"><span class="mini-pill">3 Pos &middot; 1 Neg</span><span class="kpi-hint">Error contracts</span></div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">Suite 02 Cases</span><span class="kpi-icon">&#9776;</span></div><div class="kpi-value num">6</div><div class="kpi-foot"><span class="mini-pill">S02-TC01..06</span><span class="kpi-hint">Zero duplication</span></div></div>
+      <div class="card kpi-card emerald"><div class="kpi-top"><span class="kpi-label">Pass Rate</span><span class="kpi-icon">&#10004;</span></div><div class="kpi-value num">100%</div><div class="kpi-foot"><span class="mini-pill">6/6 Passed</span><span class="kpi-hint">2 frameworks</span></div></div>
+      <div class="card kpi-card indigo"><div class="kpi-top"><span class="kpi-label">Pytest Avg</span><span class="kpi-icon">&#9889;</span></div><div class="kpi-value num">171 ms</div><div class="kpi-foot"><span class="mini-pill">Python Requests</span><span class="kpi-hint">6 checks</span></div></div>
+      <div class="card kpi-card teal"><div class="kpi-top"><span class="kpi-label">Playwright Avg</span><span class="kpi-icon">&#9201;</span></div><div class="kpi-value num">172 ms</div><div class="kpi-foot"><span class="mini-pill">Node.js API</span><span class="kpi-hint">6 checks</span></div></div>
+      <div class="card kpi-card amber"><div class="kpi-top"><span class="kpi-label">Negative Cases</span><span class="kpi-icon">&#128737;</span></div><div class="kpi-value num">2</div><div class="kpi-foot"><span class="mini-pill">4 Pos &middot; 2 Neg</span><span class="kpi-hint">Error contracts</span></div></div>
     </section>
 
     <section class="charts-grid">
@@ -208,32 +209,42 @@
             <circle cx="98" cy="98" r="72" fill="none" stroke="rgba(244,63,94,.22)" stroke-width="22" />
             <circle cx="98" cy="98" r="72" fill="none" stroke="#10b981" stroke-width="22" stroke-dasharray="452.39 452.39" transform="rotate(-90 98 98)" />
             <text x="98" y="94" text-anchor="middle" fill="#f1f5f9" font-size="28" font-weight="800">100%</text>
-            <text x="98" y="116" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">4/4 PASSED</text>
+            <text x="98" y="116" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">6/6 PASSED</text>
           </svg>
-          <div class="legend"><span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed (4)</span><span class="legend-item"><span class="dot" style="background:#f43f5e;"></span>Failed (0)</span></div>
+          <div class="legend"><span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed (6)</span><span class="legend-item"><span class="dot" style="background:#f43f5e;"></span>Failed (0)</span></div>
         </div>
       </div>
       <div class="card panel">
-        <div class="panel-head"><div><h2>Average Response Latency (S02-TC01 &rarr; S02-TC04)</h2><div class="panel-sub">Cross-framework mean execution time per unique API scenario</div></div><span class="tag-pill">2-Engine Parity</span></div>
+        <div class="panel-head"><div><h2>Average Response Latency (S02-TC01 &rarr; S02-TC06)</h2><div class="panel-sub">Cross-framework mean execution time per unique API scenario</div></div><span class="tag-pill">2-Engine Parity</span></div>
         <div class="bar-list">          <div class="bar-row">
             <div class="bar-label" title="S02-TC01: Retrieve Single Post &amp; Validate Schema"><span class="bar-tc">S02-TC01</span><span>Get Post #1</span></div>
-            <div class="bar-track"><div class="bar-fill teal" style="width:58.5%;"></div></div>
-            <div class="bar-val num">1129.8 ms</div>
+            <div class="bar-track"><div class="bar-fill teal" style="width:59.5%;"></div></div>
+            <div class="bar-val num">401.6 ms</div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="S02-TC02: Create New Post &amp; Validate 201 Response"><span class="bar-tc">S02-TC02</span><span>Create New Post</span></div>
-            <div class="bar-track"><div class="bar-fill teal" style="width:22.8%;"></div></div>
-            <div class="bar-val num">440.8 ms</div>
+            <div class="bar-track"><div class="bar-fill teal" style="width:11.0%;"></div></div>
+            <div class="bar-val num">74.4 ms</div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="S02-TC03: Handle Non-Existent Post ID (Negative)"><span class="bar-tc">S02-TC03</span><span>Non-Existent Post 404</span></div>
-            <div class="bar-track"><div class="bar-fill teal" style="width:8.0%;"></div></div>
-            <div class="bar-val num">92.7 ms</div>
+            <div class="bar-track"><div class="bar-fill teal" style="width:13.3%;"></div></div>
+            <div class="bar-val num">90.0 ms</div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="S02-TC04: Partial Update &amp; Strict Schema Contract (PATCH /posts/1)"><span class="bar-tc">S02-TC04</span><span>PATCH &amp; Schema Contract</span></div>
-            <div class="bar-track"><div class="bar-fill teal" style="width:8.0%;"></div></div>
-            <div class="bar-val num">83.3 ms</div>
+            <div class="bar-track"><div class="bar-fill teal" style="width:11.3%;"></div></div>
+            <div class="bar-val num">76.1 ms</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label" title="S02-TC05: Nested Comments &amp; Query Filter Parity + Email Schema"><span class="bar-tc">S02-TC05</span><span>Nested Comments Parity</span></div>
+            <div class="bar-track"><div class="bar-fill teal" style="width:15.2%;"></div></div>
+            <div class="bar-val num">102.5 ms</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label" title="S02-TC06: Data-Driven Invalid Post ID Boundary Matrix (Negative 404)"><span class="bar-tc">S02-TC06</span><span>Boundary Post IDs 404</span></div>
+            <div class="bar-track"><div class="bar-fill teal" style="width:42.4%;"></div></div>
+            <div class="bar-val num">286.1 ms</div>
           </div></div>
       </div>
     </section>
@@ -244,11 +255,11 @@
     </section>
 
     <section class="toolbar">
-      <h2>Suite 02 Detailed Verification (4 Unique API Test Cases)</h2>
+      <h2>Suite 02 Detailed Verification (6 Unique API Test Cases)</h2>
       <div class="filter-group no-print">
-        <button class="filter-btn active" onclick="filterCards('all', this)">All (4)</button>
-        <button class="filter-btn" onclick="filterCards('positive', this)">Positive (3)</button>
-        <button class="filter-btn" onclick="filterCards('negative', this)">Negative (1)</button>
+        <button class="filter-btn active" onclick="filterCards('all', this)">All (6)</button>
+        <button class="filter-btn" onclick="filterCards('positive', this)">Positive (4)</button>
+        <button class="filter-btn" onclick="filterCards('negative', this)">Negative (2)</button>
       </div>
     </section>
 
@@ -261,7 +272,7 @@
             <span class="test-title">Retrieve Single Post &amp; Validate Schema</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">Py 1930ms &middot; PW 330ms</span>
+            <span class="dur-pill num">Py 675ms &middot; PW 128ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -271,21 +282,21 @@
             <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">JSONPlaceholder &middot; 2 Frameworks</div></div>
             <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://jsonplaceholder.typicode.com/posts/1</div></div>
             <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">200 OK -&gt; Pytest: 200 OK | Playwright: 200 OK</div></div>
-            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">1929.7 ms / 329.8 ms</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">675.3 ms / 128.0 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Calls JsonPlaceholderClient.get_post(1) and validates HTTP 200 OK, JSON content type, exact id=1 and userId=1, and non-empty string values for title and body.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Ensures single-resource retrieval returns the exact requested record with a consistent JSON contract expected by client applications.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (6)</div>
-          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 200</span></li><li><span class="chk">&#10004;</span><span>Content-Type header includes application/json</span></li><li><span class="chk">&#10004;</span><span>Returned post &#x27;id&#x27; equals 1</span></li><li><span class="chk">&#10004;</span><span>Returned post &#x27;userId&#x27; equals 1</span></li><li><span class="chk">&#10004;</span><span>Post &#x27;title&#x27; and &#x27;body&#x27; are non-empty strings</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (1929.7 ms) &amp; Playwright (329.8 ms) both PASSED</span></li></ul>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 200</span></li><li><span class="chk">&#10004;</span><span>Content-Type header includes application/json</span></li><li><span class="chk">&#10004;</span><span>Returned post &#x27;id&#x27; equals 1</span></li><li><span class="chk">&#10004;</span><span>Returned post &#x27;userId&#x27; equals 1</span></li><li><span class="chk">&#10004;</span><span>Post &#x27;title&#x27; and &#x27;body&#x27; are non-empty strings</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (675.3 ms) &amp; Playwright (128.0 ms) both PASSED</span></li></ul>
           <div class="code-grid">
             <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/jsonplaceholder_client.py
 // Node.js: clients/jsonPlaceholderClient.js
 // Verified Method: GET https://jsonplaceholder.typicode.com/posts/1</pre></div>
             <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
-  &quot;pytest_python_ms&quot;: 1929.7,
-  &quot;playwright_node_ms&quot;: 329.8,
+  &quot;pytest_python_ms&quot;: 675.3,
+  &quot;playwright_node_ms&quot;: 128.0,
   &quot;request_payload&quot;: null,
   &quot;sanitized_response_sample&quot;: {
     &quot;userId&quot;: 1,
@@ -306,7 +317,7 @@
             <span class="test-title">Create New Post &amp; Validate 201 Response</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">Py 54ms &middot; PW 828ms</span>
+            <span class="dur-pill num">Py 58ms &middot; PW 91ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -316,21 +327,21 @@
             <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">JSONPlaceholder &middot; 2 Frameworks</div></div>
             <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://jsonplaceholder.typicode.com/posts</div></div>
             <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">201 Created -&gt; Pytest: 201 Created | Playwright: 201 Created</div></div>
-            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">53.5 ms / 828.0 ms</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">57.6 ms / 91.2 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Sends a JSON payload via JsonPlaceholderClient.create_post() and validates HTTP 201 Created, echoed title/body/userId fields, and a newly assigned numeric id (101).</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Confirms the API correctly processes JSON POST payloads, returns the REST-compliant 201 Created status code, and echoes the created resource with an assigned identifier.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (6)</div>
-          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 201 Created</span></li><li><span class="chk">&#10004;</span><span>Echoed &#x27;title&#x27; matches submitted payload</span></li><li><span class="chk">&#10004;</span><span>Echoed &#x27;body&#x27; matches submitted payload</span></li><li><span class="chk">&#10004;</span><span>Echoed &#x27;userId&#x27; matches submitted payload</span></li><li><span class="chk">&#10004;</span><span>Response includes generated numeric &#x27;id&#x27; (&gt; 100)</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (53.5 ms) &amp; Playwright (828.0 ms) both PASSED</span></li></ul>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 201 Created</span></li><li><span class="chk">&#10004;</span><span>Echoed &#x27;title&#x27; matches submitted payload</span></li><li><span class="chk">&#10004;</span><span>Echoed &#x27;body&#x27; matches submitted payload</span></li><li><span class="chk">&#10004;</span><span>Echoed &#x27;userId&#x27; matches submitted payload</span></li><li><span class="chk">&#10004;</span><span>Response includes generated numeric &#x27;id&#x27; (&gt; 100)</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (57.6 ms) &amp; Playwright (91.2 ms) both PASSED</span></li></ul>
           <div class="code-grid">
             <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/jsonplaceholder_client.py
 // Node.js: clients/jsonPlaceholderClient.js
 // Verified Method: POST https://jsonplaceholder.typicode.com/posts</pre></div>
             <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
-  &quot;pytest_python_ms&quot;: 53.5,
-  &quot;playwright_node_ms&quot;: 828.0,
+  &quot;pytest_python_ms&quot;: 57.6,
+  &quot;playwright_node_ms&quot;: 91.2,
   &quot;request_payload&quot;: {
     &quot;title&quot;: &quot;API Automation Verification Post&quot;,
     &quot;body&quot;: &quot;Validating POST /posts contract using automated API tests.&quot;,
@@ -355,7 +366,7 @@
             <span class="test-title">Handle Non-Existent Post ID (Negative)</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">Py 89ms &middot; PW 96ms</span>
+            <span class="dur-pill num">Py 31ms &middot; PW 149ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -365,21 +376,21 @@
             <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">JSONPlaceholder &middot; 2 Frameworks</div></div>
             <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://jsonplaceholder.typicode.com/posts/99999</div></div>
             <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">404 Not Found -&gt; Pytest: 404 Not Found | Playwright: 404 Not Found</div></div>
-            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">89.4 ms / 96.0 ms</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">31.1 ms / 148.9 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Requests a non-existent resource via JsonPlaceholderClient.get_post(99999) and validates HTTP 404 Not Found, JSON content type, and an empty JSON object ({}) payload.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Verifies proper REST error handling for missing resources so clients receive a clean 404 signal instead of misleading 200 responses or unhandled 500 server errors.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (4)</div>
-          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 404 Not Found</span></li><li><span class="chk">&#10004;</span><span>Content-Type header includes application/json</span></li><li><span class="chk">&#10004;</span><span>Response body is an empty JSON object ({})</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (89.4 ms) &amp; Playwright (96.0 ms) both PASSED</span></li></ul>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 404 Not Found</span></li><li><span class="chk">&#10004;</span><span>Content-Type header includes application/json</span></li><li><span class="chk">&#10004;</span><span>Response body is an empty JSON object ({})</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (31.1 ms) &amp; Playwright (148.9 ms) both PASSED</span></li></ul>
           <div class="code-grid">
             <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/jsonplaceholder_client.py
 // Node.js: clients/jsonPlaceholderClient.js
 // Verified Method: GET https://jsonplaceholder.typicode.com/posts/99999</pre></div>
             <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
-  &quot;pytest_python_ms&quot;: 89.4,
-  &quot;playwright_node_ms&quot;: 96.0,
+  &quot;pytest_python_ms&quot;: 31.1,
+  &quot;playwright_node_ms&quot;: 148.9,
   &quot;request_payload&quot;: null,
   &quot;sanitized_response_sample&quot;: {}
 }</pre></div>
@@ -395,7 +406,7 @@
             <span class="test-title">Partial Update &amp; Strict Schema Contract (PATCH /posts/1)</span>
           </div>
           <div class="test-right">
-            <span class="dur-pill num">Py 50ms &middot; PW 117ms</span>
+            <span class="dur-pill num">Py 49ms &middot; PW 104ms</span>
             <span class="status-pill passed">PASSED</span>
             <span class="chevron no-print">&#9660;</span>
           </div>
@@ -405,21 +416,21 @@
             <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">JSONPlaceholder &middot; 2 Frameworks</div></div>
             <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://jsonplaceholder.typicode.com/posts/1</div></div>
             <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">200 OK -&gt; Pytest: 200 OK | Playwright: 200 OK</div></div>
-            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">49.5 ms / 117.2 ms</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">48.7 ms / 103.5 ms</div></div>
           </div>
           <div class="callout-grid">
             <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Sends a partial JSON update via JsonPlaceholderClient.patch_post(1, payload), then validates HTTP 200 OK, exact field preservation (id, userId, non-empty body), and strict data types.</div></div>
             <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Ensures partial updates modify only intended attributes without corrupting untouched fields or breaking downstream JSON schema contracts.</div></div>
           </div>
           <div class="assertions-title">Verified Assertions (6)</div>
-          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 200 OK</span></li><li><span class="chk">&#10004;</span><span>Response contains exact expected schema keys (id, userId, title, body)</span></li><li><span class="chk">&#10004;</span><span>Updated &#x27;title&#x27; equals submitted PATCH value</span></li><li><span class="chk">&#10004;</span><span>Untouched &#x27;id&#x27; (1) and &#x27;userId&#x27; (1) remain integers</span></li><li><span class="chk">&#10004;</span><span>Untouched &#x27;body&#x27; remains a preserved non-empty string</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (49.5 ms) &amp; Playwright (117.2 ms) both PASSED</span></li></ul>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 200 OK</span></li><li><span class="chk">&#10004;</span><span>Response contains exact expected schema keys (id, userId, title, body)</span></li><li><span class="chk">&#10004;</span><span>Updated &#x27;title&#x27; equals submitted PATCH value</span></li><li><span class="chk">&#10004;</span><span>Untouched &#x27;id&#x27; (1) and &#x27;userId&#x27; (1) remain integers</span></li><li><span class="chk">&#10004;</span><span>Untouched &#x27;body&#x27; remains a preserved non-empty string</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (48.7 ms) &amp; Playwright (103.5 ms) both PASSED</span></li></ul>
           <div class="code-grid">
             <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/jsonplaceholder_client.py
 // Node.js: clients/jsonPlaceholderClient.js
 // Verified Method: PATCH https://jsonplaceholder.typicode.com/posts/1</pre></div>
             <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
-  &quot;pytest_python_ms&quot;: 49.5,
-  &quot;playwright_node_ms&quot;: 117.2,
+  &quot;pytest_python_ms&quot;: 48.7,
+  &quot;playwright_node_ms&quot;: 103.5,
   &quot;request_payload&quot;: {
     &quot;title&quot;: &quot;QA Contract Verification \u2014 Partial Update&quot;
   },
@@ -432,10 +443,140 @@
 }</pre></div>
           </div>
         </div>
+      </article>
+      <article class="card test-card passed" data-status="passed" data-cat="positive">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S02-TC05</span>
+            <span class="method-pill ">GET</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">Nested Comments &amp; Query Filter Parity + Email Schema</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 66ms &middot; PW 140ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">JSONPlaceholder &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://jsonplaceholder.typicode.com/posts/1/comments &amp; /comments?postId=1</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">200 OK (Identical 5 Records) -&gt; Pytest: Nested: 200 | Query: 200 | Playwright: Nested: 200 | Query: 200</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">65.5 ms / 139.5 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Fetches comments for Post #1 via both the nested route (/posts/1/comments) and query filter (/comments?postId=1), verifying identical datasets, exact 5-key schema, relational postId=1 integrity, valid email formats, and response-time SLA.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Confirms relational consistency across equivalent API access patterns so frontend clients receive identical records regardless of whether they use nested or query-filtered routes.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (7)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>Both nested and query routes return HTTP 200 OK</span></li><li><span class="chk">&#10004;</span><span>Nested /posts/1/comments and /comments?postId=1 return identical datasets</span></li><li><span class="chk">&#10004;</span><span>Every comment matches exact 5-key schema (postId, id, name, email, body)</span></li><li><span class="chk">&#10004;</span><span>Every comment belongs to postId == 1 (relational integrity)</span></li><li><span class="chk">&#10004;</span><span>Every comment contains a structurally valid email address</span></li><li><span class="chk">&#10004;</span><span>Combined latency (65.5 ms) is within 3000 ms SLA</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (65.5 ms) &amp; Playwright (139.5 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/jsonplaceholder_client.py
+// Node.js: clients/jsonPlaceholderClient.js
+// Verified Method: GET https://jsonplaceholder.typicode.com/posts/1/comments &amp; /comments?postId=1</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 65.5,
+  &quot;playwright_node_ms&quot;: 139.5,
+  &quot;request_payload&quot;: null,
+  &quot;sanitized_response_sample&quot;: {
+    &quot;nested_count&quot;: 5,
+    &quot;query_count&quot;: 5,
+    &quot;exact_route_parity&quot;: true,
+    &quot;sample_first_comment&quot;: {
+      &quot;postId&quot;: 1,
+      &quot;id&quot;: 1,
+      &quot;name&quot;: &quot;id labore ex et quam laborum&quot;,
+      &quot;email&quot;: &quot;Eliseo@gardner.biz&quot;,
+      &quot;body&quot;: &quot;laudantium enim quasi est quidem magnam voluptate ipsam eos\ntempora quo necessitatibus\ndolor quam autem quasi\nreiciendis et nam sapiente accusantium&quot;
+    }
+  }
+}</pre></div>
+          </div>
+        </div>
+      </article>
+      <article class="card test-card passed" data-status="passed" data-cat="negative">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S02-TC06</span>
+            <span class="method-pill method-NEG">GET</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">Data-Driven Invalid Post ID Boundary Matrix (Negative 404)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 150ms &middot; PW 422ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">JSONPlaceholder &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://jsonplaceholder.typicode.com/posts/{0, -1, abc, 9999999}</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">404 Not Found &amp; {} (All 4 Cases) -&gt; Pytest: Statuses: [404, 404, 404, 404] | Playwright: Statuses: [404, 404, 404, 404]</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">150.2 ms / 422.0 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Executes a data-driven matrix of zero, negative, non-numeric, and out-of-range post IDs ([0, -1, &#x27;abc&#x27;, 9999999]) to verify consistent HTTP 404 Not Found responses with empty JSON objects.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Confirms invalid path parameters are handled gracefully across all edge-case inputs without returning partial payloads or 500 server errors.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (6)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>GET /posts/0 returns HTTP 404 with empty {} (34.2 ms)</span></li><li><span class="chk">&#10004;</span><span>GET /posts/-1 returns HTTP 404 with empty {} (40.9 ms)</span></li><li><span class="chk">&#10004;</span><span>GET /posts/abc returns HTTP 404 with empty {} (35.5 ms)</span></li><li><span class="chk">&#10004;</span><span>GET /posts/9999999 returns HTTP 404 with empty {} (39.1 ms)</span></li><li><span class="chk">&#10004;</span><span>Every boundary request completed within 3000 ms SLA</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (150.2 ms) &amp; Playwright (422.0 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/jsonplaceholder_client.py
+// Node.js: clients/jsonPlaceholderClient.js
+// Verified Method: GET https://jsonplaceholder.typicode.com/posts/{0, -1, abc, 9999999}</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 150.2,
+  &quot;playwright_node_ms&quot;: 422.0,
+  &quot;request_payload&quot;: {
+    &quot;boundary_id_matrix&quot;: [
+      0,
+      -1,
+      &quot;abc&quot;,
+      9999999
+    ],
+    &quot;per_request_sla_ms&quot;: 3000.0
+  },
+  &quot;sanitized_response_sample&quot;: {
+    &quot;boundary_matrix_results&quot;: [
+      {
+        &quot;post_id&quot;: 0,
+        &quot;status_code&quot;: 404,
+        &quot;body&quot;: {},
+        &quot;latency_ms&quot;: 34.2,
+        &quot;within_sla&quot;: true
+      },
+      {
+        &quot;post_id&quot;: -1,
+        &quot;status_code&quot;: 404,
+        &quot;body&quot;: {},
+        &quot;latency_ms&quot;: 40.9,
+        &quot;within_sla&quot;: true
+      },
+      {
+        &quot;post_id&quot;: &quot;abc&quot;,
+        &quot;status_code&quot;: 404,
+        &quot;body&quot;: {},
+        &quot;latency_ms&quot;: 35.5,
+        &quot;within_sla&quot;: true
+      },
+      {
+        &quot;post_id&quot;: 9999999,
+        &quot;status_code&quot;: 404,
+        &quot;body&quot;: {},
+        &quot;latency_ms&quot;: 39.1,
+        &quot;within_sla&quot;: true
+      }
+    ]
+  }
+}</pre></div>
+          </div>
+        </div>
       </article></section>
 
     <footer class="card footer">
-      <span><strong>API Automation Suite</strong> &bull; Suite 02 (S02-TC01&ndash;S02-TC04) &bull; Pytest (Python) + Playwright (Node.js)</span>
+      <span><strong>API Automation Suite</strong> &bull; Suite 02 (S02-TC01&ndash;S02-TC06) &bull; Pytest (Python) + Playwright (Node.js)</span>
       <span class="num">Executive Dark Standard &bull; Zero Duplication &bull; Print / PDF Ready</span>
     </footer>
   </div>
@@ -453,11 +594,11 @@
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
       legend: { textStyle: { color: '#cbd5e1', fontSize: 11 }, top: 0 },
       grid: { left: 26, right: 26, top: 48, bottom: 24, containLabel: true },
-      xAxis: { type: 'category', data: ["S02-TC01\nGet Post #1", "S02-TC02\nCreate New Post", "S02-TC03\nNon-Existent Post ", "S02-TC04\nPATCH & Schema Con"], axisLabel: { color: '#cbd5e1', fontSize: 10, interval: 0 }, axisLine: { lineStyle: { color: '#334155' } } },
+      xAxis: { type: 'category', data: ["S02-TC01\nGet Post #1", "S02-TC02\nCreate New Post", "S02-TC03\nNon-Existent Pos", "S02-TC04\nPATCH & Schema C", "S02-TC05\nNested Comments ", "S02-TC06\nBoundary Post ID"], axisLabel: { color: '#cbd5e1', fontSize: 10, interval: 0 }, axisLine: { lineStyle: { color: '#334155' } } },
       yAxis: { type: 'value', name: 'ms', nameGap: 14, nameTextStyle: { color: '#94a3b8' }, axisLabel: { color: '#94a3b8', fontSize: 11 }, splitLine: { lineStyle: { color: 'rgba(51,65,85,.55)' } } },
       series: [
-        { name: 'Pytest (Python)', type: 'bar', data: [1929.7, 53.5, 89.4, 49.5], itemStyle: { color: '#38bdf8', borderRadius: [4, 4, 0, 0] } },
-        { name: 'Playwright (Node.js)', type: 'bar', data: [329.8, 828.0, 96.0, 117.2], itemStyle: { color: '#2dd4bf', borderRadius: [4, 4, 0, 0] } }
+        { name: 'Pytest (Python)', type: 'bar', data: [675.3, 57.6, 31.1, 48.7, 65.5, 150.2], itemStyle: { color: '#38bdf8', borderRadius: [4, 4, 0, 0] } },
+        { name: 'Playwright (Node.js)', type: 'bar', data: [128.0, 91.2, 148.9, 103.5, 139.5, 422.0], itemStyle: { color: '#2dd4bf', borderRadius: [4, 4, 0, 0] } }
       ]
     });
     window.addEventListener('resize', () => chart.resize());

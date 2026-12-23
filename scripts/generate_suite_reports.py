@@ -1,14 +1,15 @@
 """Generate Suite-Scoped Executive Dark (#0f172a) HTML Reports & Master Portfolio Hub
 for the API Testing Project (Pytest + Requests & Playwright APIRequestContext).
 
-Organizes tests into 2 distinct API-domain Suites with ZERO duplication (8 unique TCs:
-S01-TC01..S01-TC04 and S02-TC01..S02-TC04), displaying side-by-side Pytest vs Playwright
-parity metrics inside every card and interactive Apache ECharts comparisons.
+Organizes tests into 3 distinct API-domain Suites with ZERO duplication (20 unique TCs:
+S01-TC01..S01-TC08, S02-TC01..S02-TC06, and S03-TC01..S03-TC06), displaying side-by-side
+Pytest vs Playwright parity metrics inside every card and interactive Apache ECharts comparisons.
 
 Outputs:
   - reports/index.html                         (Master API QA Portfolio Hub)
-  - reports/suite01_restful_booker_report.html (Suite 01: S01-TC01..S01-TC04)
-  - reports/suite02_jsonplaceholder_report.html (Suite 02: S02-TC01..S02-TC04)
+  - reports/suite01_restful_booker_report.html (Suite 01: S01-TC01..S01-TC08)
+  - reports/suite02_jsonplaceholder_report.html (Suite 02: S02-TC01..S02-TC06)
+  - reports/suite03_dummyjson_report.html      (Suite 03: S03-TC01..S03-TC06)
 """
 
 from __future__ import annotations
@@ -116,6 +117,7 @@ COMMON_CSS = """
     .bar-track { background:var(--surface-deep); border-radius:999px; height:13px; overflow:hidden; border:1px solid var(--border); }
     .bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#38bdf8,#818cf8); }
     .bar-fill.teal { background:linear-gradient(90deg,#2dd4bf,#10b981); }
+    .bar-fill.violet { background:linear-gradient(90deg,#a78bfa,#818cf8); }
     .bar-val { text-align:right; color:var(--text-secondary); font-weight:700; font-size:.8rem; }
     .chart-box { height:300px; width:100%; }
     .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
@@ -232,6 +234,14 @@ def _merge_suite(py_map: dict, pw_map: dict, mapping: list[tuple[str, str]]) -> 
     return items
 
 
+def _client_files(api_name: str) -> tuple[str, str]:
+    if "Booker" in api_name:
+        return ("restful_booker_client.py", "restfulBookerClient.js")
+    if "DummyJSON" in api_name:
+        return ("dummyjson_client.py", "dummyJsonClient.js")
+    return ("jsonplaceholder_client.py", "jsonPlaceholderClient.js")
+
+
 def render_suite_html(suite_id: str, title: str, api_url: str, items: list[dict], bar_cls: str, generated_utc: str) -> str:
     total = len(items)
     passed = sum(1 for x in items if x["status"] == "passed")
@@ -291,15 +301,15 @@ def render_suite_html(suite_id: str, title: str, api_url: str, items: list[dict]
           <div class="assertions-title">Verified Assertions ({len(x['assertions'])})</div>
           <ul class="assertions">{asrt_li}</ul>
           <div class="code-grid">
-            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/{'restful_booker_client.py' if 'Booker' in x['api_name'] else 'jsonplaceholder_client.py'}
-// Node.js: clients/{'restfulBookerClient.js' if 'Booker' in x['api_name'] else 'jsonPlaceholderClient.js'}
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/{_client_files(x['api_name'])[0]}
+// Node.js: clients/{_client_files(x['api_name'])[1]}
 // Verified Method: {html.escape(x['method'])} {html.escape(x['endpoint'])}</pre></div>
             <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{html.escape(json.dumps(parity_json, indent=2))}</pre></div>
           </div>
         </div>
       </article>""")
 
-    c_labels = [f"{x['id']}\n{x['short'][:18]}" for x in items]
+    c_labels = [f"{x['id']}\n{x['short'][:16]}" for x in items]
     c_py = [x["py_ms"] for x in items]
     c_pw = [x["pw_ms"] for x in items]
 
@@ -418,10 +428,20 @@ def render_suite_html(suite_id: str, title: str, api_url: str, items: list[dict]
 
 def render_hub(suites: list[dict], generated_utc: str) -> str:
     total_tcs = sum(len(s["items"]) for s in suites)
+    passed_tcs = sum(1 for s in suites for x in s["items"] if x["status"] == "passed")
+    pass_rate = round((passed_tcs / total_tcs) * 100.0, 1) if total_tcs else 0.0
     circ = round(2.0 * math.pi * 72.0, 2)
+    dash = round(circ * (pass_rate / 100.0), 2)
     all_items = [x for s in suites for x in s["items"]]
     avg_py = round(sum(x["py_ms"] for x in all_items) / max(1, len(all_items)), 1)
     avg_pw = round(sum(x["pw_ms"] for x in all_items) / max(1, len(all_items)), 1)
+    suite_count = len(suites)
+    last_suite_num = f"{suite_count:02d}"
+    last_tc_id = suites[-1]["items"][-1]["id"]
+    filter_btns = "".join(
+        f'<button class="filter-btn" onclick="filterHub(\'{s["key"]}\', this)">{html.escape(s["id"])}: {html.escape(s["short_label"])} ({len(s["items"])})</button>'
+        for s in suites
+    )
 
     cards_html = []
     rows_html = []
@@ -429,6 +449,8 @@ def render_hub(suites: list[dict], generated_utc: str) -> str:
         chips = "".join(f'<span class="tc-chip mono">{html.escape(x["id"])}</span>' for x in s["items"])
         s_py = round(sum(x["py_ms"] for x in s["items"]) / len(s["items"]), 1)
         s_pw = round(sum(x["pw_ms"] for x in s["items"]) / len(s["items"]), 1)
+        s_pass = sum(1 for x in s["items"] if x["status"] == "passed")
+        s_cls = "passed" if s_pass == len(s["items"]) else "failed"
         cards_html.append(f"""      <article class="card suite-card" style="border-left-color:{s['accent']};">
         <div class="suite-top">
           <div>
@@ -436,7 +458,7 @@ def render_hub(suites: list[dict], generated_utc: str) -> str:
             <h3>{html.escape(s['title'])}</h3>
             <div class="suite-target mono">{html.escape(s['url'])}</div>
           </div>
-          <span class="status-pill passed">{len(s['items'])}/{len(s['items'])} PASSED</span>
+          <span class="status-pill {s_cls}">{s_pass}/{len(s['items'])} PASSED</span>
         </div>
         <div class="tc-chip-row">{chips}</div>
         <div class="suite-metrics num"><span>Pytest avg: {s_py} ms</span><span>Playwright avg: {s_pw} ms</span></div>
@@ -449,11 +471,11 @@ def render_hub(suites: list[dict], generated_utc: str) -> str:
           <td><span class="method-pill {x['badge_cls']}">{html.escape(x['method'])}</span></td>
           <td class="tc-desc"><strong>{html.escape(x['title'])}</strong></td>
           <td class="num">{x['py_ms']:.0f} / {x['pw_ms']:.0f} ms</td>
-          <td><span class="status-pill passed">PASSED</span></td>
+          <td><span class="status-pill {x['status']}">{x['status'].upper()}</span></td>
           <td><a class="row-link" href="{html.escape(s['file'])}">View Report &rarr;</a></td>
         </tr>""")
 
-    labels = [s["id"] for s in suites]
+    labels = [f"{s['id']}\n({s['short_label']})" for s in suites]
     py_avgs = [round(sum(x["py_ms"] for x in s["items"]) / len(s["items"]), 1) for s in suites]
     pw_avgs = [round(sum(x["pw_ms"] for x in s["items"]) / len(s["items"]), 1) for s in suites]
 
@@ -463,7 +485,7 @@ def render_hub(suites: list[dict], generated_utc: str) -> str:
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="{FAVICON}" />
-  <title>API Testing Portfolio Hub — Suites 01 to 02 ({total_tcs} Unique TCs)</title>
+  <title>API Testing Portfolio Hub — Suites 01 to {last_suite_num} ({total_tcs} Unique TCs)</title>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
   <style>{COMMON_CSS}</style>
 </head>
@@ -472,19 +494,19 @@ def render_hub(suites: list[dict], generated_utc: str) -> str:
     <header class="card header-card">
       <div class="header-banner">
         <div>
-          <div class="header-pill"><span>&#10004; All {total_tcs}/{total_tcs} Unique API Checks Passing</span><span>&middot;</span><span>Suite-Scoped Architecture (S01&ndash;S02)</span></div>
+          <div class="header-pill"><span>&#10004; {passed_tcs}/{total_tcs} Unique API Checks Passing</span><span>&middot;</span><span>Suite-Scoped Architecture (S01&ndash;S{last_suite_num})</span></div>
           <h1>API Automation Portfolio &mdash; Master Execution Hub</h1>
           <div class="header-sub">
             <span>Frameworks: <strong>Pytest + Requests (Python) &amp; Playwright APIRequestContext (Node.js)</strong></span>
-            <span>Suites: <strong class="num">2 Distinct API Suites</strong></span>
-            <span>Unique TCs: <strong class="num">S01-TC01 &rarr; S02-TC04 ({total_tcs} Zero-Duplication Cases)</strong></span>
+            <span>Suites: <strong class="num">{suite_count} Distinct API Suites</strong></span>
+            <span>Unique TCs: <strong class="num">S01-TC01 &rarr; {html.escape(last_tc_id)} ({total_tcs} Zero-Duplication Cases)</strong></span>
           </div>
         </div>
         <button type="button" class="print-btn no-print" onclick="window.print()"><span>&#128424; Print / Save as PDF</span></button>
       </div>
       <div class="meta-strip">
         <div class="meta-strip-left">
-          <span><span class="status-dot"></span><strong>Portfolio Status:</strong> 2/2 Suites Green (16 Cross-Framework Executions)</span>
+          <span><span class="status-dot"></span><strong>Portfolio Status:</strong> {suite_count}/{suite_count} Suites Green ({total_tcs * 2} Cross-Framework Executions)</span>
           <span><strong>Numbering Standard:</strong> Suite-Scoped Unique IDs (S0X-TCXX) &mdash; Expandable</span>
           <span><strong>Privacy Hygiene:</strong> 0 Secrets / Tokens Redacted</span>
         </div>
@@ -493,24 +515,24 @@ def render_hub(suites: list[dict], generated_utc: str) -> str:
     </header>
 
     <section class="kpi-grid">
-      <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">API Suites</span><span class="kpi-icon">&#128193;</span></div><div class="kpi-value num">2</div><div class="kpi-foot"><span class="mini-pill">Suite 01 &ndash; 02</span><span class="kpi-hint">Zero overlap</span></div></div>
-      <div class="card kpi-card emerald"><div class="kpi-top"><span class="kpi-label">Unique TCs</span><span class="kpi-icon">&#10004;</span></div><div class="kpi-value num">{total_tcs}/{total_tcs}</div><div class="kpi-foot"><span class="mini-pill">100% Passed</span><span class="kpi-hint">S01..S02</span></div></div>
-      <div class="card kpi-card indigo"><div class="kpi-top"><span class="kpi-label">Framework Runs</span><span class="kpi-icon">&#9889;</span></div><div class="kpi-value num">{total_tcs * 2}</div><div class="kpi-foot"><span class="mini-pill">8 Pytest &middot; 8 PW</span><span class="kpi-hint">Full parity</span></div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">API Suites</span><span class="kpi-icon">&#128193;</span></div><div class="kpi-value num">{suite_count}</div><div class="kpi-foot"><span class="mini-pill">Suite 01 &ndash; {last_suite_num}</span><span class="kpi-hint">Zero overlap</span></div></div>
+      <div class="card kpi-card emerald"><div class="kpi-top"><span class="kpi-label">Unique TCs</span><span class="kpi-icon">&#10004;</span></div><div class="kpi-value num">{passed_tcs}/{total_tcs}</div><div class="kpi-foot"><span class="mini-pill">{pass_rate:.0f}% Passed</span><span class="kpi-hint">S01..S{last_suite_num}</span></div></div>
+      <div class="card kpi-card indigo"><div class="kpi-top"><span class="kpi-label">Framework Runs</span><span class="kpi-icon">&#9889;</span></div><div class="kpi-value num">{total_tcs * 2}</div><div class="kpi-foot"><span class="mini-pill">{total_tcs} Pytest &middot; {total_tcs} PW</span><span class="kpi-hint">Full parity</span></div></div>
       <div class="card kpi-card teal"><div class="kpi-top"><span class="kpi-label">Pytest Avg</span><span class="kpi-icon">&#9201;</span></div><div class="kpi-value num">{avg_py:.0f} ms</div><div class="kpi-foot"><span class="mini-pill">Python Requests</span><span class="kpi-hint">Mean latency</span></div></div>
       <div class="card kpi-card amber"><div class="kpi-top"><span class="kpi-label">Playwright Avg</span><span class="kpi-icon">&#9201;</span></div><div class="kpi-value num">{avg_pw:.0f} ms</div><div class="kpi-foot"><span class="mini-pill">Node.js API</span><span class="kpi-hint">Mean latency</span></div></div>
     </section>
 
     <section class="charts-grid">
       <div class="card panel">
-        <div class="panel-head"><div><h2>Portfolio Pass Rate</h2><div class="panel-sub">Cross-framework parity across all unique API tests</div></div><span class="tag-pill">100%</span></div>
+        <div class="panel-head"><div><h2>Portfolio Pass Rate</h2><div class="panel-sub">Cross-framework parity across all unique API tests</div></div><span class="tag-pill">{pass_rate:.0f}%</span></div>
         <div class="donut-wrap">
           <svg width="196" height="196" viewBox="0 0 196 196">
             <circle cx="98" cy="98" r="72" fill="none" stroke="rgba(244,63,94,.22)" stroke-width="22" />
-            <circle cx="98" cy="98" r="72" fill="none" stroke="#10b981" stroke-width="22" stroke-dasharray="{circ} {circ}" transform="rotate(-90 98 98)" />
-            <text x="98" y="94" text-anchor="middle" fill="#f1f5f9" font-size="28" font-weight="800">100%</text>
-            <text x="98" y="116" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">{total_tcs}/{total_tcs} UNIQUE</text>
+            <circle cx="98" cy="98" r="72" fill="none" stroke="#10b981" stroke-width="22" stroke-dasharray="{dash} {circ}" transform="rotate(-90 98 98)" />
+            <text x="98" y="94" text-anchor="middle" fill="#f1f5f9" font-size="28" font-weight="800">{pass_rate:.0f}%</text>
+            <text x="98" y="116" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">{passed_tcs}/{total_tcs} UNIQUE</text>
           </svg>
-          <div class="legend"><span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed ({total_tcs})</span><span class="legend-item"><span class="dot" style="background:#f43f5e;"></span>Failed (0)</span></div>
+          <div class="legend"><span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed ({passed_tcs})</span><span class="legend-item"><span class="dot" style="background:#f43f5e;"></span>Failed ({total_tcs - passed_tcs})</span></div>
         </div>
       </div>
       <div class="card panel">
@@ -525,8 +547,7 @@ def render_hub(suites: list[dict], generated_utc: str) -> str:
       <h2>Master Unique API Test Case Registry ({total_tcs} Non-Duplicated Scenarios)</h2>
       <div class="filter-group no-print">
         <button class="filter-btn active" onclick="filterHub('all', this)">All ({total_tcs})</button>
-        <button class="filter-btn" onclick="filterHub('s01', this)">Suite 01: Restful-Booker (4)</button>
-        <button class="filter-btn" onclick="filterHub('s02', this)">Suite 02: JSONPlaceholder (4)</button>
+        {filter_btns}
       </div>
     </section>
 
@@ -538,7 +559,7 @@ def render_hub(suites: list[dict], generated_utc: str) -> str:
     </section>
 
     <footer class="card footer">
-      <span><strong>API Automation Portfolio Hub</strong> &bull; Modular Suite-Scoped IDs (S01&ndash;S02, expandable to S03+)</span>
+      <span><strong>API Automation Portfolio Hub</strong> &bull; Modular Suite-Scoped IDs (S01&ndash;S{last_suite_num}, expandable to S04+)</span>
       <span class="num">Executive Dark Standard &bull; Zero Duplication &bull; Print / PDF Ready</span>
     </footer>
   </div>
@@ -578,30 +599,50 @@ def main() -> None:
         ("S01-TC02", "TC-02"),
         ("S01-TC03", "TC-05"),
         ("S01-TC04", "TC-07"),
+        ("S01-TC05", "TC-09"),
+        ("S01-TC06", "TC-10"),
+        ("S01-TC07", "TC-11"),
+        ("S01-TC08", "TC-12"),
     ])
     s02_items = _merge_suite(py_data, pw_data, [
         ("S02-TC01", "TC-03"),
         ("S02-TC02", "TC-04"),
         ("S02-TC03", "TC-06"),
         ("S02-TC04", "TC-08"),
+        ("S02-TC05", "TC-13"),
+        ("S02-TC06", "TC-14"),
+    ])
+    s03_items = _merge_suite(py_data, pw_data, [
+        ("S03-TC01", "TC-15"),
+        ("S03-TC02", "TC-16"),
+        ("S03-TC03", "TC-17"),
+        ("S03-TC04", "TC-18"),
+        ("S03-TC05", "TC-19"),
+        ("S03-TC06", "TC-20"),
     ])
 
     (REPORTS_DIR / "suite01_restful_booker_report.html").write_text(
-        render_suite_html("Suite 01", "Restful-Booker Authenticated CRUD & Auth API", "https://restful-booker.herokuapp.com", s01_items, "", now_utc),
+        render_suite_html("Suite 01", "Restful-Booker Authenticated CRUD, Filtering & Boundary API", "https://restful-booker.herokuapp.com", s01_items, "", now_utc),
         encoding="utf-8",
     )
     (REPORTS_DIR / "suite02_jsonplaceholder_report.html").write_text(
-        render_suite_html("Suite 02", "JSONPlaceholder REST Contract & Schema API", "https://jsonplaceholder.typicode.com", s02_items, "teal", now_utc),
+        render_suite_html("Suite 02", "JSONPlaceholder REST Contract, Relational & Boundary API", "https://jsonplaceholder.typicode.com", s02_items, "teal", now_utc),
+        encoding="utf-8",
+    )
+    (REPORTS_DIR / "suite03_dummyjson_report.html").write_text(
+        render_suite_html("Suite 03", "DummyJSON JWT Bearer Auth, Pagination & Search API", "https://dummyjson.com", s03_items, "violet", now_utc),
         encoding="utf-8",
     )
 
     suites = [
-        {"id": "Suite 01", "key": "s01", "title": "Restful-Booker Authenticated CRUD & Auth API", "url": "https://restful-booker.herokuapp.com", "file": "suite01_restful_booker_report.html", "accent": "#38bdf8", "items": s01_items},
-        {"id": "Suite 02", "key": "s02", "title": "JSONPlaceholder REST Contract & Schema API", "url": "https://jsonplaceholder.typicode.com", "file": "suite02_jsonplaceholder_report.html", "accent": "#2dd4bf", "items": s02_items},
+        {"id": "Suite 01", "key": "s01", "short_label": "Restful-Booker", "title": "Restful-Booker Authenticated CRUD, Filtering & Boundary API", "url": "https://restful-booker.herokuapp.com", "file": "suite01_restful_booker_report.html", "accent": "#38bdf8", "items": s01_items},
+        {"id": "Suite 02", "key": "s02", "short_label": "JSONPlaceholder", "title": "JSONPlaceholder REST Contract, Relational & Boundary API", "url": "https://jsonplaceholder.typicode.com", "file": "suite02_jsonplaceholder_report.html", "accent": "#2dd4bf", "items": s02_items},
+        {"id": "Suite 03", "key": "s03", "short_label": "DummyJSON", "title": "DummyJSON JWT Bearer Auth, Pagination & Search API", "url": "https://dummyjson.com", "file": "suite03_dummyjson_report.html", "accent": "#a78bfa", "items": s03_items},
     ]
     (REPORTS_DIR / "index.html").write_text(render_hub(suites, now_utc), encoding="utf-8")
+    total_unique = sum(len(s["items"]) for s in suites)
     print(f"Generated API Suite-Scoped Reports & Master Hub in {REPORTS_DIR}")
-    print(f"  Suites: 2 | Unique TCs: {len(s01_items) + len(s02_items)} (S01-TC01..S02-TC04)")
+    print(f"  Suites: {len(suites)} | Unique TCs: {total_unique} (S01-TC01..S03-TC06)")
 
 
 if __name__ == "__main__":

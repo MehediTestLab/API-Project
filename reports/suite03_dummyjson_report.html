@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e1b4b'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5M18 8l-4 16' fill='none' stroke='%2338bdf8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Suite 03: DummyJSON JWT Bearer Auth, Pagination &amp; Search API (S03-TC01 to S03-TC06)</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg:#0f172a; --surface:#1e293b; --surface-soft:#162033; --surface-deep:#0b1220; --border:#334155;
+      --text:#f1f5f9; --text-secondary:#cbd5e1; --muted:#94a3b8;
+      --emerald:#10b981; --emerald-light:#34d399; --emerald-bg:rgba(16,185,129,.14); --emerald-border:rgba(16,185,129,.35);
+      --rose:#f43f5e; --rose-light:#fb7185; --rose-bg:rgba(244,63,94,.14); --rose-border:rgba(244,63,94,.35);
+      --blue:#38bdf8; --blue-light:#7dd3fc; --blue-bg:rgba(56,189,248,.14); --blue-border:rgba(56,189,248,.35);
+      --indigo:#818cf8; --indigo-light:#a5b4fc; --indigo-bg:rgba(129,140,248,.14); --indigo-border:rgba(129,140,248,.35);
+      --teal:#2dd4bf; --teal-light:#5eead4; --teal-bg:rgba(45,212,191,.14); --teal-border:rgba(45,212,191,.35);
+      --amber:#f59e0b; --amber-light:#fbbf24; --amber-bg:rgba(245,158,11,.14); --amber-border:rgba(245,158,11,.35);
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      background:var(--bg); color:var(--text); line-height:1.55;
+      padding:28px 20px 64px; min-height:100vh; -webkit-font-smoothing:antialiased;
+    }
+    .num { font-variant-numeric:tabular-nums; }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.8rem; }
+    .container { max-width:1200px; margin:0 auto; display:flex; flex-direction:column; gap:22px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:0 4px 20px rgba(2,6,23,.32); }
+    .header-card { overflow:hidden; }
+    .header-banner {
+      background:linear-gradient(135deg,#0b1120 0%,#1e1b4b 52%,#0f172a 100%);
+      color:#fff; padding:26px 30px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:16px;
+    }
+    .header-pill {
+      display:inline-flex; align-items:center; gap:7px; padding:4px 12px; border-radius:999px;
+      font-size:.75rem; font-weight:600; background:rgba(16,185,129,.14);
+      border:1px solid rgba(16,185,129,.35); color:#6ee7b7; margin-bottom:10px;
+    }
+    .header-banner h1 { font-size:1.65rem; font-weight:800; letter-spacing:-.025em; line-height:1.25; }
+    .header-sub { margin-top:8px; display:flex; flex-wrap:wrap; gap:16px; font-size:.85rem; color:#cbd5e1; }
+    .header-sub strong { color:#fff; font-weight:600; }
+    .header-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .nav-btn {
+      display:inline-flex; align-items:center; gap:7px; padding:10px 14px; border-radius:12px;
+      background:rgba(129,140,248,.18); color:#e0e7ff; border:1px solid rgba(129,140,248,.4);
+      font-size:.82rem; font-weight:700; text-decoration:none;
+    }
+    .nav-btn:hover { background:rgba(129,140,248,.32); }
+    .print-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:12px; background:#f8fafc; color:#0f172a; border:none; font-size:.84rem; font-weight:700; cursor:pointer; }
+    .print-btn:hover { background:#e0f2fe; }
+    .meta-strip { background:var(--surface-soft); border-top:1px solid var(--border); padding:11px 30px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; font-size:.78rem; color:var(--text-secondary); }
+    .meta-strip-left { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+    .status-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:5px; background:#10b981; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:15px; }
+    @media (max-width:1024px) { .kpi-grid { grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); } }
+    .kpi-card { padding:18px 20px; border-top:4px solid var(--blue); display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+    .kpi-card.emerald { border-top-color:var(--emerald); }
+    .kpi-card.indigo { border-top-color:var(--indigo); }
+    .kpi-card.teal { border-top-color:var(--teal); }
+    .kpi-card.amber { border-top-color:var(--amber); }
+    .kpi-top { display:flex; justify-content:space-between; align-items:center; }
+    .kpi-label { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+    .kpi-icon { width:34px; height:34px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; background:var(--blue-bg); color:var(--blue-light); font-size:.95rem; }
+    .kpi-card.emerald .kpi-icon { background:var(--emerald-bg); color:var(--emerald-light); }
+    .kpi-card.indigo .kpi-icon { background:var(--indigo-bg); color:var(--indigo-light); }
+    .kpi-card.teal .kpi-icon { background:var(--teal-bg); color:var(--teal-light); }
+    .kpi-card.amber .kpi-icon { background:var(--amber-bg); color:var(--amber-light); }
+    .kpi-value { font-size:1.78rem; font-weight:800; letter-spacing:-.02em; line-height:1.1; }
+    .kpi-card.emerald .kpi-value { color:var(--emerald-light); }
+    .kpi-card.teal .kpi-value { color:var(--teal-light); }
+    .kpi-card.amber .kpi-value { color:var(--amber-light); }
+    .kpi-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+    .mini-pill { padding:2px 9px; border-radius:999px; font-size:.7rem; font-weight:700; background:var(--blue-bg); color:var(--blue-light); }
+    .kpi-card.emerald .mini-pill { background:var(--emerald-bg); color:var(--emerald-light); }
+    .kpi-card.indigo .mini-pill { background:var(--indigo-bg); color:var(--indigo-light); }
+    .kpi-card.teal .mini-pill { background:var(--teal-bg); color:var(--teal-light); }
+    .kpi-card.amber .mini-pill { background:var(--amber-bg); color:var(--amber-light); }
+    .kpi-hint { font-size:.72rem; color:var(--muted); }
+    .charts-grid { display:grid; grid-template-columns:340px 1fr; gap:18px; }
+    @media (max-width:880px) { .charts-grid { grid-template-columns:1fr; } }
+    .panel { padding:22px 24px; }
+    .panel-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:16px; }
+    .panel h2 { font-size:1.02rem; font-weight:700; }
+    .panel-sub { font-size:.78rem; color:var(--muted); margin-top:2px; }
+    .tag-pill { padding:4px 10px; border-radius:999px; font-size:.72rem; font-weight:700; background:var(--indigo-bg); color:var(--indigo-light); border:1px solid var(--indigo-border); white-space:nowrap; }
+    .donut-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; padding-top:8px; }
+    .legend { display:flex; gap:16px; font-size:.82rem; font-weight:600; color:var(--text-secondary); }
+    .legend-item { display:inline-flex; align-items:center; gap:7px; }
+    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+    .bar-list { display:flex; flex-direction:column; gap:11px; padding-top:2px; }
+    .bar-row { display:grid; grid-template-columns:255px 1fr 84px; align-items:center; gap:12px; font-size:.82rem; }
+    @media (max-width:640px) { .bar-row { grid-template-columns:1fr; gap:5px; } }
+    .bar-label { display:flex; align-items:center; gap:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; color:var(--text-secondary); }
+    .bar-tc { font-size:.69rem; font-weight:700; padding:2px 7px; border-radius:6px; background:var(--indigo-bg); color:var(--indigo-light); border:1px solid var(--indigo-border); }
+    .bar-track { background:var(--surface-deep); border-radius:999px; height:13px; overflow:hidden; border:1px solid var(--border); }
+    .bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#38bdf8,#818cf8); }
+    .bar-fill.teal { background:linear-gradient(90deg,#2dd4bf,#10b981); }
+    .bar-fill.violet { background:linear-gradient(90deg,#a78bfa,#818cf8); }
+    .bar-val { text-align:right; color:var(--text-secondary); font-weight:700; font-size:.8rem; }
+    .chart-box { height:300px; width:100%; }
+    .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .toolbar h2 { font-size:1.15rem; font-weight:800; }
+    .filter-group { display:flex; flex-wrap:wrap; gap:8px; }
+    .filter-btn { background:var(--surface); color:var(--text-secondary); border:1px solid var(--border); padding:7px 14px; border-radius:999px; font-size:.8rem; font-weight:600; cursor:pointer; }
+    .filter-btn.active { background:var(--indigo); color:#0f172a; border-color:var(--indigo); font-weight:700; }
+    .test-list { display:flex; flex-direction:column; gap:14px; }
+    .test-card { border-left:5px solid var(--emerald); overflow:hidden; }
+    .test-card.failed { border-left-color:var(--rose); }
+    .test-summary { padding:16px 22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; background:var(--surface); }
+    .test-summary:hover { background:#243247; }
+    .test-left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .tc-id { display:inline-block; white-space:nowrap; font-family:ui-monospace,Consolas,monospace; font-size:.76rem; font-weight:800; padding:3px 9px; border-radius:7px; background:var(--indigo-bg); color:var(--indigo-light); border:1px solid var(--indigo-border); }
+    .method-pill { display:inline-block; white-space:nowrap; font-family:ui-monospace,Consolas,monospace; font-size:.72rem; font-weight:800; padding:3px 9px; border-radius:7px; background:var(--blue-bg); color:var(--blue-light); border:1px solid var(--blue-border); }
+    .method-POST { background:var(--emerald-bg); color:var(--emerald-light); border-color:var(--emerald-border); }
+    .method-DELETE, .method-NEG { background:var(--amber-bg); color:var(--amber-light); border-color:var(--amber-border); }
+    .method-PATCH, .method-CRUD { background:var(--teal-bg); color:var(--teal-light); border-color:var(--teal-border); }
+    .api-tag { display:inline-block; white-space:nowrap; font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--surface-deep); color:var(--text-secondary); border:1px solid var(--border); }
+    .test-title { font-weight:700; font-size:.95rem; }
+    .test-right { display:flex; align-items:center; gap:10px; }
+    .status-pill { padding:4px 12px; border-radius:999px; font-size:.73rem; font-weight:800; white-space:nowrap; }
+    .status-pill.passed { background:var(--emerald-bg); color:var(--emerald-light); border:1px solid var(--emerald-border); }
+    .status-pill.failed { background:var(--rose-bg); color:var(--rose-light); border:1px solid var(--rose-border); }
+    .dur-pill { font-size:.78rem; font-weight:700; color:var(--text-secondary); background:var(--surface-deep); border:1px solid var(--border); padding:4px 10px; border-radius:999px; }
+    .chevron { color:var(--muted); font-size:.82rem; transition:transform .2s; }
+    .test-card.open .chevron { transform:rotate(180deg); }
+    .test-details { display:none; padding:18px 22px 22px; border-top:1px solid var(--border); background:var(--surface-soft); }
+    .test-card.open .test-details { display:block; }
+    .detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:14px; }
+    .info-box { background:var(--surface-deep); border:1px solid var(--border); border-radius:12px; padding:11px 14px; }
+    .info-box .lbl { font-size:.7rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+    .info-box .val { font-size:.85rem; font-weight:600; word-break:break-word; }
+    .callout-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; margin-bottom:14px; }
+    .callout { border-radius:12px; padding:12px 15px; font-size:.84rem; line-height:1.5; }
+    .callout.blue { background:rgba(56,189,248,.10); border:1px solid rgba(56,189,248,.28); color:#bae6fd; }
+    .callout.teal { background:rgba(45,212,191,.10); border:1px solid rgba(45,212,191,.28); color:#ccfbf1; }
+    .callout-title { font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; opacity:.92; }
+    .assertions-title { font-size:.74rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:8px; }
+    .assertions { list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:8px; margin-bottom:16px; }
+    .assertions li { font-size:.82rem; font-weight:500; padding:8px 12px; border-radius:10px; background:rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.26); display:flex; align-items:center; gap:8px; color:var(--text-secondary); }
+    .assertions li .chk { color:var(--emerald-light); font-weight:800; }
+    .code-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; }
+    .code-lbl { font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:6px; }
+    pre { background:#090f1d; border:1px solid var(--border); border-radius:12px; padding:13px 15px; overflow-x:auto; font-size:.77rem; color:#e2e8f0; max-height:260px; overflow-y:auto; line-height:1.5; }
+    .suite-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:18px; }
+    .suite-card { padding:22px 24px; border-left:5px solid var(--indigo); display:flex; flex-direction:column; gap:14px; }
+    .suite-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .suite-badge { display:inline-block; font-size:.72rem; font-weight:800; padding:2px 10px; border-radius:999px; border:1px solid var(--indigo); margin-bottom:6px; text-transform:uppercase; }
+    .suite-card h3 { font-size:1.05rem; font-weight:800; }
+    .suite-target { color:var(--muted); margin-top:4px; }
+    .tc-chip-row { display:flex; flex-wrap:wrap; gap:7px; }
+    .tc-chip { padding:3px 9px; border-radius:7px; background:var(--surface-deep); border:1px solid var(--border); color:var(--indigo-light); font-weight:700; font-size:.74rem; }
+    .suite-metrics { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:10px 14px; border-radius:10px; background:var(--surface-soft); border:1px solid var(--border); font-size:.8rem; color:var(--text-secondary); }
+    .open-btn { display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border-radius:10px; background:var(--indigo); color:#0f172a; font-weight:800; font-size:.82rem; text-decoration:none; }
+    .open-btn:hover { background:#a5b4fc; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.84rem; }
+    th { text-align:left; padding:12px 14px; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); border-bottom:1px solid var(--border); background:var(--surface-soft); white-space:nowrap; }
+    td { padding:12px 14px; border-bottom:1px solid rgba(51,65,85,.6); vertical-align:middle; white-space:nowrap; }
+    td.tc-desc { white-space:normal; min-width:260px; line-height:1.45; }
+    tr:last-child td { border-bottom:none; }
+    .row-link { color:var(--blue-light); font-weight:700; text-decoration:none; white-space:nowrap; }
+    .row-link:hover { text-decoration:underline; }
+    .footer { padding:16px 22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; font-size:.78rem; color:var(--muted); background:var(--surface-soft); }
+    @media print { .no-print { display:none !important; } .test-details { display:block !important; } body { background:#0f172a !important; color:#f1f5f9 !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; } }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header class="card header-card">
+      <div class="header-banner">
+        <div>
+          <div class="header-pill"><span>SUITE 03</span><span>&middot;</span><span>&#10004; 6/6 Unique API Checks Passing</span><span>&middot;</span><span>Pytest + Playwright Parity</span></div>
+          <h1>Suite 03: DummyJSON JWT Bearer Auth, Pagination &amp; Search API</h1>
+          <div class="header-sub">
+            <span>Base URL: <strong>https://dummyjson.com</strong></span>
+            <span>Architecture: <strong>Service Object Model (Python + Node.js)</strong></span>
+            <span>Unique TCs: <strong class="num">S03-TC01 &rarr; S03-TC06</strong></span>
+          </div>
+        </div>
+        <div class="header-actions no-print">
+          <a class="nav-btn" href="index.html">&larr; All Suites</a>
+          <button type="button" class="print-btn" onclick="window.print()"><span>&#128424; Print / Save as PDF</span></button>
+        </div>
+      </div>
+      <div class="meta-strip">
+        <div class="meta-strip-left">
+          <span><span class="status-dot"></span><strong>Suite Status:</strong> 6 of 6 Passed</span>
+          <span><strong>Cross-Framework Parity:</strong> Pytest (Python) &amp; Playwright (Node.js)</span>
+          <span><strong>Privacy Hygiene:</strong> 0 Secrets / Tokens Redacted</span>
+        </div>
+        <span class="num">Generated: 2026-12-23 21:34:11 UTC</span>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">Suite 03 Cases</span><span class="kpi-icon">&#9776;</span></div><div class="kpi-value num">6</div><div class="kpi-foot"><span class="mini-pill">S03-TC01..06</span><span class="kpi-hint">Zero duplication</span></div></div>
+      <div class="card kpi-card emerald"><div class="kpi-top"><span class="kpi-label">Pass Rate</span><span class="kpi-icon">&#10004;</span></div><div class="kpi-value num">100%</div><div class="kpi-foot"><span class="mini-pill">6/6 Passed</span><span class="kpi-hint">2 frameworks</span></div></div>
+      <div class="card kpi-card indigo"><div class="kpi-top"><span class="kpi-label">Pytest Avg</span><span class="kpi-icon">&#9889;</span></div><div class="kpi-value num">264 ms</div><div class="kpi-foot"><span class="mini-pill">Python Requests</span><span class="kpi-hint">6 checks</span></div></div>
+      <div class="card kpi-card teal"><div class="kpi-top"><span class="kpi-label">Playwright Avg</span><span class="kpi-icon">&#9201;</span></div><div class="kpi-value num">216 ms</div><div class="kpi-foot"><span class="mini-pill">Node.js API</span><span class="kpi-hint">6 checks</span></div></div>
+      <div class="card kpi-card amber"><div class="kpi-top"><span class="kpi-label">Negative Cases</span><span class="kpi-icon">&#128737;</span></div><div class="kpi-value num">3</div><div class="kpi-foot"><span class="mini-pill">3 Pos &middot; 3 Neg</span><span class="kpi-hint">Error contracts</span></div></div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="card panel">
+        <div class="panel-head"><div><h2>Pass / Fail Distribution</h2><div class="panel-sub">Combined Pytest &amp; Playwright parity checks</div></div><span class="tag-pill">100%</span></div>
+        <div class="donut-wrap">
+          <svg width="196" height="196" viewBox="0 0 196 196">
+            <circle cx="98" cy="98" r="72" fill="none" stroke="rgba(244,63,94,.22)" stroke-width="22" />
+            <circle cx="98" cy="98" r="72" fill="none" stroke="#10b981" stroke-width="22" stroke-dasharray="452.39 452.39" transform="rotate(-90 98 98)" />
+            <text x="98" y="94" text-anchor="middle" fill="#f1f5f9" font-size="28" font-weight="800">100%</text>
+            <text x="98" y="116" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">6/6 PASSED</text>
+          </svg>
+          <div class="legend"><span class="legend-item"><span class="dot" style="background:#10b981;"></span>Passed (6)</span><span class="legend-item"><span class="dot" style="background:#f43f5e;"></span>Failed (0)</span></div>
+        </div>
+      </div>
+      <div class="card panel">
+        <div class="panel-head"><div><h2>Average Response Latency (S03-TC01 &rarr; S03-TC06)</h2><div class="panel-sub">Cross-framework mean execution time per unique API scenario</div></div><span class="tag-pill">2-Engine Parity</span></div>
+        <div class="bar-list">          <div class="bar-row">
+            <div class="bar-label" title="S03-TC01: JWT Bearer Token Authentication &amp; Protected Profile (POST /auth/login -&gt; GET /auth/me)"><span class="bar-tc">S03-TC01</span><span>JWT Bearer Auth Flow</span></div>
+            <div class="bar-track"><div class="bar-fill violet" style="width:67.5%;"></div></div>
+            <div class="bar-val num">658.9 ms</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label" title="S03-TC02: Reject Invalid JWT Login Credentials (Negative 400)"><span class="bar-tc">S03-TC02</span><span>Invalid JWT Login 400</span></div>
+            <div class="bar-track"><div class="bar-fill violet" style="width:15.0%;"></div></div>
+            <div class="bar-val num">146.3 ms</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label" title="S03-TC03: Reject Unauthenticated Protected Profile Request (Negative 401)"><span class="bar-tc">S03-TC03</span><span>Missing Bearer 401</span></div>
+            <div class="bar-track"><div class="bar-fill violet" style="width:12.9%;"></div></div>
+            <div class="bar-val num">126.3 ms</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label" title="S03-TC04: Products Pagination, Ascending Price Sort &amp; Schema SLA"><span class="bar-tc">S03-TC04</span><span>Pagination &amp; Price Sort</span></div>
+            <div class="bar-track"><div class="bar-fill violet" style="width:8.7%;"></div></div>
+            <div class="bar-val num">84.8 ms</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label" title="S03-TC05: Full-Text Product Search &amp; Payload Integrity (GET /products/search)"><span class="bar-tc">S03-TC05</span><span>Product Search Query</span></div>
+            <div class="bar-track"><div class="bar-fill violet" style="width:10.5%;"></div></div>
+            <div class="bar-val num">102.2 ms</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label" title="S03-TC06: Data-Driven Invalid Product ID Boundary Matrix (Negative 404)"><span class="bar-tc">S03-TC06</span><span>Boundary Product IDs 404</span></div>
+            <div class="bar-track"><div class="bar-fill violet" style="width:32.8%;"></div></div>
+            <div class="bar-val num">320.0 ms</div>
+          </div></div>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head"><div><h2>Cross-Framework Response Time Comparison (Pytest vs Playwright)</h2><div class="panel-sub">Measured response duration per unique test case across Python Requests and Node.js Playwright (ms)</div></div><span class="tag-pill">Apache ECharts</span></div>
+      <div id="parityChart" class="chart-box"></div>
+    </section>
+
+    <section class="toolbar">
+      <h2>Suite 03 Detailed Verification (6 Unique API Test Cases)</h2>
+      <div class="filter-group no-print">
+        <button class="filter-btn active" onclick="filterCards('all', this)">All (6)</button>
+        <button class="filter-btn" onclick="filterCards('positive', this)">Positive (3)</button>
+        <button class="filter-btn" onclick="filterCards('negative', this)">Negative (3)</button>
+      </div>
+    </section>
+
+    <section class="test-list">      <article class="card test-card passed open" data-status="passed" data-cat="positive">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S03-TC01</span>
+            <span class="method-pill method-POST">POST</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">JWT Bearer Token Authentication &amp; Protected Profile (POST /auth/login -&gt; GET /auth/me)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 976ms &middot; PW 342ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">DummyJSON &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://dummyjson.com/auth/login -&gt; GET /auth/me</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">Login 200 (JWT) | /auth/me 200 -&gt; Pytest: Login: 200 | /auth/me: 200 | Playwright: Login: 200 | /auth/me: 200</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">975.9 ms / 341.9 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Fetches a public sandbox user dynamically, authenticates via POST /auth/login, validates the 3-segment JWT accessToken structure, and sends Authorization: Bearer &lt;token&gt; to GET /auth/me to confirm identity resolution.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Validates modern stateless JWT Bearer authentication end-to-end, confirming token issuance and protected route authorization without storing hardcoded secrets.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (7)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>POST /auth/login returns HTTP 200 OK</span></li><li><span class="chk">&#10004;</span><span>Issued accessToken has valid 3-segment JWT format (header.payload.signature)</span></li><li><span class="chk">&#10004;</span><span>Response also includes a non-empty refreshToken</span></li><li><span class="chk">&#10004;</span><span>Protected GET /auth/me with Bearer token returns HTTP 200 OK</span></li><li><span class="chk">&#10004;</span><span>Authenticated profile matches logged-in user id and username</span></li><li><span class="chk">&#10004;</span><span>Full JWT auth chain (975.9 ms) completed within 3000 ms SLA</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (975.9 ms) &amp; Playwright (341.9 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/dummyjson_client.py
+// Node.js: clients/dummyJsonClient.js
+// Verified Method: POST https://dummyjson.com/auth/login -&gt; GET /auth/me</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 975.9,
+  &quot;playwright_node_ms&quot;: 341.9,
+  &quot;request_payload&quot;: {
+    &quot;auth_flow&quot;: &quot;Dynamic sandbox user -&gt; POST /auth/login -&gt; GET /auth/me (Bearer JWT)&quot;,
+    &quot;credentials&quot;: &quot;***fetched dynamically from public sandbox***&quot;
+  },
+  &quot;sanitized_response_sample&quot;: {
+    &quot;client_layer&quot;: &quot;DummyJsonClient&quot;,
+    &quot;authenticated_user_id&quot;: 1,
+    &quot;authenticated_username&quot;: &quot;emilys&quot;,
+    &quot;jwt_segment_count&quot;: 3,
+    &quot;access_token_masked&quot;: &quot;***REDACTED***&quot;,
+    &quot;refresh_token_received&quot;: &quot;***REDACTED***&quot;
+  }
+}</pre></div>
+          </div>
+        </div>
+      </article>
+      <article class="card test-card passed open" data-status="passed" data-cat="negative">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S03-TC02</span>
+            <span class="method-pill method-NEG">POST</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">Reject Invalid JWT Login Credentials (Negative 400)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 50ms &middot; PW 242ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">DummyJSON &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://dummyjson.com/auth/login</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">400 Bad Request -&gt; Pytest: 400 Bad Request | Playwright: 400 Bad Request</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">50.5 ms / 242.1 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Sends wrong credentials to DummyJsonClient.login() and verifies HTTP 400 Bad Request, &#x27;Invalid credentials&#x27; error message, and absence of any accessToken.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Ensures failed authentication attempts return clean 4xx client errors without issuing tokens or leaking internal authentication details.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (4)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 400 Bad Request</span></li><li><span class="chk">&#10004;</span><span>Error message indicates &#x27;Invalid credentials&#x27;</span></li><li><span class="chk">&#10004;</span><span>Response does NOT contain accessToken or refreshToken</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (50.5 ms) &amp; Playwright (242.1 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/dummyjson_client.py
+// Node.js: clients/dummyJsonClient.js
+// Verified Method: POST https://dummyjson.com/auth/login</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 50.5,
+  &quot;playwright_node_ms&quot;: 242.1,
+  &quot;request_payload&quot;: {
+    &quot;username&quot;: &quot;emilys&quot;,
+    &quot;password&quot;: &quot;***REDACTED***&quot;
+  },
+  &quot;sanitized_response_sample&quot;: {
+    &quot;message&quot;: &quot;Invalid credentials&quot;
+  }
+}</pre></div>
+          </div>
+        </div>
+      </article>
+      <article class="card test-card passed" data-status="passed" data-cat="negative">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S03-TC03</span>
+            <span class="method-pill method-NEG">GET</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">Reject Unauthenticated Protected Profile Request (Negative 401)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 87ms &middot; PW 165ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">DummyJSON &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://dummyjson.com/auth/me</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">401 Unauthorized -&gt; Pytest: 401 Unauthorized | Playwright: 401 Unauthorized</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">87.3 ms / 165.3 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Calls DummyJsonClient.get_auth_me(access_token=None) without an Authorization header and verifies HTTP 401 Unauthorized with &#x27;Access Token is required&#x27;.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Confirms strict authentication middleware protection on private user profile endpoints so unauthenticated callers cannot read protected account data.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (4)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 401 Unauthorized</span></li><li><span class="chk">&#10004;</span><span>Error message requires an access token</span></li><li><span class="chk">&#10004;</span><span>Protected user profile fields (email/username) are not exposed</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (87.3 ms) &amp; Playwright (165.3 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/dummyjson_client.py
+// Node.js: clients/dummyJsonClient.js
+// Verified Method: GET https://dummyjson.com/auth/me</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 87.3,
+  &quot;playwright_node_ms&quot;: 165.3,
+  &quot;request_payload&quot;: null,
+  &quot;sanitized_response_sample&quot;: {
+    &quot;message&quot;: &quot;Access Token is required&quot;
+  }
+}</pre></div>
+          </div>
+        </div>
+      </article>
+      <article class="card test-card passed" data-status="passed" data-cat="positive">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S03-TC04</span>
+            <span class="method-pill ">GET</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">Products Pagination, Ascending Price Sort &amp; Schema SLA</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 52ms &middot; PW 118ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">DummyJSON &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://dummyjson.com/products?limit=5&amp;skip=5&amp;sortBy=price&amp;order=asc</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">200 OK (5 Sorted Items) -&gt; Pytest: 200 OK | Playwright: 200 OK</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">52.1 ms / 117.5 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Calls GET /products?limit=5&amp;skip=5&amp;sortBy=price&amp;order=asc and validates pagination metadata (limit, skip, total), strictly non-decreasing price order, product schema fields, and latency SLA.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Ensures e-commerce catalog pagination and server-side sorting behave deterministically without returning misaligned pages or broken sort orders.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (7)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 200 OK</span></li><li><span class="chk">&#10004;</span><span>Pagination metadata matches limit=5, skip=5, total&gt;5</span></li><li><span class="chk">&#10004;</span><span>Returned exactly 5 products in page slice</span></li><li><span class="chk">&#10004;</span><span>Prices are sorted in ascending (non-decreasing) order</span></li><li><span class="chk">&#10004;</span><span>Every product contains required schema fields (id, title, price, category, rating, stock)</span></li><li><span class="chk">&#10004;</span><span>Response latency (52.1 ms) is within 3000 ms SLA</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (52.1 ms) &amp; Playwright (117.5 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/dummyjson_client.py
+// Node.js: clients/dummyJsonClient.js
+// Verified Method: GET https://dummyjson.com/products?limit=5&amp;skip=5&amp;sortBy=price&amp;order=asc</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 52.1,
+  &quot;playwright_node_ms&quot;: 117.5,
+  &quot;request_payload&quot;: null,
+  &quot;sanitized_response_sample&quot;: {
+    &quot;total_catalog_items&quot;: 194,
+    &quot;skip&quot;: 5,
+    &quot;limit&quot;: 5,
+    &quot;returned_count&quot;: 5,
+    &quot;sorted_prices_asc&quot;: [
+      1.99,
+      1.99,
+      1.99,
+      2.29,
+      2.49
+    ],
+    &quot;sample_titles&quot;: [
+      &quot;Apple&quot;,
+      &quot;Red Onions&quot;,
+      &quot;Soft Drinks&quot;,
+      &quot;Potatoes&quot;,
+      &quot;Kiwi&quot;
+    ]
+  }
+}</pre></div>
+          </div>
+        </div>
+      </article>
+      <article class="card test-card passed" data-status="passed" data-cat="positive">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S03-TC05</span>
+            <span class="method-pill ">GET</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">Full-Text Product Search &amp; Payload Integrity (GET /products/search)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 88ms &middot; PW 117ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">DummyJSON &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://dummyjson.com/products/search?q=phone</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">200 OK (Matched Results) -&gt; Pytest: 200 OK | Playwright: 200 OK</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">87.8 ms / 116.6 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Queries GET /products/search?q=phone via DummyJsonClient.search_products() and validates non-empty search results, consistent total count, valid numeric prices, and latency SLA.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Verifies search indexing and query relevance so storefront search endpoints return well-structured, valid product records quickly.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (6)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>HTTP status code is 200 OK</span></li><li><span class="chk">&#10004;</span><span>Search returns a non-empty list of matching products</span></li><li><span class="chk">&#10004;</span><span>Reported &#x27;total&#x27; is &gt;= returned product count</span></li><li><span class="chk">&#10004;</span><span>Every matched product has positive numeric id, non-empty title, and positive price</span></li><li><span class="chk">&#10004;</span><span>Response latency (87.8 ms) is within 3000 ms SLA</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (87.8 ms) &amp; Playwright (116.6 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/dummyjson_client.py
+// Node.js: clients/dummyJsonClient.js
+// Verified Method: GET https://dummyjson.com/products/search?q=phone</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 87.8,
+  &quot;playwright_node_ms&quot;: 116.6,
+  &quot;request_payload&quot;: null,
+  &quot;sanitized_response_sample&quot;: {
+    &quot;query&quot;: &quot;phone&quot;,
+    &quot;total_matches&quot;: 23,
+    &quot;returned_count&quot;: 23,
+    &quot;sample_top_5&quot;: [
+      {
+        &quot;id&quot;: 101,
+        &quot;title&quot;: &quot;Apple AirPods Max Silver&quot;,
+        &quot;price&quot;: 549.99
+      },
+      {
+        &quot;id&quot;: 104,
+        &quot;title&quot;: &quot;Apple iPhone Charger&quot;,
+        &quot;price&quot;: 19.99
+      },
+      {
+        &quot;id&quot;: 105,
+        &quot;title&quot;: &quot;Apple MagSafe Battery Pack&quot;,
+        &quot;price&quot;: 99.99
+      },
+      {
+        &quot;id&quot;: 107,
+        &quot;title&quot;: &quot;Beats Flex Wireless Earphones&quot;,
+        &quot;price&quot;: 49.99
+      },
+      {
+        &quot;id&quot;: 108,
+        &quot;title&quot;: &quot;iPhone 12 Silicone Case with MagSafe Plum&quot;,
+        &quot;price&quot;: 29.99
+      }
+    ]
+  }
+}</pre></div>
+          </div>
+        </div>
+      </article>
+      <article class="card test-card passed" data-status="passed" data-cat="negative">
+        <div class="test-summary" onclick="this.parentElement.classList.toggle('open')">
+          <div class="test-left">
+            <span class="tc-id">S03-TC06</span>
+            <span class="method-pill method-NEG">GET</span>
+            <span class="api-tag">Pytest + Playwright</span>
+            <span class="test-title">Data-Driven Invalid Product ID Boundary Matrix (Negative 404)</span>
+          </div>
+          <div class="test-right">
+            <span class="dur-pill num">Py 330ms &middot; PW 310ms</span>
+            <span class="status-pill passed">PASSED</span>
+            <span class="chevron no-print">&#9660;</span>
+          </div>
+        </div>
+        <div class="test-details">
+          <div class="detail-grid">
+            <div class="info-box"><div class="lbl">Target API &amp; Parity</div><div class="val">DummyJSON &middot; 2 Frameworks</div></div>
+            <div class="info-box"><div class="lbl">Endpoint</div><div class="val mono">https://dummyjson.com/products/{0, -1, abc, 99999}</div></div>
+            <div class="info-box"><div class="lbl">Expected &rarr; Observed Status</div><div class="val mono" style="color:#34d399;">404 Not Found (All 4 Cases) -&gt; Pytest: Statuses: [404, 404, 404, 404] | Playwright: Statuses: [404, 404, 404, 404]</div></div>
+            <div class="info-box"><div class="lbl">Pytest / Playwright Latency</div><div class="val mono num">330.0 ms / 310.0 ms</div></div>
+          </div>
+          <div class="callout-grid">
+            <div class="callout blue"><div class="callout-title">What This Test Checks</div><div>Executes a data-driven matrix of zero, negative, non-numeric, and out-of-range product IDs ([0, -1, &#x27;abc&#x27;, 99999]) to verify consistent HTTP 404 Not Found error payloads and SLA.</div></div>
+            <div class="callout teal"><div class="callout-title">Why It Matters</div><div>Verifies product detail endpoints reject malformed or missing IDs consistently with actionable JSON error messages rather than 500 server failures.</div></div>
+          </div>
+          <div class="assertions-title">Verified Assertions (6)</div>
+          <ul class="assertions"><li><span class="chk">&#10004;</span><span>GET /products/0 returns HTTP 404 with &#x27;not found&#x27; message (90.5 ms)</span></li><li><span class="chk">&#10004;</span><span>GET /products/-1 returns HTTP 404 with &#x27;not found&#x27; message (49.8 ms)</span></li><li><span class="chk">&#10004;</span><span>GET /products/abc returns HTTP 404 with &#x27;not found&#x27; message (93.5 ms)</span></li><li><span class="chk">&#10004;</span><span>GET /products/99999 returns HTTP 404 with &#x27;not found&#x27; message (95.8 ms)</span></li><li><span class="chk">&#10004;</span><span>Every boundary request completed within 3000 ms SLA</span></li><li><span class="chk">&#10004;</span><span>Cross-framework parity verified: Pytest (330.0 ms) &amp; Playwright (310.0 ms) both PASSED</span></li></ul>
+          <div class="code-grid">
+            <div><div class="code-lbl">Service Object Model Parity</div><pre>// Python: clients/dummyjson_client.py
+// Node.js: clients/dummyJsonClient.js
+// Verified Method: GET https://dummyjson.com/products/{0, -1, abc, 99999}</pre></div>
+            <div><div class="code-lbl">Sanitized Parity Evidence (JSON &mdash; Tokens Redacted)</div><pre>{
+  &quot;pytest_python_ms&quot;: 330.0,
+  &quot;playwright_node_ms&quot;: 310.0,
+  &quot;request_payload&quot;: {
+    &quot;boundary_id_matrix&quot;: [
+      0,
+      -1,
+      &quot;abc&quot;,
+      99999
+    ],
+    &quot;per_request_sla_ms&quot;: 3000.0
+  },
+  &quot;sanitized_response_sample&quot;: {
+    &quot;boundary_matrix_results&quot;: [
+      {
+        &quot;product_id&quot;: 0,
+        &quot;status_code&quot;: 404,
+        &quot;message&quot;: &quot;Product with id &#x27;0&#x27; not found&quot;,
+        &quot;latency_ms&quot;: 90.5,
+        &quot;within_sla&quot;: true
+      },
+      {
+        &quot;product_id&quot;: -1,
+        &quot;status_code&quot;: 404,
+        &quot;message&quot;: &quot;Product with id &#x27;-1&#x27; not found&quot;,
+        &quot;latency_ms&quot;: 49.8,
+        &quot;within_sla&quot;: true
+      },
+      {
+        &quot;product_id&quot;: &quot;abc&quot;,
+        &quot;status_code&quot;: 404,
+        &quot;message&quot;: &quot;Product with id &#x27;abc&#x27; not found&quot;,
+        &quot;latency_ms&quot;: 93.5,
+        &quot;within_sla&quot;: true
+      },
+      {
+        &quot;product_id&quot;: 99999,
+        &quot;status_code&quot;: 404,
+        &quot;message&quot;: &quot;Product with id &#x27;99999&#x27; not found&quot;,
+        &quot;latency_ms&quot;: 95.8,
+        &quot;within_sla&quot;: true
+      }
+    ]
+  }
+}</pre></div>
+          </div>
+        </div>
+      </article></section>
+
+    <footer class="card footer">
+      <span><strong>API Automation Suite</strong> &bull; Suite 03 (S03-TC01&ndash;S03-TC06) &bull; Pytest (Python) + Playwright (Node.js)</span>
+      <span class="num">Executive Dark Standard &bull; Zero Duplication &bull; Print / PDF Ready</span>
+    </footer>
+  </div>
+  <script>
+    function filterCards(f, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.test-card').forEach(c => {
+        const cat = c.getAttribute('data-cat');
+        c.style.display = (f === 'all' || cat === f) ? 'block' : 'none';
+      });
+    }
+    const chart = echarts.init(document.getElementById('parityChart'));
+    chart.setOption({
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      legend: { textStyle: { color: '#cbd5e1', fontSize: 11 }, top: 0 },
+      grid: { left: 26, right: 26, top: 48, bottom: 24, containLabel: true },
+      xAxis: { type: 'category', data: ["S03-TC01\nJWT Bearer Auth ", "S03-TC02\nInvalid JWT Logi", "S03-TC03\nMissing Bearer 4", "S03-TC04\nPagination & Pri", "S03-TC05\nProduct Search Q", "S03-TC06\nBoundary Product"], axisLabel: { color: '#cbd5e1', fontSize: 10, interval: 0 }, axisLine: { lineStyle: { color: '#334155' } } },
+      yAxis: { type: 'value', name: 'ms', nameGap: 14, nameTextStyle: { color: '#94a3b8' }, axisLabel: { color: '#94a3b8', fontSize: 11 }, splitLine: { lineStyle: { color: 'rgba(51,65,85,.55)' } } },
+      series: [
+        { name: 'Pytest (Python)', type: 'bar', data: [975.9, 50.5, 87.3, 52.1, 87.8, 330.0], itemStyle: { color: '#38bdf8', borderRadius: [4, 4, 0, 0] } },
+        { name: 'Playwright (Node.js)', type: 'bar', data: [341.9, 242.1, 165.3, 117.5, 116.6, 310.0], itemStyle: { color: '#2dd4bf', borderRadius: [4, 4, 0, 0] } }
+      ]
+    });
+    window.addEventListener('resize', () => chart.resize());
+  </script>
+</body>
+</html>

@@ -10,6 +10,7 @@ import pytest
 from report_generator import generate_html_report
 from clients.restful_booker_client import RestfulBookerClient
 from clients.jsonplaceholder_client import JsonPlaceholderClient
+from clients.dummyjson_client import DummyJsonClient
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 REPORT_DIR = PROJECT_ROOT / "reports" / "pytest-report"
@@ -29,6 +30,12 @@ def booker_client() -> RestfulBookerClient:
 def posts_client() -> JsonPlaceholderClient:
     """Reusable session-scoped API client for JSONPlaceholder."""
     return JsonPlaceholderClient()
+
+
+@pytest.fixture(scope="session")
+def dummyjson_client() -> DummyJsonClient:
+    """Reusable session-scoped API client for DummyJSON."""
+    return DummyJsonClient()
 
 
 @pytest.fixture

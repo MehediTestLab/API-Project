@@ -15,10 +15,13 @@ class RestfulBookerClient:
         self.session = requests.Session()
         self.session.headers.update({"Accept": "application/json"})
 
-    def get_booking_ids(self) -> requests.Response:
-        return self.session.get(f"{self.base_url}/booking", timeout=self.timeout)
+    def ping(self) -> requests.Response:
+        return self.session.get(f"{self.base_url}/ping", timeout=self.timeout)
 
-    def get_booking(self, booking_id: int) -> requests.Response:
+    def get_booking_ids(self, params: dict[str, Any] | None = None) -> requests.Response:
+        return self.session.get(f"{self.base_url}/booking", params=params, timeout=self.timeout)
+
+    def get_booking(self, booking_id: int | str) -> requests.Response:
         return self.session.get(f"{self.base_url}/booking/{booking_id}", timeout=self.timeout)
 
     def create_booking(self, payload: dict[str, Any]) -> requests.Response:
@@ -39,6 +42,14 @@ class RestfulBookerClient:
 
     def update_booking(self, booking_id: int, payload: dict[str, Any], token: str) -> requests.Response:
         return self.session.put(
+            f"{self.base_url}/booking/{booking_id}",
+            json=payload,
+            headers={"Content-Type": "application/json", "Cookie": f"token={token}"},
+            timeout=self.timeout,
+        )
+
+    def partial_update_booking(self, booking_id: int, payload: dict[str, Any], token: str) -> requests.Response:
+        return self.session.patch(
             f"{self.base_url}/booking/{booking_id}",
             json=payload,
             headers={"Content-Type": "application/json", "Cookie": f"token={token}"},

@@ -286,3 +286,245 @@ def test_tc07_authenticated_full_crud_lifecycle(booker_client: RestfulBookerClie
     _record_assertion(report_entry, "PUT response reflects all updated booking fields", put_data == updated_payload)
     _record_assertion(report_entry, f"Authenticated DELETE /booking/{booking_id} returns HTTP 201", del_resp is not None and del_resp.status_code == 201)
     _record_assertion(report_entry, f"Subsequent GET /booking/{booking_id} confirms HTTP 404 Not Found", verify_del_resp is not None and verify_del_resp.status_code == 404)
+
+
+def test_tc09_health_check_and_sla(booker_client: RestfulBookerClient, report_entry: dict) -> None:
+    """TC-09: Verify GET /ping health check returns 201 Created within response time SLA."""
+    sla_ms = 3000.0
+    endpoint = f"{booker_client.base_url}/ping"
+    report_entry.update(
+        {
+            "test_id": "TC-09",
+            "name": "Service Health Check & Latency SLA (GET /ping)",
+            "short_name": "Health Check & SLA",
+            "api_name": "Restful-Booker",
+            "base_url": booker_client.base_url,
+            "method": "GET",
+            "endpoint": endpoint,
+            "expected_status": "201 Created (< 3000 ms)",
+            "description": (
+                "Calls RestfulBookerClient.ping() to confirm the API liveness probe responds with HTTP 201 Created, "
+                "exact body text 'Created', and stays under the 3000 ms response-time SLA."
+            ),
+            "why_important": (
+                "Health endpoints serve as the first gate for CI pipelines, uptime monitors, and load balancers "
+                "to detect service outages or severe latency degradation immediately."
+            ),
+        }
+    )
+
+    start = time.perf_counter()
+    response = booker_client.ping()
+    elapsed_ms = round((time.perf_counter() - start) * 1000, 1)
+
+    body_text = response.text.strip()
+    report_entry["actual_status"] = f"{response.status_code} {response.reason}"
+    report_entry["duration_ms"] = elapsed_ms
+    report_entry["response_preview"] = {
+        "status_code": response.status_code,
+        "body_text": body_text,
+        "measured_latency_ms": elapsed_ms,
+        "sla_threshold_ms": sla_ms,
+    }
+
+    _record_assertion(report_entry, "HTTP status code is 201 Created", response.status_code == 201)
+    _record_assertion(report_entry, "Response body equals 'Created'", body_text == "Created")
+    _record_assertion(report_entry, f"Response latency ({elapsed_ms} ms) is within {int(sla_ms)} ms SLA", elapsed_ms < sla_ms)
+
+
+def test_tc10_invalid_auth_credentials(booker_client: RestfulBookerClient, report_entry: dict) -> None:
+    """TC-10 (Negative): Verify POST /auth with invalid credentials rejects login and issues no token."""
+    endpoint = f"{booker_client.base_url}/auth"
+    report_entry.update(
+        {
+            "test_id": "TC-10",
+            "name": "Reject Invalid Auth Credentials (Negative POST /auth)",
+            "short_name": "Invalid Auth Negative",
+            "api_name": "Restful-Booker",
+            "base_url": booker_client.base_url,
+            "method": "POST",
+            "endpoint": endpoint,
+            "expected_status": "200 OK (Bad credentials, No Token)",
+            "description": (
+                "Submits invalid credentials to RestfulBookerClient.authenticate() and verifies the API refuses "
+                "token issuance and explicitly returns {'reason': 'Bad credentials'}."
+            ),
+            "why_important": (
+                "Prevents authentication bypasses and confirms failed login attempts never leak session tokens."
+            ),
+            "request_payload": {"username": "invalid_qa_user", "password": "***redacted***"},
+        }
+    )
+
+    start = time.perf_counter()
+    response = booker_client.authenticate(username="invalid_qa_user", password="wrong_password_123")
+    elapsed_ms = round((time.perf_counter() - start) * 1000, 1)
+
+    data = response.json()
+    report_entry["actual_status"] = f"{response.status_code} {response.reason}"
+    report_entry["duration_ms"] = elapsed_ms
+    report_entry["response_preview"] = data
+
+    _record_assertion(report_entry, "HTTP status code is 200 OK (sandbox error contract)", response.status_code == 200)
+    _record_assertion(report_entry, "Response does NOT issue a 'token' key", "token" not in data)
+    _record_assertion(report_entry, "Response reason equals 'Bad credentials'", data.get("reason") == "Bad credentials")
+
+
+def test_tc11_query_filter_and_partial_patch(booker_client: RestfulBookerClient, report_entry: dict) -> None:
+    """TC-11: Create booking -> filter via query params -> authenticated PATCH partial update -> cleanup DELETE."""
+    initial_payload = {
+        "firstname": "FilterPyQA",
+        "lastname": "PatchSuite",
+        "totalprice": 180,
+        "depositpaid": True,
+        "bookingdates": {"checkin": "2026-12-21", "checkout": "2026-12-24"},
+        "additionalneeds": "WiFi",
+    }
+    patch_payload = {"firstname": "PatchedPyQA", "totalprice": 225}
+
+    report_entry.update(
+        {
+            "test_id": "TC-11",
+            "name": "Query Filtering & Authenticated Partial Update (GET ?filter -> PATCH)",
+            "short_name": "Query Filter & PATCH",
+            "api_name": "Restful-Booker",
+            "base_url": booker_client.base_url,
+            "method": "PATCH",
+            "endpoint": f"{booker_client.base_url}/booking?firstname&lastname -> PATCH /booking/:id",
+            "expected_status": "POST 200 | Filter 200 | PATCH 200 | DEL 201",
+            "description": (
+                "Creates a fresh booking, locates it using GET /booking?firstname&lastname query filtering, "
+                "applies a cookie-authenticated PATCH updating only firstname and totalprice while verifying "
+                "untouched fields remain intact, then cleans up via DELETE."
+            ),
+            "why_important": (
+                "Validates search/filter query indexing and ensures partial PATCH updates modify only targeted "
+                "attributes without overwriting unrelated booking data."
+            ),
+            "request_payload": {"create_payload": initial_payload, "patch_payload": patch_payload},
+        }
+    )
+
+    start = time.perf_counter()
+    auth_resp = booker_client.authenticate()
+    token = auth_resp.json().get("token") if auth_resp.status_code == 200 else None
+
+    create_resp = booker_client.create_booking(initial_payload)
+    booking_id = create_resp.json().get("bookingid") if create_resp.status_code == 200 else None
+
+    filter_resp = None
+    filter_ids: list[int] = []
+    patch_resp = None
+    patch_data = None
+    del_resp = None
+
+    if isinstance(booking_id, int):
+        filter_resp = booker_client.get_booking_ids(
+            params={"firstname": initial_payload["firstname"], "lastname": initial_payload["lastname"]}
+        )
+        if filter_resp.status_code == 200:
+            filter_ids = [item.get("bookingid") for item in filter_resp.json() if isinstance(item, dict)]
+
+        if token:
+            patch_resp = booker_client.partial_update_booking(booking_id, patch_payload, token=token)
+            if patch_resp.status_code == 200:
+                patch_data = patch_resp.json()
+            del_resp = booker_client.delete_booking(booking_id, token=token)
+
+    elapsed_ms = round((time.perf_counter() - start) * 1000, 1)
+    report_entry["duration_ms"] = elapsed_ms
+    report_entry["actual_status"] = (
+        f"POST {create_resp.status_code} | Filter {filter_resp.status_code if filter_resp else 'N/A'} | "
+        f"PATCH {patch_resp.status_code if patch_resp else 'N/A'} | DEL {del_resp.status_code if del_resp else 'N/A'}"
+    )
+    report_entry["response_preview"] = {
+        "created_booking_id": booking_id,
+        "filtered_matching_ids": filter_ids[:10],
+        "patched_booking": patch_data,
+        "cleanup_delete_status": del_resp.status_code if del_resp else None,
+    }
+
+    _record_assertion(report_entry, "POST /booking created record with positive bookingid", create_resp.status_code == 200 and isinstance(booking_id, int))
+    _record_assertion(report_entry, "GET /booking?firstname&lastname returns HTTP 200", filter_resp is not None and filter_resp.status_code == 200)
+    _record_assertion(report_entry, f"Query filter locates created bookingid ({booking_id})", booking_id in filter_ids)
+    _record_assertion(report_entry, "Authenticated PATCH /booking/:id returns HTTP 200", patch_resp is not None and patch_resp.status_code == 200)
+    _record_assertion(
+        report_entry,
+        "PATCH updated 'firstname' and 'totalprice' accurately",
+        isinstance(patch_data, dict)
+        and patch_data.get("firstname") == patch_payload["firstname"]
+        and patch_data.get("totalprice") == patch_payload["totalprice"],
+    )
+    _record_assertion(
+        report_entry,
+        "Untouched fields (lastname, depositpaid, bookingdates, additionalneeds) remained intact",
+        isinstance(patch_data, dict)
+        and patch_data.get("lastname") == initial_payload["lastname"]
+        and patch_data.get("depositpaid") == initial_payload["depositpaid"]
+        and patch_data.get("bookingdates") == initial_payload["bookingdates"]
+        and patch_data.get("additionalneeds") == initial_payload["additionalneeds"],
+    )
+    _record_assertion(report_entry, "Cleanup DELETE /booking/:id succeeded (HTTP 201)", del_resp is not None and del_resp.status_code == 201)
+
+
+def test_tc12_boundary_invalid_booking_ids(booker_client: RestfulBookerClient, report_entry: dict) -> None:
+    """TC-12 (Negative / Data-Driven): Boundary invalid booking IDs all return 404 Not Found within SLA."""
+    boundary_ids: list[int | str] = [0, -1, "abc", 9999999]
+    sla_ms = 3000.0
+    endpoint = f"{booker_client.base_url}/booking/{{0, -1, abc, 9999999}}"
+
+    report_entry.update(
+        {
+            "test_id": "TC-12",
+            "name": "Data-Driven Invalid Booking ID Boundary Matrix (Negative 404)",
+            "short_name": "Boundary IDs 404 Matrix",
+            "api_name": "Restful-Booker",
+            "base_url": booker_client.base_url,
+            "method": "GET",
+            "endpoint": endpoint,
+            "expected_status": "404 Not Found (All 4 Cases)",
+            "description": (
+                "Executes a data-driven matrix of zero, negative, non-numeric, and out-of-range booking IDs "
+                "([0, -1, 'abc', 9999999]) to verify consistent HTTP 404 Not Found handling without 5xx crashes."
+            ),
+            "why_important": (
+                "Ensures path-parameter parsing safely handles malformed and boundary IDs instead of leaking "
+                "stack traces or returning 500 Internal Server Error."
+            ),
+            "request_payload": {"boundary_id_matrix": boundary_ids, "per_request_sla_ms": sla_ms},
+        }
+    )
+
+    matrix_results = []
+    total_start = time.perf_counter()
+    for bid in boundary_ids:
+        req_start = time.perf_counter()
+        resp = booker_client.get_booking(bid)
+        req_ms = round((time.perf_counter() - req_start) * 1000, 1)
+        matrix_results.append(
+            {
+                "booking_id": bid,
+                "status_code": resp.status_code,
+                "body_text": resp.text.strip(),
+                "latency_ms": req_ms,
+                "within_sla": req_ms < sla_ms,
+            }
+        )
+    total_ms = round((time.perf_counter() - total_start) * 1000, 1)
+
+    statuses = [r["status_code"] for r in matrix_results]
+    report_entry["duration_ms"] = total_ms
+    report_entry["actual_status"] = f"Statuses: {statuses}"
+    report_entry["response_preview"] = {"boundary_matrix_results": matrix_results}
+
+    for row in matrix_results:
+        _record_assertion(
+            report_entry,
+            f"GET /booking/{row['booking_id']} returns HTTP 404 Not Found ({row['latency_ms']} ms)",
+            row["status_code"] == 404,
+        )
+    _record_assertion(
+        report_entry,
+        f"Every boundary request completed within {int(sla_ms)} ms SLA",
+        all(r["within_sla"] for r in matrix_results),
+    )
